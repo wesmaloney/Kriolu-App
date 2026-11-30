@@ -4520,7 +4520,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v178';
+const APP_BUILD = 'v180';
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
@@ -8988,18 +8988,20 @@ let activeClip = null;
 // Record until the learner stops talking (or taps stop, or maxMs). Resolves to a clip whose .done is a Blob, or null.
 // Speech counts only when it is loud enough, for long enough, and above the room's own noise, so a tap or a breath
 // at the start is not mistaken for talking; the clip ends after a pause that follows real speech.
-async function recordClip(maxMs, plain) {
+async function recordClip(maxMs, plain, deviceId) {
   // A recorder left over from a failed attempt must never block the next one
   if (activeClip && Date.now() - activeClip.t0 > maxMs + 4000) { try { activeClip.stop(); } catch (e) {} activeClip = null; }
   // plain = the browser's default settings (used when the filtered mic turned out to be silent)
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: plain ? true : { echoCancellation: true, noiseSuppression: true } });
+  const audio = plain ? {} : { echoCancellation: true, noiseSuppression: true };
+  if (deviceId) audio.deviceId = { exact: deviceId };
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: Object.keys(audio).length ? audio : true });
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
   const chunks = [], t0 = Date.now();
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   let ctx = null, timer = null, finished = false, resolveDone;
   const done = new Promise(r => { resolveDone = r; });
-  const clip = { t0, stopped: false, vad: false, heardSpeech: false, dead: false, maxPeak: 0, plain: !!plain, done,
+  const clip = { t0, stopped: false, vad: false, heardSpeech: false, dead: false, maxPeak: 0, plain: !!plain, deviceId: deviceId || '', done,
     stop() {
       if (this.stopped) return; this.stopped = true;
       try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
@@ -9027,7 +9029,7 @@ async function recordClip(maxMs, plain) {
       if (peak > clip.maxPeak) clip.maxPeak = peak;
       // A working microphone always has a little noise of its own. Flat silence means the phone is not giving us the mic
       // (another app, headphones on Bluetooth...): say so now, not after seven seconds.
-      if (age > 1800 && clip.maxPeak <= 1) { clip.dead = true; clip.stop(); return; }
+      if (age > 2600 && clip.maxPeak <= 1) { clip.dead = true; clip.stop(); return; }
       if (age < 450) { quiet.push(peak); return; }                       // learn how noisy the room is first
       quiet.sort((a, b) => a - b);
       const above = peak > Math.max(14, (quiet[Math.floor(quiet.length / 2)] || 0) + 10);
@@ -9040,8 +9042,21 @@ async function recordClip(maxMs, plain) {
   return clip;
 }
 // A recorded clip → Kriolu text (throws if the service cannot be reached)
-async function transcribeClip(blob) {
-  const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
+// `mode` says what the learner is doing so the service can listen for the right words: 'lesson' (an exercise or
+// shadowing, where the words come from the lesson and the ones just before it) or 'talk' (free conversation or the
+// translator, where anything studied so far, and the wider dictionary, may come up)
+function sttContext(mode) {
+  const h = { 'X-Kriolu-Mode': mode === 'talk' ? 'talk' : 'lesson' };
+  try {
+    const id = (lessonPlan && lessonPlan.lessonId) || (state.session && state.session.lessonId);
+    if (id && mode !== 'talk' && /^[A-Za-z0-9_\-]{1,60}$/.test(id)) h['X-Kriolu-Lesson'] = id;
+    const next = getNextPathLesson();
+    h['X-Kriolu-Rank'] = String(next ? Math.max(0, PATH_ORDER.indexOf(next)) : PATH_ORDER.length);   // how many required lessons come before where they are now
+  } catch (e) {}
+  return h;
+}
+async function transcribeClip(blob, mode) {
+  const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', ...sttContext(mode) }, body: blob });
   if (r.status === 503 || r.status === 404) { sttServer = false; throw new Error('not-set-up'); }
   if (r.status === 502) throw new Error('stt-unavailable');   // the speech service itself failed: worth trying the phone's recognizer
   if (!r.ok) throw new Error('stt-' + r.status);
@@ -9059,22 +9074,53 @@ function sttNote(entry) {
 }
 const DEAD_MIC = 'I can\'t hear anything from your microphone. Another app may be using it, or Bluetooth headphones may be selected as the mic. Close other apps that use sound, or disconnect the headphones, and try again.';
 let sttPlainAudio = false;   // the filtered mic gave silence once: use the browser's default settings from now on
-async function listenKriolu(maxMs, onRecording, onSending) {
+let sttDeviceId = '';       // a microphone that was found to work (when the default one was silent)
+// Why the phone would not give us a microphone, in words a learner can act on
+function micProblem(e) {
+  const n = String(e && (e.name || e.message) || '');
+  if (/NotAllowed|Permission|Security/i.test(n)) return { denied: true };
+  if (/NotFound|Overconstrained|DevicesNotFound/i.test(n)) return { dead: true, msg: 'I can\'t find a microphone on this phone. If you use headphones, check they are connected properly, or unplug them and try again.' };
+  if (/NotReadable|TrackStart|Abort/i.test(n)) return { dead: true, msg: 'Another app seems to be using your microphone (a call, a recorder, a voice assistant). Close it, then tap 🎤 again.' };
+  return { dead: true, msg: DEAD_MIC };
+}
+// The other microphones this phone offers (built-in, wired, Bluetooth), to try when the default one is silent
+async function otherMics(skip) {
+  try {
+    const all = await navigator.mediaDevices.enumerateDevices();
+    return all.filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications' && !skip.includes(d.deviceId)).map(d => d.deviceId).slice(0, 3);
+  } catch (e) { return []; }
+}
+async function listenKriolu(maxMs, onRecording, onSending, mode) {
   let clip, blob;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try { clip = await recordClip(maxMs, sttPlainAudio); }
-    catch (e) { sttNote({ err: String(e && (e.name || e.message)).slice(0, 40) }); throw { denied: /NotAllowed|Permission|Security/i.test(String(e && (e.name || e.message))), error: e }; }
+  // Tries, in order: the usual mic with filtering, the usual mic plain, then each other microphone the phone lists
+  const tried = []; let addedOthers = false, lastProblem = null;
+  let queue = [{ plain: sttPlainAudio, id: sttDeviceId }];
+  for (let n = 0; n < queue.length && n < 4; n++) {
+    const t = queue[n];
+    try { clip = await recordClip(maxMs, t.plain, t.id); }
+    catch (e) {
+      sttNote({ err: String(e && (e.name || e.message)).slice(0, 40) });
+      const m = micProblem(e); lastProblem = m;
+      if (m.denied || n === queue.length - 1) throw { ...m, error: e };
+      continue;
+    }
     onRecording && onRecording(clip);
     blob = await clip.done;
-    if (!clip.dead) break;
-    sttNote({ dead: 1, mode: clip.plain ? 'plain' : 'filtered' });
-    if (clip.plain) throw { dead: true };            // silent either way
-    sttPlainAudio = true;                             // try once more with the default settings
+    if (!clip.dead) { if (t.id) sttDeviceId = t.id; if (t.plain) sttPlainAudio = true; break; }
+    sttNote({ dead: 1, mode: clip.plain ? 'plain' : 'filtered', dev: t.id ? 'other' : 'default' });
+    if (t.id) sttDeviceId = '';                       // that one was silent too
+    tried.push(t.id);
+    if (!t.plain && !t.id) queue.push({ plain: true, id: '' });
+    if (!addedOthers) {
+      addedOthers = true;
+      (await otherMics(tried.filter(Boolean))).forEach(id => queue.push({ plain: true, id }));
+    }
   }
+  if (!clip || clip.dead) throw { dead: true, ...(lastProblem && !lastProblem.denied ? lastProblem : {}) };
   const secs = +((Date.now() - clip.t0) / 1000).toFixed(1);
   if (!blob) { sttNote({ secs, none: 1 }); return ''; }
   onSending && onSending();
-  try { const text = await transcribeClip(blob); sttNote({ secs, kb: Math.round(blob.size / 1024), peak: clip.maxPeak, mode: clip.plain ? 'plain' : 'filtered', speech: clip.heardSpeech ? 1 : 0, chars: text.length }); return text; }
+  try { const text = await transcribeClip(blob, mode); sttNote({ secs, kb: Math.round(blob.size / 1024), peak: clip.maxPeak, mode: clip.plain ? 'plain' : 'filtered', speech: clip.heardSpeech ? 1 : 0, chars: text.length }); return text; }
   catch (e) {
     sttNote({ secs, kb: Math.round(blob.size / 1024), err: String(e && e.message).slice(0, 30) });
     if (sttServer === false) throw { fallback: true };
@@ -9108,7 +9154,7 @@ async function startSpeakCheck() {
     antonioSetState('listening');
     if (aStatus) aStatus.textContent = '👂 N sta ta obi… (I\'m listening…)';
     try {
-      const text = await listenKriolu(9000, null, () => { micBtn.textContent = '⏳'; if (aStatus) aStatus.textContent = 'N sta ta obi bo… (working it out)'; });
+      const text = await listenKriolu(9000, null, () => { micBtn.textContent = '⏳'; if (aStatus) aStatus.textContent = 'N sta ta obi bo… (working it out)'; }, 'lesson');
       back();
       if (!text) {
         transcriptEl.textContent = "Didn't catch that — tap 🎤 to try again!"; antonioSetState('idle');
@@ -9119,7 +9165,7 @@ async function startSpeakCheck() {
     } catch (e) {
       back(); antonioSetState('idle');
       if (e && e.denied) { alert('Microphone access denied. Please allow it in browser settings.'); return; }
-      if (e && e.dead) { transcriptEl.textContent = DEAD_MIC; return; }
+      if (e && e.dead) { transcriptEl.textContent = e.msg || DEAD_MIC; return; }
       if (e && e.fallback && SR) { startSpeakCheck(); return; }       // the service is not available: use the phone's recognizer
       transcriptEl.textContent = "Couldn't hear that — check your connection and tap 🎤 to try again.";
     }
@@ -11117,13 +11163,13 @@ async function startListening() {
     chatInput.placeholder = 'Listening…'; if (antonioEl()) antonioSetState('listening');
     const st = document.getElementById('antonio-chat-status'); if (st) { st.dataset.prev = st.textContent; st.textContent = 'N sta ta obi… (listening)'; }
     try {
-      const text = await listenKriolu(15000, null, () => { chatInput.placeholder = 'Working it out…'; });
+      const text = await listenKriolu(15000, null, () => { chatInput.placeholder = 'Working it out…'; }, 'talk');
       stopListening();
       if (text) { chatInput.value = text; lastSpeechHeard = ''; lastInputWasSpeech = true; sendMessage(); }
     } catch (e) {
       stopListening();
       if (e && e.denied) alert('Microphone access denied.');
-      else if (e && e.dead) appendBotMessage('⚠️ ' + DEAD_MIC, '');
+      else if (e && e.dead) appendBotMessage('⚠️ ' + (e.msg || DEAD_MIC), '');
       else if (e && e.fallback && SR) startListening();
       else appendBotMessage('⚠️ I couldn\'t hear that. Check your connection and try the mic again.', '');
     }
@@ -12778,13 +12824,13 @@ async function toggleTransMic() {
     const micBtn = document.getElementById('trans-mic-btn'), input = document.getElementById('translate-input');
     transIsListening = true; micBtn.classList.add('listening'); micBtn.textContent = '⏹️'; input.placeholder = '🎤 Listening…';
     try {
-      const text = await listenKriolu(15000, null, () => { input.placeholder = 'Working it out…'; });
+      const text = await listenKriolu(15000, null, () => { input.placeholder = 'Working it out…'; }, 'talk');
       stopTransMic();
       if (text) { input.value = text; doTranslate(); }
     } catch (e) {
       stopTransMic();
       if (e && e.denied) alert('Microphone access denied. Please allow it in browser settings.');
-      else if (e && e.dead) showTranslation('⚠️ ' + DEAD_MIC, '');
+      else if (e && e.dead) showTranslation('⚠️ ' + (e.msg || DEAD_MIC), '');
       else if (e && e.fallback && SR) toggleTransMic();
       else showTranslation('⚠️ I couldn\'t hear that. Check your connection and try again.', '');
     }
@@ -14041,14 +14087,14 @@ async function shadowRepeat(i, target) {
     btn.classList.add('listening'); btn.textContent = '👂 Listening…'; resultEl.innerHTML = '';
     const reset = () => { btn.classList.remove('listening'); btn.textContent = '🎤 Repeat'; };
     try {
-      const text = await listenKriolu(9000, null, () => { btn.textContent = '⏳ Working it out…'; });
+      const text = await listenKriolu(9000, null, () => { btn.textContent = '⏳ Working it out…'; }, 'lesson');
       reset();
       if (!text) { resultEl.innerHTML = '<span style="color:var(--muted);font-size:.8rem">Didn\'t catch that — tap 🎤 and try again.</span>'; return; }
       showShadowVerdict(resultEl, target, [text], true);
     } catch (e) {
       reset();
       if (e && e.denied) { alert('Microphone access denied. Please allow it in browser settings.'); return; }
-      if (e && e.dead) { resultEl.innerHTML = '<span style="color:var(--muted);font-size:.8rem">' + DEAD_MIC + '</span>'; return; }
+      if (e && e.dead) { resultEl.innerHTML = '<span style="color:var(--muted);font-size:.8rem">' + (e.msg || DEAD_MIC) + '</span>'; return; }
       if (e && e.fallback && SR) { shadowRepeat(i, target); return; }
       resultEl.innerHTML = '<span style="color:var(--muted);font-size:.8rem">Couldn\'t hear that — check your connection and try again.</span>';
     }
