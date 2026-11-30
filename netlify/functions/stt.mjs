@@ -14,7 +14,7 @@
 //
 // Recordings are forwarded and not stored by this app.
 
-import { KEYTERMS } from './stt-terms.mjs';
+import { buildKeyterms, parseContext } from './stt-terms.mjs';
 
 const env = (k) => (typeof Netlify !== 'undefined' ? Netlify.env.get(k) : process.env[k]);
 
@@ -88,13 +88,16 @@ export default async (req, context) => {
 
   // One request to Scribe. `how` is how the key terms are attached: 'list' (one field per term), 'json' (one
   // JSON field) or 'none'. They make Scribe listen harder for Kriolu words it would otherwise take for Portuguese.
+  // Which words to listen for depends on where the learner is: the page says which lesson, how far along, and whether
+  // this is a lesson or free conversation (see stt-terms.mjs)
+  const terms = buildKeyterms(parseContext(n => req.headers.get(n)), { lesson: Number(env('STT_TERMS_LESSON')) || undefined, talk: Number(env('STT_TERMS_TALK')) || undefined });
   const send = (how) => {
     const form = new FormData();
     form.append('model_id', env('STT_MODEL') || 'scribe_v2');
     form.append('language_code', LANGUAGE);
     form.append('tag_audio_events', 'false');
-    if (how === 'list') KEYTERMS.forEach((t) => form.append('keyterms', t));
-    if (how === 'json') form.append('keyterms', JSON.stringify(KEYTERMS));
+    if (how === 'list') terms.forEach((t) => form.append('keyterms', t));
+    if (how === 'json') form.append('keyterms', JSON.stringify(terms));
     form.append('file', new Blob([bytes], { type: kind.type }), kind.name);
     return fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': apiKey }, body: form, signal: AbortSignal.timeout(20000) });
   };
@@ -126,7 +129,7 @@ export default async (req, context) => {
       .filter((w) => w && w.type === 'word')
       .slice(0, 80)
       .map((w) => ({ text: String(w.text || '').slice(0, 40), logprob: Number.isFinite(w.logprob) ? Math.round(w.logprob * 100) / 100 : 0 }));
-    console.log('Scribe ok', 'bytes', bytes.byteLength, 'letters', text.length);   // sizes only, never the words
+    console.log('Scribe ok', 'bytes', bytes.byteLength, 'terms', terms.length, 'letters', text.length);   // sizes only, never the words
     return json(200, { text, words });
   } catch (e) {
     console.error('Scribe request error', String((e && e.message) || e).slice(0, 300));

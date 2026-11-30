@@ -4520,7 +4520,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v178';
+const APP_BUILD = 'v179';
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
@@ -9040,8 +9040,21 @@ async function recordClip(maxMs, plain) {
   return clip;
 }
 // A recorded clip → Kriolu text (throws if the service cannot be reached)
-async function transcribeClip(blob) {
-  const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
+// `mode` says what the learner is doing so the service can listen for the right words: 'lesson' (an exercise or
+// shadowing, where the words come from the lesson and the ones just before it) or 'talk' (free conversation or the
+// translator, where anything studied so far, and the wider dictionary, may come up)
+function sttContext(mode) {
+  const h = { 'X-Kriolu-Mode': mode === 'talk' ? 'talk' : 'lesson' };
+  try {
+    const id = (lessonPlan && lessonPlan.lessonId) || (state.session && state.session.lessonId);
+    if (id && mode !== 'talk' && /^[A-Za-z0-9_\-]{1,60}$/.test(id)) h['X-Kriolu-Lesson'] = id;
+    const next = getNextPathLesson();
+    h['X-Kriolu-Rank'] = String(next ? Math.max(0, PATH_ORDER.indexOf(next)) : PATH_ORDER.length);   // how many required lessons come before where they are now
+  } catch (e) {}
+  return h;
+}
+async function transcribeClip(blob, mode) {
+  const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', ...sttContext(mode) }, body: blob });
   if (r.status === 503 || r.status === 404) { sttServer = false; throw new Error('not-set-up'); }
   if (r.status === 502) throw new Error('stt-unavailable');   // the speech service itself failed: worth trying the phone's recognizer
   if (!r.ok) throw new Error('stt-' + r.status);
@@ -9059,7 +9072,7 @@ function sttNote(entry) {
 }
 const DEAD_MIC = 'I can\'t hear anything from your microphone. Another app may be using it, or Bluetooth headphones may be selected as the mic. Close other apps that use sound, or disconnect the headphones, and try again.';
 let sttPlainAudio = false;   // the filtered mic gave silence once: use the browser's default settings from now on
-async function listenKriolu(maxMs, onRecording, onSending) {
+async function listenKriolu(maxMs, onRecording, onSending, mode) {
   let clip, blob;
   for (let attempt = 0; attempt < 2; attempt++) {
     try { clip = await recordClip(maxMs, sttPlainAudio); }
@@ -9074,7 +9087,7 @@ async function listenKriolu(maxMs, onRecording, onSending) {
   const secs = +((Date.now() - clip.t0) / 1000).toFixed(1);
   if (!blob) { sttNote({ secs, none: 1 }); return ''; }
   onSending && onSending();
-  try { const text = await transcribeClip(blob); sttNote({ secs, kb: Math.round(blob.size / 1024), peak: clip.maxPeak, mode: clip.plain ? 'plain' : 'filtered', speech: clip.heardSpeech ? 1 : 0, chars: text.length }); return text; }
+  try { const text = await transcribeClip(blob, mode); sttNote({ secs, kb: Math.round(blob.size / 1024), peak: clip.maxPeak, mode: clip.plain ? 'plain' : 'filtered', speech: clip.heardSpeech ? 1 : 0, chars: text.length }); return text; }
   catch (e) {
     sttNote({ secs, kb: Math.round(blob.size / 1024), err: String(e && e.message).slice(0, 30) });
     if (sttServer === false) throw { fallback: true };
@@ -9108,7 +9121,7 @@ async function startSpeakCheck() {
     antonioSetState('listening');
     if (aStatus) aStatus.textContent = '👂 N sta ta obi… (I\'m listening…)';
     try {
-      const text = await listenKriolu(9000, null, () => { micBtn.textContent = '⏳'; if (aStatus) aStatus.textContent = 'N sta ta obi bo… (working it out)'; });
+      const text = await listenKriolu(9000, null, () => { micBtn.textContent = '⏳'; if (aStatus) aStatus.textContent = 'N sta ta obi bo… (working it out)'; }, 'lesson');
       back();
       if (!text) {
         transcriptEl.textContent = "Didn't catch that — tap 🎤 to try again!"; antonioSetState('idle');
@@ -11117,7 +11130,7 @@ async function startListening() {
     chatInput.placeholder = 'Listening…'; if (antonioEl()) antonioSetState('listening');
     const st = document.getElementById('antonio-chat-status'); if (st) { st.dataset.prev = st.textContent; st.textContent = 'N sta ta obi… (listening)'; }
     try {
-      const text = await listenKriolu(15000, null, () => { chatInput.placeholder = 'Working it out…'; });
+      const text = await listenKriolu(15000, null, () => { chatInput.placeholder = 'Working it out…'; }, 'talk');
       stopListening();
       if (text) { chatInput.value = text; lastSpeechHeard = ''; lastInputWasSpeech = true; sendMessage(); }
     } catch (e) {
@@ -12778,7 +12791,7 @@ async function toggleTransMic() {
     const micBtn = document.getElementById('trans-mic-btn'), input = document.getElementById('translate-input');
     transIsListening = true; micBtn.classList.add('listening'); micBtn.textContent = '⏹️'; input.placeholder = '🎤 Listening…';
     try {
-      const text = await listenKriolu(15000, null, () => { input.placeholder = 'Working it out…'; });
+      const text = await listenKriolu(15000, null, () => { input.placeholder = 'Working it out…'; }, 'talk');
       stopTransMic();
       if (text) { input.value = text; doTranslate(); }
     } catch (e) {
@@ -14041,7 +14054,7 @@ async function shadowRepeat(i, target) {
     btn.classList.add('listening'); btn.textContent = '👂 Listening…'; resultEl.innerHTML = '';
     const reset = () => { btn.classList.remove('listening'); btn.textContent = '🎤 Repeat'; };
     try {
-      const text = await listenKriolu(9000, null, () => { btn.textContent = '⏳ Working it out…'; });
+      const text = await listenKriolu(9000, null, () => { btn.textContent = '⏳ Working it out…'; }, 'lesson');
       reset();
       if (!text) { resultEl.innerHTML = '<span style="color:var(--muted);font-size:.8rem">Didn\'t catch that — tap 🎤 and try again.</span>'; return; }
       showShadowVerdict(resultEl, target, [text], true);
