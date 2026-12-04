@@ -3590,7 +3590,7 @@ function repairDerivedProgress() {
 function recomputeDerived() {
   // Must match the app's single definition of mastery (correct answers, NOT streak),
   // otherwise every reload/language-switch would silently reset the counter.
-  state.masteredWords = Object.values(state.wordScores || {}).filter(w => (w.correct || 0) >= MASTERY_THRESHOLD).length;
+  state.masteredWords = Object.values(state.wordScores || {}).filter(scoreIsMastered).length;
   state.lessonsCompleted = Object.values(state.lessonsFinished || {}).filter(p => p >= 80).length;
 }
 // Swap the visible language labels around the app
@@ -4121,6 +4121,11 @@ let state = {
 };
 
 const MASTERY_THRESHOLD = 3; // correct answers needed to "master" a word
+// A word is mastered once its strength reaches "Using it" (3 of 4): this is the same measure the Strengthen screen shows,
+// so practising there raises Words Mastered, and a word the learner starts missing again drops back out. Words with no
+// strength yet (practised before it existed) count by the old rule, MASTERY_THRESHOLD right answers.
+const MASTERED_LEVEL = 3;
+function scoreIsMastered(sc) { return !!sc && (typeof sc.lvl === 'number' ? sc.lvl >= MASTERED_LEVEL : (sc.correct || 0) >= MASTERY_THRESHOLD); }
 
 // JSON.parse that refuses keys able to change an object's prototype, for saved
 // progress, backups and cloud copies that are merged into the live state.
@@ -4464,8 +4469,8 @@ function recordWordResult(item, correct) {
     srUpdate(key, 1);                         // SR: failed
     if (!state.wrongItems.find(w => w.k === key)) state.wrongItems.push(src);
   }
-  state.masteredWords = Object.values(state.wordScores).filter(s => s.correct >= MASTERY_THRESHOLD).length;
   strengthRecord(key, correct, lvBefore);
+  state.masteredWords = Object.values(state.wordScores).filter(scoreIsMastered).length;
   ladderRecord(src, correct);
 }
 
@@ -4552,7 +4557,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v181';
+const APP_BUILD = 'v182';
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
@@ -5330,7 +5335,7 @@ function onLessonsLevelToggle(el) {
 
 function renderLessonCard(lesson) {
   const total = lesson.vocab.length;
-  const mastered = lesson.vocab.filter(v => (state.wordScores[v.k]?.correct || 0) >= MASTERY_THRESHOLD).length;
+  const mastered = lesson.vocab.filter(v => scoreIsMastered(state.wordScores[v.k])).length;
   const masteryPct = Math.round((mastered / total) * 100);
   const bestPct = (state.lessonsFinished || {})[lesson.id] || 0;
   const badge = bestPct >= 80 ? `<div class="done-badge">✓</div>` : '';
@@ -6280,14 +6285,14 @@ function wordRowsHTML(rows, emptyText) {
       <div class="wl-main"><div class="wl-k">${escapeHTML(r.k)}</div>${r.e ? `<div class="wl-e">${escapeHTML(r.e)}</div>` : ''}${r.where ? `<div class="wl-where">${escapeHTML(r.where)}</div>` : ''}</div>
     </div>`).join('');
 }
-// Home → "Words Mastered": every word answered right MASTERY_THRESHOLD times, searchable
+// Home → "Words Mastered": every word at "Using it" or Strong, searchable
 const MASTERED_PAGE = 150;
 let masteredList = [], masteredShown = MASTERED_PAGE;
 function masteredWordRows() {
   const byKey = new Map();
   LESSONS.forEach(l => (l.vocab || []).forEach(v => { if (v.k && !byKey.has(v.k)) byKey.set(v.k, { v, l }); }));
   return Object.entries(state.wordScores || {})
-    .filter(([, sc]) => (sc.correct || 0) >= MASTERY_THRESHOLD)
+    .filter(([, sc]) => scoreIsMastered(sc))
     .map(([k]) => { const h = byKey.get(k); return { k, e: h ? h.v.e : '', where: h ? h.l.title : '' }; })
     .sort((a, b) => a.k.localeCompare(b.k, undefined, { sensitivity: 'base' }));
 }
@@ -6305,7 +6310,7 @@ function showMasteredWords() {
       <div style="font-weight:800;font-size:1.1rem;color:var(--accent-text);flex:1">🧠 Words Mastered (${masteredList.length})</div>
       <button class="wl-say" aria-label="Close" onclick="document.getElementById('mastered-overlay').remove()">✕</button>
     </div>
-    <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Words you've answered correctly ${MASTERY_THRESHOLD}+ times in ${courseName()}.</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Words that have reached "Using it" or Strong in ${courseName()}. Practise in Word Strengthening to add more.</div>
     ${masteredList.length > 8 ? `<input type="search" class="type-input" id="mastered-search" placeholder="Search a word or meaning…" oninput="masteredShown=MASTERED_PAGE;renderMasteredRows()" style="margin-bottom:8px" autocomplete="off"/>` : ''}
     <div id="mastered-rows" style="overflow:auto;flex:1;min-height:0"></div>
   </div>`;
@@ -6317,7 +6322,7 @@ function renderMasteredRows() {
   if (!box) return;
   const q = foldF(document.getElementById('mastered-search')?.value || '').trim();
   const rows = q ? masteredList.filter(r => foldF(r.k + ' ' + r.e).includes(q)) : masteredList;
-  const empty = masteredList.length ? 'No mastered word matches that.' : `No words mastered yet — answer a word correctly ${MASTERY_THRESHOLD} times to master it.`;
+  const empty = masteredList.length ? 'No mastered word matches that.' : `No words mastered yet — practise words in lessons and Word Strengthening to master them.`;
   box.innerHTML = wordRowsHTML(rows.slice(0, masteredShown), empty)
     + (rows.length > masteredShown ? `<button class="due-btn" style="margin-top:10px;width:100%" onclick="masteredShown+=MASTERED_PAGE;renderMasteredRows()">Show more (${rows.length - masteredShown} left)</button>` : '');
 }
@@ -10119,7 +10124,7 @@ function finishSession() {
     }
   }
   if (pct === 100 && !ranOutOfLives) state.perfectLessons++;
-  state.masteredWords = Object.values(state.wordScores).filter(s => s.correct >= MASTERY_THRESHOLD).length;
+  state.masteredWords = Object.values(state.wordScores).filter(scoreIsMastered).length;
   saveState(); checkAchievements(); renderHomeGrid(); renderAllLessonsGrid();
 
   const emoji = ranOutOfLives ? '💔' : pct===100?'🎉':pct>=80?'🌟':pct>=60?'👍':'💪';
@@ -10599,8 +10604,8 @@ const STRENGTH_LEVELS = [
   { name: 'Just started', sub: 'Not answered yet', color: '#9aa7ae' },
   { name: 'Recognised',   sub: 'You can pick it out',   color: '#e0a526' },
   { name: 'Recalled',     sub: 'You can remember it',   color: '#e87b3d' },
-  { name: 'Using it',     sub: 'You can use it in a sentence', color: '#2f9fb3' },
-  { name: 'Strong',       sub: 'You can say and write it yourself', color: '#2e9e5e' },
+  { name: 'Using it',     sub: 'Mastered · you can use it in a sentence', color: '#2f9fb3' },
+  { name: 'Strong',       sub: 'Mastered · you can say and write it yourself', color: '#2e9e5e' },
 ];
 function wordLevel(k) {
   const s = state.wordScores && state.wordScores[k];
@@ -10608,8 +10613,7 @@ function wordLevel(k) {
   if (typeof s.lvl === 'number') return Math.max(0, Math.min(STRENGTH_TOP, s.lvl));
   // Words practised before this feature: judge them from their record
   if (!s.correct) return 0;
-  if (s.correct >= MASTERY_THRESHOLD + 2 && (s.streak || 0) >= 3) return 3;
-  if (s.correct >= MASTERY_THRESHOLD) return 2;
+  if (s.correct >= MASTERY_THRESHOLD) return MASTERED_LEVEL;   // already counted as mastered: keep it so
   return 1;
 }
 let strengthLog = {};   // this sitting: word → { from, to, e }
@@ -10667,7 +10671,8 @@ function renderStrengthen() {
   let html = `<div class="str-summary">
     <div style="display:flex;align-items:baseline;gap:8px"><div style="font-weight:800;font-size:1.6rem;color:var(--accent-text)">${pct}%</div>
       <div style="font-size:.82rem;color:var(--muted);font-weight:700">strength across ${total} word${total === 1 ? '' : 's'} you have started</div></div>
-    <div class="str-bar">${bar}</div><div class="str-legend">${legend}</div></div>`;
+    <div class="str-bar">${bar}</div><div class="str-legend">${legend}</div>
+    <div style="font-size:.78rem;font-weight:800;color:var(--accent-text);margin-top:10px">🧠 ${groups[3].length + groups[4].length} of these count as mastered (Using it or Strong)</div></div>`;
   html += building
     ? `<button class="str-go" onclick="startStrengthen()">💪 Strengthen ${Math.min(10, building)} word${Math.min(10, building) === 1 ? '' : 's'} now</button>
        <div style="font-size:.75rem;color:var(--muted);margin:-6px 0 14px">Weakest words come first. Each one is asked the way its next step needs; two right answers in a row at a step move it up, a miss moves it down.</div>`
