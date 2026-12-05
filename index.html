@@ -4557,7 +4557,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v182';
+const APP_BUILD = 'v183';
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
@@ -10617,23 +10617,33 @@ function wordLevel(k) {
   return 1;
 }
 let strengthLog = {};   // this sitting: word → { from, to, e }
+// A word that has been mastered is not knocked back by one slip: it only drops a step once it has been missed in at least
+// MISS_LIMIT of its last MISS_WINDOW answers (counting every kind of practice). Words still being learned drop on any miss.
+const MISS_WINDOW = 10, MISS_LIMIT = 5;
 function strengthRecord(key, correct, lvBefore) {
   const s = state.wordScores[key];
   if (!s) return;
-  if (!(state.session && state.session.lessonId === 'strengthen')) {
-    // A miss anywhere else also takes a word down a step, so strength stays honest
-    if (!correct && typeof s.lvl === 'number' && s.lvl > 0) { s.lvl--; s.lvlOk = 0; }
-    return;
-  }
-  const lv = typeof s.lvl === 'number' ? wordLevel(key) : lvBefore, item = (state.session.questions[state.qIndex] || {}).item || {};
-  if (!strengthLog[key]) strengthLog[key] = { from: lv, e: (item._src || item).e || '' };
+  s.rec = ((s.rec || '') + (correct ? '1' : '0')).slice(-MISS_WINDOW);   // 1 = right, 0 = missed
+  const missed = (s.rec.match(/0/g) || []).length;
+  const inStrengthen = !!(state.session && state.session.lessonId === 'strengthen');
+  const lv = typeof s.lvl === 'number' ? wordLevel(key) : lvBefore;
+  const mastered = lv >= MASTERED_LEVEL;
+  // Outside Strengthen only a miss matters, and only for words that already have a strength or count as mastered
+  if (!inStrengthen && (correct || (typeof s.lvl !== 'number' && !mastered))) return;
+  const item = inStrengthen ? ((state.session.questions[state.qIndex] || {}).item || {}) : null;
+  if (inStrengthen && !strengthLog[key]) strengthLog[key] = { from: lv, e: (item._src || item).e || '' };
   if (correct) {
     s.lvlOk = (s.lvlOk || 0) + 1;
     s.lvl = s.lvlOk >= STRENGTH_STEPS ? Math.min(STRENGTH_TOP, lv + 1) : lv;
     if (s.lvlOk >= STRENGTH_STEPS) s.lvlOk = 0;
-  } else { s.lvl = Math.max(0, lv - 1); s.lvlOk = 0; }
+  } else if (mastered && missed < MISS_LIMIT) {
+    s.lvl = lv; s.lvlOk = 0;                        // a slip: stays mastered, but starts its climb to the next step again
+  } else {
+    s.lvl = Math.max(0, lv - 1); s.lvlOk = 0;
+    if (mastered) s.rec = '';                       // a fresh count after a mastered word has dropped
+  }
   s.lvlAt = Date.now();
-  strengthLog[key].to = s.lvl;
+  if (inStrengthen) strengthLog[key].to = s.lvl;
 }
 // The words to work on: everything studied, one entry per word
 function strengthPool() {
