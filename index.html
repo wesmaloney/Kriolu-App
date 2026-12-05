@@ -693,6 +693,25 @@
     .ach-earned-label{font-size:.68rem;color:var(--gold);font-weight:800;margin-top:6px;text-transform:uppercase}
 
     /* ── REVIEW SCREEN ── */
+    /* Word Strengthening */
+    .str-summary{background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+    .str-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--border);margin:10px 0 8px}
+    .str-bar span{display:block;height:100%}
+    .str-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.72rem;color:var(--muted);font-weight:700}
+    .str-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+    .str-go{width:100%;padding:14px;background:var(--coral);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.97rem;font-weight:800;cursor:pointer;margin-bottom:14px}
+    .str-group{background:var(--card);border-radius:12px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+    .str-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px}
+    .str-group>summary::-webkit-details-marker{display:none}
+    .str-group .sg-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+    .str-group .sg-name{font-weight:800;color:var(--accent-text);font-size:.92rem}
+    .str-group .sg-sub{font-size:.72rem;color:var(--muted);font-weight:600}
+    .str-group .sg-count{margin-left:auto;font-weight:800;font-size:.95rem;color:var(--accent-text)}
+    .str-group .sg-body{padding:0 16px 12px}
+    .str-meter{display:inline-flex;gap:3px;flex-shrink:0}
+    .str-meter b{display:block;width:14px;height:6px;border-radius:3px;background:var(--border)}
+    .str-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--border)}
+    .str-row .wl-main{flex:1;min-width:0}
     .review-word-card{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
     .review-word-k{font-weight:800;color:var(--ocean);font-size:.95rem}
     .review-word-e{font-size:.82rem;color:var(--muted)}
@@ -2065,6 +2084,10 @@
       <div><div style="font-weight:800;font-size:.95rem;color:var(--accent-text);margin-bottom:2px">Mix & Review</div><div style="font-size:.8rem;color:var(--muted)">Practice words from the lessons you have studied</div></div>
       <button class="start-btn" onclick="startMixedSession()">Start →</button>
     </div>
+    <div style="background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-top:12px">
+      <div style="font-weight:800;font-size:.95rem;color:var(--accent-text);margin-bottom:2px">💪 Word Strengthening</div><div style="font-size:.8rem;color:var(--muted)" id="strengthen-home-sub">Make the words you have started learning stick</div>
+      <button class="start-btn" onclick="showTab('strengthen')">Open →</button>
+    </div>
   </div>
 
   <!-- PATH -->
@@ -2121,6 +2144,13 @@
     <h2 class="section-heading">Words to Review</h2>
     <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px">Words you've struggled with. Practice these to master them!</p>
     <div id="review-content"></div>
+  </div>
+
+  <!-- WORD STRENGTHENING -->
+  <div id="screen-strengthen" class="screen">
+    <h2 class="section-heading">Word Strengthening</h2>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px">Words you have started learning, practised in harder ways each time until you can say them yourself.</p>
+    <div id="strengthen-content"></div>
   </div>
 
   <!-- GRAMMAR / LEARN -->
@@ -3560,7 +3590,7 @@ function repairDerivedProgress() {
 function recomputeDerived() {
   // Must match the app's single definition of mastery (correct answers, NOT streak),
   // otherwise every reload/language-switch would silently reset the counter.
-  state.masteredWords = Object.values(state.wordScores || {}).filter(w => (w.correct || 0) >= MASTERY_THRESHOLD).length;
+  state.masteredWords = Object.values(state.wordScores || {}).filter(scoreIsMastered).length;
   state.lessonsCompleted = Object.values(state.lessonsFinished || {}).filter(p => p >= 80).length;
 }
 // Swap the visible language labels around the app
@@ -4091,6 +4121,11 @@ let state = {
 };
 
 const MASTERY_THRESHOLD = 3; // correct answers needed to "master" a word
+// A word is mastered once its strength reaches "Using it" (3 of 4): this is the same measure the Strengthen screen shows,
+// so practising there raises Words Mastered, and a word the learner starts missing again drops back out. Words with no
+// strength yet (practised before it existed) count by the old rule, MASTERY_THRESHOLD right answers.
+const MASTERED_LEVEL = 3;
+function scoreIsMastered(sc) { return !!sc && (typeof sc.lvl === 'number' ? sc.lvl >= MASTERED_LEVEL : (sc.correct || 0) >= MASTERY_THRESHOLD); }
 
 // JSON.parse that refuses keys able to change an object's prototype, for saved
 // progress, backups and cloud copies that are merged into the live state.
@@ -4399,6 +4434,7 @@ function countDueWords() { return getDueWords().length; }
 function recordWordResult(item, correct) {
   // A caption drilled through its key word is still recorded under the caption
   const key = item._key || item.k, src = item._src || item;
+  const lvBefore = wordLevel(key);   // judged before this answer is counted
   // Count it against today's review limit when the word was due
   const srd = state.srData && state.srData[key];
   if (srd && srd.due <= Date.now() && (srd.reps > 0 || srd.lapsed)) {
@@ -4433,7 +4469,8 @@ function recordWordResult(item, correct) {
     srUpdate(key, 1);                         // SR: failed
     if (!state.wrongItems.find(w => w.k === key)) state.wrongItems.push(src);
   }
-  state.masteredWords = Object.values(state.wordScores).filter(s => s.correct >= MASTERY_THRESHOLD).length;
+  strengthRecord(key, correct, lvBefore);
+  state.masteredWords = Object.values(state.wordScores).filter(scoreIsMastered).length;
   ladderRecord(src, correct);
 }
 
@@ -4520,7 +4557,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v180';
+const APP_BUILD = 'v183';
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
@@ -5079,7 +5116,7 @@ function renderHomeBadges() {
 // ═══════════════════════════════════════════
 //  NAVIGATION
 // ═══════════════════════════════════════════
-const SCREENS = ['home','path','lessons','grammar','dialogues','reading','exercise','sentencelab','study','results','review','translate','achievements','phrasebook','conversation','community','track','ai'];
+const SCREENS = ['home','path','lessons','grammar','dialogues','reading','exercise','sentencelab','study','results','review','strengthen','translate','achievements','phrasebook','conversation','community','track','ai'];
 
 // Screens reached by "pushing" from wherever the user was, rather than being
 // a peer tab — they get a back arrow instead of bottom/sub nav, and remember
@@ -5091,13 +5128,13 @@ const PUSHED_SCREENS = ['exercise','sentencelab','study','results','achievements
 // tabs (home, community) hide it.
 const MAIN_TABS = [
   { id:'home', screens:['home'] },
-  { id:'learn', screens:['path','lessons','grammar','review','dialogues'] },
+  { id:'learn', screens:['path','lessons','grammar','review','strengthen','dialogues'] },
   { id:'talk', screens:['conversation','translate'] },
   { id:'words', screens:['phrasebook','reading'] },
   { id:'community', screens:['community'] },
 ];
 const SUB_NAV_LABELS = { // reuses the old top-bar's exact icon/label text
-  path:'Path', lessons:'Lessons', grammar:'Grammar', review:'Review', dialogues:'Dialogues',
+  path:'Path', lessons:'Lessons', grammar:'Grammar', review:'Review', strengthen:'Strengthen', dialogues:'Dialogues',
   conversation:'Chat', translate:'Translate',
   phrasebook:'Dictionary', reading:'Read',
 };
@@ -5160,6 +5197,7 @@ function showTab(id) {
   if (id==='phrasebook') renderPhrasebook();
   if (id==='achievements') renderAchievements();
   if (id==='review') renderReview();
+  if (id==='strengthen') renderStrengthen();
   if (id==='translate') updateTranslateUI();
   if (id==='grammar') renderGrammar();
   if (id==='dialogues') renderDialogueLibrary();
@@ -5297,7 +5335,7 @@ function onLessonsLevelToggle(el) {
 
 function renderLessonCard(lesson) {
   const total = lesson.vocab.length;
-  const mastered = lesson.vocab.filter(v => (state.wordScores[v.k]?.correct || 0) >= MASTERY_THRESHOLD).length;
+  const mastered = lesson.vocab.filter(v => scoreIsMastered(state.wordScores[v.k])).length;
   const masteryPct = Math.round((mastered / total) * 100);
   const bestPct = (state.lessonsFinished || {})[lesson.id] || 0;
   const badge = bestPct >= 80 ? `<div class="done-badge">✓</div>` : '';
@@ -5452,6 +5490,7 @@ function updateHomeStats() {
   document.getElementById('stat-lessons').innerHTML =
     doneCount + `<span style="font-size:.55em;font-weight:700;color:var(--muted)"> / ${totalLessons}</span>`;
   document.getElementById('stat-words').textContent = state.masteredWords;
+  try { const c = strengthCounts(), n = c.reduce((a, b) => a + b, 0) - c[STRENGTH_TOP]; const el = document.getElementById('strengthen-home-sub'); if (el) el.textContent = n ? `${n} word${n === 1 ? '' : 's'} still building · ${c[STRENGTH_TOP]} strong` : 'Make the words you have started learning stick'; } catch (e) {}
 
   const level = Math.floor(state.xp / 100);
   const levelXP = state.xp % 100;
@@ -6246,14 +6285,14 @@ function wordRowsHTML(rows, emptyText) {
       <div class="wl-main"><div class="wl-k">${escapeHTML(r.k)}</div>${r.e ? `<div class="wl-e">${escapeHTML(r.e)}</div>` : ''}${r.where ? `<div class="wl-where">${escapeHTML(r.where)}</div>` : ''}</div>
     </div>`).join('');
 }
-// Home → "Words Mastered": every word answered right MASTERY_THRESHOLD times, searchable
+// Home → "Words Mastered": every word at "Using it" or Strong, searchable
 const MASTERED_PAGE = 150;
 let masteredList = [], masteredShown = MASTERED_PAGE;
 function masteredWordRows() {
   const byKey = new Map();
   LESSONS.forEach(l => (l.vocab || []).forEach(v => { if (v.k && !byKey.has(v.k)) byKey.set(v.k, { v, l }); }));
   return Object.entries(state.wordScores || {})
-    .filter(([, sc]) => (sc.correct || 0) >= MASTERY_THRESHOLD)
+    .filter(([, sc]) => scoreIsMastered(sc))
     .map(([k]) => { const h = byKey.get(k); return { k, e: h ? h.v.e : '', where: h ? h.l.title : '' }; })
     .sort((a, b) => a.k.localeCompare(b.k, undefined, { sensitivity: 'base' }));
 }
@@ -6271,7 +6310,7 @@ function showMasteredWords() {
       <div style="font-weight:800;font-size:1.1rem;color:var(--accent-text);flex:1">🧠 Words Mastered (${masteredList.length})</div>
       <button class="wl-say" aria-label="Close" onclick="document.getElementById('mastered-overlay').remove()">✕</button>
     </div>
-    <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Words you've answered correctly ${MASTERY_THRESHOLD}+ times in ${courseName()}.</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Words that have reached "Using it" or Strong in ${courseName()}. Practise in Word Strengthening to add more.</div>
     ${masteredList.length > 8 ? `<input type="search" class="type-input" id="mastered-search" placeholder="Search a word or meaning…" oninput="masteredShown=MASTERED_PAGE;renderMasteredRows()" style="margin-bottom:8px" autocomplete="off"/>` : ''}
     <div id="mastered-rows" style="overflow:auto;flex:1;min-height:0"></div>
   </div>`;
@@ -6283,7 +6322,7 @@ function renderMasteredRows() {
   if (!box) return;
   const q = foldF(document.getElementById('mastered-search')?.value || '').trim();
   const rows = q ? masteredList.filter(r => foldF(r.k + ' ' + r.e).includes(q)) : masteredList;
-  const empty = masteredList.length ? 'No mastered word matches that.' : `No words mastered yet — answer a word correctly ${MASTERY_THRESHOLD} times to master it.`;
+  const empty = masteredList.length ? 'No mastered word matches that.' : `No words mastered yet — practise words in lessons and Word Strengthening to master them.`;
   box.innerHTML = wordRowsHTML(rows.slice(0, masteredShown), empty)
     + (rows.length > masteredShown ? `<button class="due-btn" style="margin-top:10px;width:100%" onclick="masteredShown+=MASTERED_PAGE;renderMasteredRows()">Show more (${rows.length - masteredShown} left)</button>` : '');
 }
@@ -10059,10 +10098,10 @@ function finishSession() {
   if (session.lessonId === 'microfix') { state.microfixDone = (state.microfixDone || 0) + 1; }
   {
     const _t = new Date().toDateString();
-    if (['due','drill','review','mixed','daily','microfix','warmup','checkpoint'].includes(session.lessonId)) state.lastReviewDate = _t;
+    if (['due','drill','review','strengthen','mixed','daily','microfix','warmup','checkpoint'].includes(session.lessonId)) state.lastReviewDate = _t;
     if (session.lessonId === 'shadow') state.lastApplyDate = _t;
   }
-  const NON_LESSON = ['mixed','review','daily','music','due','drill','shadow','checkpoint','microfix','warmup','gskill'];
+  const NON_LESSON = ['mixed','review','strengthen','daily','music','due','drill','shadow','checkpoint','microfix','warmup','gskill'];
   if (!NON_LESSON.includes(session.lessonId)) {
     // A staged lesson is COMPLETE when every stage has been finished — regardless
     // of how the work was split across sessions. (Percentage-based crediting broke
@@ -10085,7 +10124,7 @@ function finishSession() {
     }
   }
   if (pct === 100 && !ranOutOfLives) state.perfectLessons++;
-  state.masteredWords = Object.values(state.wordScores).filter(s => s.correct >= MASTERY_THRESHOLD).length;
+  state.masteredWords = Object.values(state.wordScores).filter(scoreIsMastered).length;
   saveState(); checkAchievements(); renderHomeGrid(); renderAllLessonsGrid();
 
   const emoji = ranOutOfLives ? '💔' : pct===100?'🎉':pct>=80?'🌟':pct>=60?'👍':'💪';
@@ -10100,7 +10139,7 @@ function finishSession() {
   const remaining = getReviewWords().length;
   const reviewNote = session.lessonId === 'review'
     ? `<div style="font-size:.85rem;font-weight:700;color:var(--accent-text);margin-bottom:14px">${remaining === 0 ? '🎉 Review list cleared!' : `📋 ${remaining} word${remaining===1?'':'s'} still need review`}</div>`
-    : '';
+    : session.lessonId === 'strengthen' ? strengthResultsHTML() : '';
 
   document.getElementById('results-card').innerHTML = `
     <div class="results-emoji">${emoji}</div>
@@ -10129,7 +10168,7 @@ function finishSession() {
         microfix: 'startMicroFix()', daily: 'startDailyLesson()',
         checkpoint: session.checkpointUnit != null ? `startUnitCheckpoint(${session.checkpointUnit})` : null,
         gskill: session.skillId ? `gskillDrill('${session.skillId}')` : null,
-        mixed: 'startMixedSession()', review: null, music: null,
+        mixed: 'startMixedSession()', strengthen: 'startStrengthen()', review: null, music: null,
       };
       const act = (session.lessonId in AGAIN) ? AGAIN[session.lessonId] : `startLesson('${session.lessonId}')`;
       if (!act && ['due','warmup'].includes(session.lessonId)) {
@@ -10138,7 +10177,7 @@ function finishSession() {
       return act ? `<button class="results-btn primary" onclick="${act}">Practice Again 🔁</button>` : '';
     })()}
     <button class="results-btn primary" onclick="startMixedSession()">Mixed Review 🎯</button>
-    <button class="results-btn secondary" onclick="showTab('${session.lessonId === 'review' ? 'review' : 'lessons'}')">${session.lessonId === 'review' ? 'Back to Review List' : 'Back to Lessons'}</button>`;
+    <button class="results-btn secondary" onclick="showTab('${session.lessonId === 'review' ? 'review' : session.lessonId === 'strengthen' ? 'strengthen' : 'lessons'}')">${session.lessonId === 'review' ? 'Back to Review List' : session.lessonId === 'strengthen' ? 'Back to Word Strengthening' : 'Back to Lessons'}</button>`;
   showScreen('results');
   lessonPlan = null; // clear the staged plan
   // Celebrate a great result
@@ -10176,6 +10215,7 @@ function renderReview() {
       <button class="due-btn" onclick="startDueSession(true)">Review more →</button></div>`;
   }
 
+  dueBanner += `<button class="due-btn" style="width:100%;text-align:left;margin-bottom:14px;padding:13px 16px" onclick="showTab('strengthen')">💪 Word Strengthening <span style="font-weight:600;opacity:.85;font-size:.78rem">— see how well each word has stuck</span></button>`;
   // Practice Toolkit — the "apply your training" hub (#2 #6 #7)
   const focusChips = (state.grammarFocus || []).map(f => `<span style="display:inline-block;background:var(--border);border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:700;margin:2px 3px 0 0">📝 ${escapeHTML(f)}</span>`).join('');
   dueBanner += `<div class="home-block" data-wm="🧰" style="padding:16px 18px">
@@ -10551,6 +10591,153 @@ function startDueSession(extra) {
   lessonPlan = null; state.session = { questions, lessonId: 'due', lessonTitle: 'Due Review' };
   state.qIndex = 0; state.score = 0; state.wrongItems = []; state.awaitingNext = false; state.lives = 3;
   showScreen('exercise'); renderQuestion();
+}
+
+// ═══════════════════════════════════════════
+//  WORD STRENGTHENING
+// ═══════════════════════════════════════════
+// Every word the learner has started on has a strength from 0 to 4 = how many rungs of the word ladder it has climbed
+// (recognise → recall → use it → produce). Strengthening sessions ask each word in the way its next rung needs. Two right
+// answers at a rung move the word up; a miss moves it down one. A word's strength is kept in its wordScores entry (lvl).
+const STRENGTH_TOP = 4, STRENGTH_STEPS = 2;
+const STRENGTH_LEVELS = [
+  { name: 'Just started', sub: 'Not answered yet', color: '#9aa7ae' },
+  { name: 'Recognised',   sub: 'You can pick it out',   color: '#e0a526' },
+  { name: 'Recalled',     sub: 'You can remember it',   color: '#e87b3d' },
+  { name: 'Using it',     sub: 'Mastered · you can use it in a sentence', color: '#2f9fb3' },
+  { name: 'Strong',       sub: 'Mastered · you can say and write it yourself', color: '#2e9e5e' },
+];
+function wordLevel(k) {
+  const s = state.wordScores && state.wordScores[k];
+  if (!s) return 0;
+  if (typeof s.lvl === 'number') return Math.max(0, Math.min(STRENGTH_TOP, s.lvl));
+  // Words practised before this feature: judge them from their record
+  if (!s.correct) return 0;
+  if (s.correct >= MASTERY_THRESHOLD) return MASTERED_LEVEL;   // already counted as mastered: keep it so
+  return 1;
+}
+let strengthLog = {};   // this sitting: word → { from, to, e }
+// A word that has been mastered is not knocked back by one slip: it only drops a step once it has been missed in at least
+// MISS_LIMIT of its last MISS_WINDOW answers (counting every kind of practice). Words still being learned drop on any miss.
+const MISS_WINDOW = 10, MISS_LIMIT = 5;
+function strengthRecord(key, correct, lvBefore) {
+  const s = state.wordScores[key];
+  if (!s) return;
+  s.rec = ((s.rec || '') + (correct ? '1' : '0')).slice(-MISS_WINDOW);   // 1 = right, 0 = missed
+  const missed = (s.rec.match(/0/g) || []).length;
+  const inStrengthen = !!(state.session && state.session.lessonId === 'strengthen');
+  const lv = typeof s.lvl === 'number' ? wordLevel(key) : lvBefore;
+  const mastered = lv >= MASTERED_LEVEL;
+  // Outside Strengthen only a miss matters, and only for words that already have a strength or count as mastered
+  if (!inStrengthen && (correct || (typeof s.lvl !== 'number' && !mastered))) return;
+  const item = inStrengthen ? ((state.session.questions[state.qIndex] || {}).item || {}) : null;
+  if (inStrengthen && !strengthLog[key]) strengthLog[key] = { from: lv, e: (item._src || item).e || '' };
+  if (correct) {
+    s.lvlOk = (s.lvlOk || 0) + 1;
+    s.lvl = s.lvlOk >= STRENGTH_STEPS ? Math.min(STRENGTH_TOP, lv + 1) : lv;
+    if (s.lvlOk >= STRENGTH_STEPS) s.lvlOk = 0;
+  } else if (mastered && missed < MISS_LIMIT) {
+    s.lvl = lv; s.lvlOk = 0;                        // a slip: stays mastered, but starts its climb to the next step again
+  } else {
+    s.lvl = Math.max(0, lv - 1); s.lvlOk = 0;
+    if (mastered) s.rec = '';                       // a fresh count after a mastered word has dropped
+  }
+  s.lvlAt = Date.now();
+  if (inStrengthen) strengthLog[key].to = s.lvl;
+}
+// The words to work on: everything studied, one entry per word
+function strengthPool() {
+  const seen = new Set();
+  return studiedVocab().filter(v => v && v.k && !seen.has(v.k) && seen.add(v.k));
+}
+function strengthCounts() {
+  const c = new Array(STRENGTH_TOP + 1).fill(0);
+  strengthPool().forEach(v => c[wordLevel(v.k)]++);
+  return c;
+}
+function strengthMeterHTML(lv) {
+  const col = STRENGTH_LEVELS[lv].color;
+  return `<span class="str-meter" title="${escapeHTML(STRENGTH_LEVELS[lv].name)}">${[1, 2, 3, 4].map(i => `<b style="${i <= lv ? 'background:' + col : ''}"></b>`).join('')}</span>`;
+}
+let strengthOpen = null, strengthShown = {};
+const STRENGTH_PAGE = 30;
+function renderStrengthen() {
+  const box = document.getElementById('strengthen-content');
+  if (!box) return;
+  const pool = strengthPool();
+  if (!pool.length) {
+    box.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--muted)"><div style="font-size:3rem;margin-bottom:12px">🌱</div>
+      <div style="font-weight:800;font-size:1.1rem;color:var(--accent-text)">Nothing to strengthen yet</div>
+      <div style="font-size:.85rem;margin:6px 0 14px">Words show up here once you have started a lesson.</div>
+      <button class="start-btn" onclick="showTab('path')">Go to your path →</button></div>`;
+    return;
+  }
+  const groups = STRENGTH_LEVELS.map(() => []);
+  pool.forEach(v => groups[wordLevel(v.k)].push(v));
+  const total = pool.length, building = total - groups[STRENGTH_TOP].length;
+  const bar = groups.map((g, i) => g.length ? `<span style="width:${(g.length / total * 100).toFixed(2)}%;background:${STRENGTH_LEVELS[i].color}"></span>` : '').join('');
+  const legend = STRENGTH_LEVELS.map((l, i) => `<span><i style="background:${l.color}"></i>${l.name} ${groups[i].length}</span>`).join('');
+  const pct = Math.round(groups.reduce((a, g, i) => a + g.length * i, 0) / (total * STRENGTH_TOP) * 100);
+  let html = `<div class="str-summary">
+    <div style="display:flex;align-items:baseline;gap:8px"><div style="font-weight:800;font-size:1.6rem;color:var(--accent-text)">${pct}%</div>
+      <div style="font-size:.82rem;color:var(--muted);font-weight:700">strength across ${total} word${total === 1 ? '' : 's'} you have started</div></div>
+    <div class="str-bar">${bar}</div><div class="str-legend">${legend}</div>
+    <div style="font-size:.78rem;font-weight:800;color:var(--accent-text);margin-top:10px">🧠 ${groups[3].length + groups[4].length} of these count as mastered (Using it or Strong)</div></div>`;
+  html += building
+    ? `<button class="str-go" onclick="startStrengthen()">💪 Strengthen ${Math.min(10, building)} word${Math.min(10, building) === 1 ? '' : 's'} now</button>
+       <div style="font-size:.75rem;color:var(--muted);margin:-6px 0 14px">Weakest words come first. Each one is asked the way its next step needs; two right answers in a row at a step move it up, a miss moves it down.</div>`
+    : `<div class="str-summary" style="text-align:center;font-weight:800;color:var(--accent-text)">🎉 Every word you have started is strong. Learn more words, or refresh them below.</div>`;
+  html += groups.map((g, i) => {
+    if (!g.length) return '';
+    const open = strengthOpen === i, shown = strengthShown[i] || STRENGTH_PAGE, L = STRENGTH_LEVELS[i];
+    const rows = open ? g.slice(0, shown).map(v => `<div class="str-row">
+        <button class="wl-say" title="Listen" aria-label="Listen" onclick="userHasInteracted=true;speakText(this.dataset.s,this)" data-s="${escapeHTML(v.k)}">🔊</button>
+        <div class="wl-main"><div class="wl-k">${escapeHTML(v.k)}</div><div class="wl-e">${escapeHTML(v.e || '')}</div></div>${strengthMeterHTML(i)}</div>`).join('') : '';
+    return `<details class="str-group"${open ? ' open' : ''} ontoggle="strengthToggle(${i},this.open)">
+      <summary><span class="sg-dot" style="background:${L.color}"></span><span><div class="sg-name">${L.name}</div><div class="sg-sub">${L.sub}</div></span><span class="sg-count">${g.length}</span></summary>
+      <div class="sg-body">${open ? `<button class="due-btn" style="margin:2px 0 8px" onclick="startStrengthen(${i})">${i === STRENGTH_TOP ? '🔄 Refresh these' : '💪 Practise these'}</button>` : ''}${rows}${open && g.length > shown ? `<button class="due-btn" style="margin-top:8px;width:100%" onclick="strengthShown[${i}]=${shown + STRENGTH_PAGE};renderStrengthen()">Show more (${g.length - shown} left)</button>` : ''}</div></details>`;
+  }).join('');
+  box.innerHTML = html;
+}
+function strengthToggle(i, isOpen) {
+  if (isOpen === (strengthOpen === i)) return;
+  strengthOpen = isOpen ? i : (strengthOpen === i ? null : strengthOpen);
+  renderStrengthen();
+}
+// Weakest first, plus words that are due or often missed; a little randomness so sessions differ
+function pickStrengthWords(pool, n) {
+  const now = Date.now();
+  return pool.map(v => {
+    const lv = wordLevel(v.k), sc = state.wordScores[v.k], d = state.srData && state.srData[v.k];
+    return { v, w: (STRENGTH_TOP - lv) + (d && d.due <= now ? 2 : 0) + (sc && sc.wrong > sc.correct ? 1 : 0) + Math.random() * 2 };
+  }).sort((a, b) => b.w - a.w).slice(0, n).map(x => x.v);
+}
+function startStrengthen(level) {
+  const all = strengthPool();
+  const pool = typeof level === 'number' ? all.filter(v => wordLevel(v.k) === level) : all.filter(v => wordLevel(v.k) < STRENGTH_TOP);
+  if (!pool.length) { showToast('Nothing to strengthen right now'); return; }
+  const items = shuffle(pickStrengthWords(pool, 10));
+  const types = ladderTypesFor(items, it => wordLevel(it.k));
+  const questions = items.map((item, i) => ({ item, type: types[i], lessonId: 'strengthen' }));
+  strengthLog = {};
+  lessonPlan = null; state.session = { questions, lessonId: 'strengthen', lessonTitle: 'Word Strengthening' };
+  state.qIndex = 0; state.score = 0; state.wrongItems = []; state.awaitingNext = false; state.lives = 3;
+  showScreen('exercise'); renderQuestion();
+}
+// After a session: which words moved, in plain terms
+function strengthResultsHTML() {
+  const rows = Object.entries(strengthLog).filter(([, c]) => c.to != null);
+  const up = rows.filter(([, c]) => c.to > c.from), down = rows.filter(([, c]) => c.to < c.from);
+  const line = ([k, c]) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.85rem">
+      <span><b style="color:var(--accent-text)">${escapeHTML(k)}</b> <span style="color:var(--muted)">${escapeHTML(c.e)}</span></span>
+      <span style="white-space:nowrap;color:${c.to > c.from ? 'var(--green)' : 'var(--wrong)'};font-weight:700">${STRENGTH_LEVELS[c.from].name} → ${STRENGTH_LEVELS[c.to].name}</span></div>`;
+  const counts = strengthCounts();
+  let h = `<div style="text-align:left;margin:10px 0">`;
+  h += up.length ? `<div style="font-size:.78rem;font-weight:800;color:var(--muted);margin-bottom:4px;text-transform:uppercase">💪 Stronger now (${up.length})</div>${up.map(line).join('')}`
+    : `<div style="font-size:.85rem;color:var(--muted)">No word moved up this time. A second right answer at the same step is what lifts it, so go again.</div>`;
+  if (down.length) h += `<div style="font-size:.78rem;font-weight:800;color:var(--muted);margin:10px 0 4px;text-transform:uppercase">Needs more work (${down.length})</div>${down.map(line).join('')}`;
+  h += `</div><div style="font-size:.82rem;font-weight:700;color:var(--accent-text);margin-bottom:12px">${counts[STRENGTH_TOP]} strong · ${counts.slice(0, STRENGTH_TOP).reduce((a, b) => a + b, 0)} still building</div>`;
+  return h;
 }
 
 function startReviewSession() {
