@@ -18,18 +18,37 @@ export function parseContext(get) {
     lesson: /^[A-Za-z0-9_\-]{1,60}$/.test(lesson) && LESSONS[lesson] ? lesson : '',
     rank: Number.isInteger(rank) && rank >= 0 ? Math.min(rank, ORDER.length) : null,
     mode: mode === 'talk' || mode === 'lesson' ? mode : '',
+    recent: parseRecent(get('x-kriolu-recent')),
   };
+}
+
+// The words the tutor just used (percent-encoded, space separated). In conversation the learner tends to answer with
+// the tutor's own words, so they are worth listening for. Only plain words are accepted, at most MAX_RECENT of them.
+const MAX_RECENT = 40;
+export function parseRecent(raw) {
+  let s = '';
+  try { s = decodeURIComponent(String(raw || '')).slice(0, 1200); } catch (e) { return []; }
+  const out = [], seen = new Set();
+  for (const w of s.split(/\s+/)) {
+    if (out.length >= MAX_RECENT) break;
+    if (!/^[\p{L}][\p{L}'’-]{1,29}$/u.test(w)) continue;
+    const k = w.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k); out.push(w);
+  }
+  return out;
 }
 
 export function buildKeyterms(ctx, caps) {
   const limit = { ...LIMITS };
   for (const k in caps || {}) if (Number.isFinite(caps[k]) && caps[k] > 0) limit[k] = caps[k];   // ignore unset overrides
-  const { lesson, rank, mode } = ctx || {};
+  const { lesson, rank, mode, recent: tutorWords } = ctx || {};
   if (!mode) return FREQUENT.slice(0, Math.min(limit.fallback, 1000));          // an older page: the general list
   const cap = Math.min(1000, mode === 'talk' ? limit.talk : limit.lesson);
   const out = [], seen = new Set();
   const add = list => { for (const t of list) { if (out.length >= cap) return; const k = t.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(t); } };
   const studied = rank === null ? [] : ORDER.slice(0, rank).reverse();          // latest first
+  if (mode === 'talk' && tutorWords && tutorWords.length) add(tutorWords);      // what the tutor just said comes first
   if (lesson) add(LESSONS[lesson]);
   add(FREQUENT.slice(0, limit.seed));
   const recent = mode === 'talk' ? studied : studied.slice(0, limit.recentLessons);
