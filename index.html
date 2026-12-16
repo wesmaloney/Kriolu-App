@@ -4557,7 +4557,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v184';
+const APP_BUILD = 'v185';
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
@@ -5236,7 +5236,7 @@ function initChatAntonio() {
         renderBotBubble(safeBotText(kriolu), translation);
       } else if (m.role === 'user') {
         const hm = m.content.match(/ \{recognizer heard: "([^"]*)"\}$/);
-        const txt = m.content.replace(/^\[VOICE\]\s*/, '').replace(/ \{recognizer heard: "[^"]*"\}$/, '');
+        const txt = m.content.replace(/^\[VOICE\]\s*/, '').replace(/ \{unsure: "[^"]*"\}$/, '').replace(/ \{recognizer heard: "[^"]*"\}$/, '');
         renderUserBubble(txt, m.content.startsWith('[VOICE]'), hm ? hm[1] : '');
       }
     });
@@ -9092,14 +9092,49 @@ function sttContext(mode) {
     const next = getNextPathLesson();
     h['X-Kriolu-Rank'] = String(next ? Math.max(0, PATH_ORDER.indexOf(next)) : PATH_ORDER.length);   // how many required lessons come before where they are now
   } catch (e) {}
+  if (mode === 'talk') { const rw = tutorRecentWords(); if (rw) h['X-Kriolu-Recent'] = rw; }
   return h;
 }
+// The words in the tutor's last reply (Kriolu only: the [English] translations and formatting are dropped), so the
+// speech service listens harder for them: a learner answering the tutor usually reuses its words. Percent-encoded
+// because header values must be plain ASCII.
+function tutorRecentWords() {
+  try {
+    const hist = state.chatHistory || [];
+    let last = null;
+    for (let i = hist.length - 1; i >= 0; i--) if (hist[i].role === 'assistant') { last = hist[i]; break; }
+    if (!last || typeof last.content !== 'string') return '';
+    const plain = last.content.replace(/\[[^\]]*\]/g, ' ').replace(/[*_`#>]/g, ' ');
+    const words = [], seen = new Set();
+    for (const w of plain.match(/[\p{L}][\p{L}'’-]*/gu) || []) {
+      const k = w.toLowerCase();
+      if (w.length < 2 || w.length > 30 || seen.has(k)) continue;
+      seen.add(k); words.push(k);
+      if (words.length >= 40) break;
+    }
+    return words.length ? encodeURIComponent(words.join(' ')) : '';
+  } catch (e) { return ''; }
+}
+// Words Scribe was unsure of in the last recording (kept only for the next tutor message)
+const STT_UNSURE_BELOW = -1.0;   // Scribe's log-probability for a word; lower = less sure. Tune from real recordings.
+let lastSttUnsure = [];
 async function transcribeClip(blob, mode) {
   const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', ...sttContext(mode) }, body: blob });
   if (r.status === 503 || r.status === 404) { sttServer = false; throw new Error('not-set-up'); }
   if (r.status === 502) throw new Error('stt-unavailable');   // the speech service itself failed: worth trying the phone's recognizer
   if (!r.ok) throw new Error('stt-' + r.status);
   const j = await r.json();
+  lastSttUnsure = [];
+  try {
+    const seen = new Set();
+    for (const w of (Array.isArray(j.words) ? j.words : [])) {
+      if (!w || !(w.logprob < STT_UNSURE_BELOW)) continue;
+      const t = latinize(String(w.text || '')).replace(/[^\p{L}'’-]/gu, '').toLowerCase();
+      if (t.length < 2 || seen.has(t)) continue;
+      seen.add(t); lastSttUnsure.push(t);
+      if (lastSttUnsure.length >= 4) break;
+    }
+  } catch (e) { lastSttUnsure = []; }
   return latinize(String(j.text || '')).trim();
 }
 // One go at listening: start recording, report progress, resolve to the text ('' if nothing was said).
@@ -11431,6 +11466,7 @@ Rules:
    - If the transcription contains odd words, Portuguese substitutions, or garbled phrases, the learner likely mispronounced the ${L.name}. Work out what they probably meant to say, show the correct ${L.name}, and give ONE simple pronunciation tip using readable syllables (e.g. "Kuma bu sta" → "KOO-mah boo STAH" — stress the last word).
    - If the transcription is clean and correct ${L.name}, briefly praise their pronunciation (e.g. "Bu pronunsia e bon! 👏") before continuing the conversation.
    - Where a {recognizer heard: "..."} note follows the message, the text before it was matched by sound to ${L.name} words from the course, and the note is the raw Portuguese guess. If the two differ a lot, the learner's pronunciation may have been off: read the likely intent from both, and coach only if it helps. If the matched text itself is not sensible ${L.name}, say what you think they meant.
+   - Where an {unsure: "..."} note follows the message, those words were the ones the recognizer was least sure about. They may be mispronounced or simply misheard. If a word is odd or does not fit the sentence, gently check what they meant ("Bu ta fla ...?") instead of guessing; if it makes sense, ignore the note.
    - Never mention the transcription system or that you received a transcript — speak as if you heard them directly.`;
 }
 Object.defineProperty(window, 'BASE_SYSTEM', { get(){ return buildBaseSystem(); } });
@@ -12468,9 +12504,10 @@ async function sendMessage() {
   if (!text) return;
   if (!getApiKey()) { appendBotMessage('Please save your API key first! ☝️', ''); return; }
   const wasSpeech = lastInputWasSpeech, heard = lastSpeechHeard;
-  lastInputWasSpeech = false; lastSpeechHeard = '';
+  const unsure = wasSpeech && !heard ? lastSttUnsure : [];   // only when the text is exactly what Scribe returned
+  lastInputWasSpeech = false; lastSpeechHeard = ''; lastSttUnsure = [];
   input.value = '';
-  appendUserMessage(text, wasSpeech, heard);
+  appendUserMessage(text, wasSpeech, heard, unsure);
   missionCheck(text);
   state.chatMessages++;
   state.lastApplyDate = new Date().toDateString();   // chatting counts as "apply"
@@ -12498,7 +12535,7 @@ function useStarter(text) { document.getElementById('chat-input').value = text; 
 
 // When what we show was reworded by sound, say what the recognizer actually heard, so nothing is hidden from the learner
 const heardLineHTML = heard => `<div style="font-size:.66rem;opacity:.7;margin-top:3px">heard: “${escapeHTML(heard)}”</div>`;
-function appendUserMessage(text, wasSpeech, heard) {
+function appendUserMessage(text, wasSpeech, heard, unsure) {
   const win = document.getElementById('chat-window');
   const div = document.createElement('div');
   div.className = 'chat-msg user';
@@ -12509,7 +12546,10 @@ function appendUserMessage(text, wasSpeech, heard) {
   // Tag voice messages so the tutor analyzes pronunciation; display stays clean
   // For the tutor: the Kriolu we matched by sound, and (when different) the raw Portuguese the recognizer heard
   const heardNote = wasSpeech && heard && normalizeText(heard) !== normalizeText(text) ? ' {recognizer heard: "' + heard.replace(/["{}]/g, '') + '"}' : '';
-  state.chatHistory.push({role:'user', content: wasSpeech ? '[VOICE] ' + text + heardNote : text});
+  // Words the recognizer was unsure of, only those still in the text (the learner may have edited it)
+  const unsureIn = wasSpeech && Array.isArray(unsure) ? unsure.filter(w => normalizeText(text).split(/\s+/).includes(normalizeText(w))) : [];
+  const unsureNote = unsureIn.length ? ' {unsure: "' + unsureIn.join(', ').replace(/["{}]/g, '') + '"}' : '';
+  state.chatHistory.push({role:'user', content: wasSpeech ? '[VOICE] ' + text + heardNote + unsureNote : text});
 }
 
 let chatMsgSeq = 0;
