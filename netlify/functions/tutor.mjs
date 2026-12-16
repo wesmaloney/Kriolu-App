@@ -85,7 +85,7 @@ function parseRequest(raw) {
   if (messages[0].role !== 'user' || messages[messages.length - 1].role !== 'user') return { error: 'Conversation must start and end with the learner' };
   const asked = Number.isFinite(b.max_tokens) ? Math.floor(b.max_tokens) : 400;
   const tier = b.tier === 'light' ? 'light' : 'chat';
-  return { tier, system: b.system, messages, max_tokens: Math.min(Math.max(asked, 1), LIMITS.maxTokens) + LIMITS.headroom };
+  return { tier, system: b.system, messages, stream: b.stream === true, max_tokens: Math.min(Math.max(asked, 1), LIMITS.maxTokens) + LIMITS.headroom };
 }
 
 export default async (req, context) => {
@@ -106,6 +106,36 @@ export default async (req, context) => {
   if (r.error) return fail(400, 'invalid_request_error', r.error);
 
   const effort = EFFORTS.includes(env('TUTOR_EFFORT')) ? env('TUTOR_EFFORT') : 'low';
+
+  // Streaming: the page asks for the reply as it is written, one JSON line at a time, so the voice can start on the
+  // first sentence instead of waiting for the whole reply.
+  //   {"t":"text"} …   {"done":true,"stop_reason":"end_turn"}      or      {"error":"message","status":503}
+  if (r.stream) {
+    const enc = new TextEncoder();
+    const body = new ReadableStream({
+      async start(controller) {
+        const send = (o) => { try { controller.enqueue(enc.encode(JSON.stringify(o) + '\n')); } catch (e) { /* the page went away */ } };
+        try {
+          const client = new Anthropic({ apiKey, timeout: 50000, maxRetries: 1 });
+          const stream = client.messages.stream({
+            model: MODELS[r.tier](), max_tokens: r.max_tokens, system: r.system, messages: r.messages, output_config: { effort },
+          });
+          let any = false;
+          stream.on('text', (t) => { if (t) { any = true; send({ t }); } });
+          const msg = await stream.finalMessage();
+          if (!any) send({ error: msg.stop_reason === 'refusal' ? 'The tutor declined that request' : 'The tutor sent no reply, please try again', status: 502 });
+          else send({ done: true, stop_reason: msg.stop_reason });
+        } catch (e) {
+          const status = (e && e.status) || 0;
+          console.error('Tutor stream failed', status || '', String((e && e.message) || e).slice(0, 400));   // detail stays in the log
+          const busy = status === 429 || status === 529 || (status >= 500 && status < 600) || /timeout|timed out/i.test(String((e && e.message) || ''));
+          send({ error: busy ? 'The tutor is busy, please try again in a moment' : 'The tutor is not available right now', status: busy ? 503 : 502 });
+        }
+        try { controller.close(); } catch (e) { /* already closed */ }
+      },
+    });
+    return new Response(body, { status: 200, headers: { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store, no-transform', 'X-Content-Type-Options': 'nosniff' } });
+  }
   try {
     const client = new Anthropic({ apiKey, timeout: 50000, maxRetries: 1 });
     const msg = await client.messages.create({

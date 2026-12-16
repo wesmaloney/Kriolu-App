@@ -4557,7 +4557,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v185';
+const APP_BUILD = 'v186';
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
@@ -8846,7 +8846,16 @@ function antonioParts(text) {
 // The premium voice runs on a server function that goes to sleep; a free, empty
 // request wakes it before the first real one.
 let ttsWarmedAt = 0;
+// The listening and tutor functions sleep too: cheap read-only requests wake them when the learner opens the conversation
+let voiceWarmedAt = 0;
+function warmVoiceServices() {
+  if (Date.now() - voiceWarmedAt < 240000) return;
+  voiceWarmedAt = Date.now();
+  try { if (typeof sttServer !== 'undefined' && sttServer !== false) fetch('/api/stt', { cache: 'no-store' }).catch(() => {}); } catch (e) {}
+  try { if (tutorServer) fetch('/api/tutor', { cache: 'no-store' }).catch(() => {}); } catch (e) {}
+}
 function ttsWarm() {
+  warmVoiceServices();
   const ep = getTtsEndpoint();
   if (!ep || Date.now() - ttsWarmedAt < 240000) return;
   ttsWarmedAt = Date.now();
@@ -8855,18 +8864,25 @@ function ttsWarm() {
 
 // Make António speak, then call done(). He looks thoughtful while the voice is
 // being prepared and only starts moving his mouth when sound actually starts.
-let antonioSpeakRun = 0, antonioSpeakingRun = 0;
+let antonioSpeakRun = 0, antonioSpeakingRun = 0, antonioSpeakSrc = null;
+// A source of speech parts that grows while the reply is still being written: next() resolves to the next part, or null
+// when there are no more. A plain string is turned into one by antonioSpeak itself.
+function antonioStaticSource(parts) { const q = parts.slice(); return { next: () => Promise.resolve(q.length ? q.shift() : null) }; }
+function antonioDropSource() { const src = antonioSpeakSrc; antonioSpeakSrc = null; if (src && src.cancel) { try { src.cancel(); } catch (e) {} } }
 // Something else is about to make sound: António stops where he is
 function antonioHush() {
   if (!antonioSpeakingRun) return;
-  antonioSpeakingRun = 0; antonioSpeakRun++;
+  antonioSpeakingRun = 0; antonioSpeakRun++; antonioDropSource();
   antonioStopTalking();
   const el = antonioEl();
   if (el && el.classList.contains('thinking')) antonioSetState('idle');
 }
 function antonioSpeak(text, statusEl, done) {
+  antonioDropSource();
   const run = ++antonioSpeakRun;
   antonioSpeakingRun = run;
+  const src = typeof text === 'string' ? antonioStaticSource(antonioParts(text)) : text;
+  antonioSpeakSrc = src;
   if (statusEl) statusEl.textContent = `${tutorName()} is speaking…`;
   userHasInteracted = true;
   wordByWordRun++;
@@ -8878,6 +8894,7 @@ function antonioSpeak(text, statusEl, done) {
   const live = () => run === antonioSpeakRun && !finished;
   const finish = () => {
     if (finished) return; finished = true;
+    if (antonioSpeakSrc === src) antonioSpeakSrc = null;
     if (antonioSpeakingRun === run) { antonioSpeakingRun = 0; antonioStopTalking(); const el = antonioEl(); if (el && el.classList.contains('thinking')) antonioSetState('idle'); }
     if (statusEl) statusEl.textContent = '';
     if (done) done();
@@ -8904,11 +8921,12 @@ function antonioSpeak(text, statusEl, done) {
     ttsAudio = a;
     let guard = null;
     const end = () => { clearTimeout(guard); a.onended = a.onerror = a.onpause = null; resolve(); };
+    const envP = antonioEnvelope(a.src);             // decoded while the sound is loading, so the mouth can follow it from the first word
     a.onplaying = () => {
       if (!live() || antonioTalkCtl && antonioTalkCtl.audio === a) return;
       antonioStartTalking(clean, original, a);
       const c = antonioTalkCtl;
-      antonioEnvelope(a.src).then(E => { if (E && antonioTalkCtl === c) { c.env = E; c.cuts = antonioCuts(E, c.sents, c.len); } });
+      envP.then(E => { if (E && antonioTalkCtl === c) { c.env = E; c.cuts = antonioCuts(E, c.sents, c.len); } });
     };
     a.onended = end; a.onerror = end;
     a.onpause = () => { if (!a.ended) { if (live()) antonioHush(); end(); } };   // something else took over the sound
@@ -8916,18 +8934,30 @@ function antonioSpeak(text, statusEl, done) {
     a.play().catch(end);
   });
   (async () => {
-    const parts = antonioParts(text).map(o => ({ original: o, clean: voiceForm(o) })).filter(x => x.clean);
     const premium = !!getTtsEndpoint();
-    const audio = parts.map(() => null);
-    const want = i => { if (premium && i < parts.length && !audio[i]) audio[i] = fetchTtsAudio(parts[i].clean); };
-    want(0); want(1);
-    for (let i = 0; i < parts.length && run === antonioSpeakRun; i++) {
-      want(i); want(i + 1);
-      const b64 = premium ? await audio[i] : null;
+    // The next part, with its sound already being fetched
+    const pull = async () => {
+      for (;;) {
+        const o = await src.next();
+        if (o == null || run !== antonioSpeakRun) return null;
+        const clean = voiceForm(o);
+        if (clean) return { original: o, clean, audio: premium ? fetchTtsAudio(clean) : null };
+      }
+    };
+    let cur = await pull(), nextP = cur ? pull() : null;       // the second part is fetched while the first one is prepared
+    while (cur && run === antonioSpeakRun) {
+      const b64 = premium ? await cur.audio : null;
       if (run !== antonioSpeakRun) break;
-      if (b64) { await playPart(b64, parts[i].clean, parts[i].original); }
-      else { await browserSay(parts.slice(i).map(x => x.original).join(' ')); break; }
-      if (run === antonioSpeakRun && i < parts.length - 1) antonioVoicing(false);   // mouth closed between parts
+      if (b64) await playPart(b64, cur.clean, cur.original);
+      else {                                                     // no premium voice: the phone's voice says everything that is left
+        const rest = [cur.original];
+        for (let n = nextP ? await nextP : null; n; n = await pull()) rest.push(n.original);
+        await browserSay(rest.join(' '));
+        break;
+      }
+      const n = nextP ? await nextP : null;
+      if (run === antonioSpeakRun && n) antonioVoicing(false);   // mouth closed between parts
+      nextP = n ? pull() : null; cur = n;
     }
     finish();
   })();
@@ -9027,7 +9057,7 @@ let activeClip = null;
 // Record until the learner stops talking (or taps stop, or maxMs). Resolves to a clip whose .done is a Blob, or null.
 // Speech counts only when it is loud enough, for long enough, and above the room's own noise, so a tap or a breath
 // at the start is not mistaken for talking; the clip ends after a pause that follows real speech.
-async function recordClip(maxMs, plain, deviceId) {
+async function recordClip(maxMs, plain, deviceId, pauseMs) {
   // A recorder left over from a failed attempt must never block the next one
   if (activeClip && Date.now() - activeClip.t0 > maxMs + 4000) { try { activeClip.stop(); } catch (e) {} activeClip = null; }
   // plain = the browser's default settings (used when the filtered mic turned out to be silent)
@@ -9073,7 +9103,7 @@ async function recordClip(maxMs, plain, deviceId) {
       quiet.sort((a, b) => a - b);
       const above = peak > Math.max(14, (quiet[Math.floor(quiet.length / 2)] || 0) + 10);
       if (above) { lastVoice = now; if (++loud >= 3) clip.heardSpeech = true; } else loud = 0;
-      if ((clip.heardSpeech && now - lastVoice > 1400 && age > 1500) || (!clip.heardSpeech && age > 7000) || age > maxMs) clip.stop();
+      if ((clip.heardSpeech && now - lastVoice > (pauseMs || 1400) && age > 1500) || (!clip.heardSpeech && age > 7000) || age > maxMs) clip.stop();
     }, 90);
   } catch (e) { setTimeout(() => clip.stop(), Math.min(maxMs, 7000)); }  // no level meter: record for a fixed time
   activeClip = clip;
@@ -9171,7 +9201,7 @@ async function listenKriolu(maxMs, onRecording, onSending, mode) {
   let queue = [{ plain: sttPlainAudio, id: sttDeviceId }];
   for (let n = 0; n < queue.length && n < 4; n++) {
     const t = queue[n];
-    try { clip = await recordClip(maxMs, t.plain, t.id); }
+    try { clip = await recordClip(maxMs, t.plain, t.id, mode === 'talk' ? 1100 : 1400); }   // in conversation the reply starts sooner after a shorter pause
     catch (e) {
       sttNote({ err: String(e && (e.name || e.message)).slice(0, 40) });
       const m = micProblem(e); lastProblem = m;
@@ -11394,11 +11424,17 @@ async function startListening() {
     chatInput.placeholder = 'Listening…'; if (antonioEl()) antonioSetState('listening');
     const st = document.getElementById('antonio-chat-status'); if (st) { st.dataset.prev = st.textContent; st.textContent = 'N sta ta obi… (listening)'; }
     try {
-      const text = await listenKriolu(15000, null, () => { chatInput.placeholder = 'Working it out…'; }, 'talk');
+      const text = await listenKriolu(15000, null, () => {
+        chatInput.placeholder = 'Working it out…';
+        // He stops listening and starts thinking the moment you stop talking, not when the words arrive
+        if (antonioEl()) antonioSetState('thinking');
+        const st2 = document.getElementById('antonio-chat-status'); if (st2) st2.textContent = 'N sta ta pensa… (thinking)';
+      }, 'talk');
       stopListening();
       if (text) { chatInput.value = text; lastSpeechHeard = ''; lastInputWasSpeech = true; sendMessage(); }
+      else untangleThinking();
     } catch (e) {
-      stopListening();
+      stopListening(); untangleThinking();
       if (e && e.denied) alert('Microphone access denied.');
       else if (e && e.dead) appendBotMessage('⚠️ ' + (e.msg || DEAD_MIC), '');
       else if (e && e.fallback && SR) startListening();
@@ -11433,6 +11469,13 @@ async function startListening() {
   recognition.start();
 }
 
+// Nothing came of a recording: he stops looking thoughtful
+function untangleThinking() {
+  const ant = antonioEl();
+  if (ant && ant.classList.contains('thinking') && !document.getElementById('typing-indicator')) antonioSetState('idle');
+  const st = document.getElementById('antonio-chat-status');
+  if (st && st.textContent.includes('pensa')) st.textContent = `Your ${aiLang().name} tutor • Powered by Claude`;
+}
 function stopListening() {
   isListening = false;
   const micBtn = document.getElementById('mic-btn');
@@ -12554,15 +12597,17 @@ function appendUserMessage(text, wasSpeech, heard, unsure) {
 
 let chatMsgSeq = 0;
 const chatMsgStore = {}; // id -> { kriolu, english }
-function appendBotMessage(kriolu, english) {
+// Plain text for speech and word actions: drop the formatting, read the entities back.
+// DOMParser builds an inert document, so nothing in it can load or run.
+function botPlain(kriolu) { return (new DOMParser().parseFromString(String(kriolu).replace(/<br\s*\/?>/gi, ' '), 'text/html').body.textContent || '').trim(); }
+// opts.live: the reply is still being written (see callClaude): no spoken greeting from here, and the caller updates the bubble
+function appendBotMessage(kriolu, english, opts) {
   const win = document.getElementById('chat-window');
   const div = document.createElement('div');
   div.className = 'chat-msg bot';
   const tHTML = english ? `<div class="msg-translation" style="display:none">${escapeHTML(english)}</div>` : '';
   const msgId = 'msg-' + (++chatMsgSeq) + '-' + Date.now();
-  // Plain text for speech and word actions: drop the formatting, read the entities back.
-  // DOMParser builds an inert document, so nothing in it can load or run.
-  const plain = (new DOMParser().parseFromString(String(kriolu).replace(/<br\s*\/?>/gi, ' '), 'text/html').body.textContent || '').trim();
+  const plain = botPlain(kriolu);
   chatMsgStore[msgId] = { kriolu: plain, english: english || '' };
   div.innerHTML = `<div class="msg-avatar">${antonioAvatarImg()}</div>
     <div style="flex:1">
@@ -12578,10 +12623,119 @@ function appendBotMessage(kriolu, english) {
       <div class="msg-extra" id="${msgId}-extra"></div>
     </div>`;
   win.appendChild(div); win.scrollTop = win.scrollHeight;
+  if (opts && opts.live) return { div, msgId };
   // António gives a little happy nod when he replies
   const hdr = antonioEl();
   if (hdr) { antonioSetState('happy'); setTimeout(() => { const e = antonioEl(); if (e) antonioSetState('idle'); }, 600); }
-  if (autoSpeak && userHasInteracted) setTimeout(() => antonioChatSpeak(plain, null), 600);
+  if (autoSpeak && userHasInteracted) setTimeout(() => antonioChatSpeak(plain, null), 150);
+  return { div, msgId };
+}
+// A reply that is still arriving: show what there is so far
+function updateBotMessage(h, kriolu, english) {
+  const bubble = h.div.querySelector('.msg-bubble');
+  if (!bubble) return;
+  bubble.innerHTML = kriolu + (english ? `<div class="msg-translation" style="display:none">${escapeHTML(english)}</div>` : '');
+  const plain = botPlain(kriolu);
+  chatMsgStore[h.msgId] = { kriolu: plain, english: english || '' };
+  const src = h.div.querySelector('.speak-src'); if (src) src.value = plain;
+  const win = document.getElementById('chat-window'); if (win) win.scrollTop = win.scrollHeight;
+}
+
+// ── A reply that is spoken while it is still being written ──
+// What the voice should say so far: the learner-facing text without the [English] notes, and nothing from a note that is
+// still open.
+function spokenSoFar(full) {
+  let t = String(full || '').replace(/\[[^\]]*\]/g, '');
+  const open = t.indexOf('[');
+  return open >= 0 ? t.slice(0, open) : t;
+}
+// Turns the growing text into speech parts the way antonioParts does for a finished reply: the first sentence alone so the
+// voice starts quickly, then pieces of about 110 characters. Only whole sentences are handed on.
+function makeSpeechFeeder() {
+  const queue = []; let waiter = null, done = false, taken = 0, pending = '', parts = 0;
+  const wake = () => { if (waiter) { const w = waiter; waiter = null; w(); } };
+  const push = chunk => { pending += (pending ? ' ' : '') + chunk.trim(); };
+  const flush = force => {
+    if (!pending.trim()) return;
+    if (force || pending.length >= (parts ? 110 : 12)) { queue.push(pending.trim()); pending = ''; parts++; wake(); }
+  };
+  const source = {
+    next: () => new Promise(res => { const go = () => { if (queue.length) res(queue.shift()); else if (done) res(null); else waiter = go; }; go(); }),
+    cancel: () => { done = true; queue.length = 0; wake(); },
+  };
+  return {
+    source,
+    update(spoken, final) {
+      if (done) return;
+      const rest = spoken.slice(taken);
+      let cut = 0;
+      if (final) cut = rest.length;
+      else { const re = /(?:[.!?…]["')»”]*|\n)\s/g; let m; while ((m = re.exec(rest))) cut = m.index + m[0].length; }
+      if (cut) { const chunk = rest.slice(0, cut); taken += cut; if (chunk.trim()) { push(chunk); flush(false); } }
+      if (final) { flush(true); done = true; wake(); }
+    },
+  };
+}
+function makeLiveReply() {
+  let handle = null, feeder = null, final = '';
+  const speaking = autoSpeak && userHasInteracted && !!antonioEl();
+  return {
+    started: () => !!handle,
+    update(full) {
+      const { kriolu } = parseResponse(full.replace(/\[[^\]]*$/, ''));   // an English note that is still open is not shown yet
+      if (!kriolu.trim()) return;
+      if (!handle) {
+        document.getElementById('typing-indicator')?.remove();
+        handle = appendBotMessage(safeBotText(kriolu), '', { live: true });
+        if (speaking) { feeder = makeSpeechFeeder(); antonioChatSpeak(feeder.source, null); }
+        else if (antonioEl()) antonioSetState('idle');
+      } else updateBotMessage(handle, safeBotText(kriolu), '');
+      if (feeder) feeder.update(spokenSoFar(full), false);
+    },
+    // The whole reply is in: show it with its translation and let the voice finish
+    finish(fullText) {
+      const { kriolu, translation } = parseResponse(fullText);
+      if (!handle) { appendBotMessage(safeBotText(kriolu), translation); return; }
+      updateBotMessage(handle, safeBotText(kriolu), translation);
+      if (feeder) feeder.update(spokenSoFar(fullText), true);
+    },
+    abort() { if (feeder) feeder.source.cancel(); },
+  };
+}
+// The tutor's reply, delivered as it is written. onText gets the whole text so far each time it grows. Without the site's
+// own tutor (the learner's own key) or if streaming fails before any text, the reply arrives in one piece as before.
+async function claudeStream(body, onText) {
+  let streamed = '';       // what has arrived so far, kept if the connection drops part way
+  if (tutorServer) {
+    try {
+      const messages = (body.messages || []).slice(-40).map(m => ({ role: m.role, content: String(m.content).slice(0, 8000) }));
+      const r = await fetch('/api/tutor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier: 'chat', system: String(body.system || '').slice(0, 30000), messages, max_tokens: body.max_tokens || 400, stream: true }) });
+      if (r.ok && r.body && /ndjson/.test(r.headers.get('content-type') || '')) {
+        const reader = r.body.getReader(), dec = new TextDecoder();
+        let buf = '', full = '';
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let nl;
+          while ((nl = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+            if (!line) continue;
+            let o; try { o = JSON.parse(line); } catch (e) { continue; }
+            if (o.t) { full += o.t; streamed = full; onText(full); }
+          }
+        }
+        if (full) return full;
+        // nothing came: fall through to the one-piece request, which also reports the problem properly
+      }
+    } catch (e) { if (streamed) return streamed; /* dropped before any text: try once in one piece */ }
+  }
+  const data = await (await claudeFetch(body)).json();
+  if (data.error) { const e = new Error(data.error.message || 'error'); e.api = true; throw e; }
+  const text = data.content[0].text;
+  onText(text);
+  return text;
 }
 
 // Speak a chat reply with the header character lip-syncing
@@ -12754,29 +12908,31 @@ async function callClaude(userText) {
     messages = [{ role:'user', content:'Start the conversation.' }, ...messages];
   }
 
+  const live = makeLiveReply();
   try {
     // A phone connection can drop for a moment (or a gateway answer with something that is not JSON): try once more
     const body = { max_tokens:600, system:currentSystemPrompt + buildTutorContext() + missionContext(), messages };
-    let data;
-    try { data = await (await claudeFetch(body)).json(); }
-    catch (first) { await new Promise(r => setTimeout(r, 1200)); data = await (await claudeFetch(body)).json(); }
-    hideTyping();
-    if (data.error) { appendBotMessage(`⚠️ API Error: ${escapeHTML(data.error.message)}`, ''); }
-    else {
-      const fullText = data.content[0].text;
-      state.chatHistory.push({role:'assistant', content:fullText});
-      saveState();
-      const { kriolu, translation } = parseResponse(fullText);
-      appendBotMessage(safeBotText(kriolu), translation);
-      // Every few exchanges, quietly distill the conversation into durable memory
-      const userTurns = state.chatHistory.filter(m => m.role === 'user').length;
-      if (userTurns > 0 && userTurns % 4 === 0) {
-        updateTutorMemory(key);
-      }
+    let fullText;
+    try { fullText = await claudeStream(body, t => live.update(t)); }
+    catch (first) {
+      if (first && first.api) throw first;
+      if (live.started()) throw first;
+      await new Promise(r => setTimeout(r, 1200)); fullText = await claudeStream(body, t => live.update(t));
+    }
+    if (live.started()) document.getElementById('typing-indicator')?.remove(); else hideTyping();   // António keeps his pose while he is speaking
+    state.chatHistory.push({role:'assistant', content:fullText});
+    saveState();
+    live.finish(fullText);
+    // Every few exchanges, quietly distill the conversation into durable memory
+    const userTurns = state.chatHistory.filter(m => m.role === 'user').length;
+    if (userTurns > 0 && userTurns % 4 === 0) {
+      updateTutorMemory(key);
     }
   } catch(err) {
+    live.abort();
     hideTyping();
-    appendBotMessage('⚠️ I couldn\'t reach Sôr António just now. Check your connection and send that again.', '');
+    if (err && err.api) appendBotMessage(`⚠️ API Error: ${escapeHTML(err.message)}`, '');
+    else appendBotMessage('⚠️ I couldn\'t reach Sôr António just now. Check your connection and send that again.', '');
   }
   if (sendBtn) sendBtn.disabled = false;
 }
