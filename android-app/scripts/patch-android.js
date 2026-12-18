@@ -31,6 +31,16 @@ for (const d of fs.readdirSync(resDir).filter((x) => x.startsWith('mipmap-'))) {
   fs.rmSync(path.join(resDir, d, 'ic_launcher_foreground.png'), { force: true });
 }
 
+// Small white icon for reminder notifications (Android draws notification icons as a single colour)
+const drawable = path.join(resDir, 'drawable');
+fs.mkdirSync(drawable, { recursive: true });
+fs.writeFileSync(path.join(drawable, 'ic_stat_kriolu.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M2,9 C5,5 8,5 12,9 C16,13 19,13 22,9 L22,12 C19,16 16,16 12,12 C8,8 5,8 2,12 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M2,15 C5,11 8,11 12,15 C16,19 19,19 22,15 L22,18 C19,22 16,22 12,18 C8,14 5,14 2,18 Z" />
+</vector>
+`);
+
 // Sign the debug build with ~/.android/debug.keystore (the workflow puts the fixed key there), spelled out here so it
 // does not depend on Android's defaults
 const gradlePath = path.resolve(__dirname, '..', 'android', 'app', 'build.gradle');
