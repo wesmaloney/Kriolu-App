@@ -4563,7 +4563,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v193';
+const APP_BUILD = 'v194';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -8984,10 +8984,14 @@ function antonioLipsStart() {
   if (!cv || !img || !img.complete || !img.naturalWidth || !cv.getContext) return;   // no portrait yet: the clips stay
   const dpr = Math.min(3, window.devicePixelRatio || 1), size = Math.max(64, Math.round((el.clientWidth || 132) * dpr));
   if (cv.width !== size) { cv.width = size; cv.height = size; }
-  const ctx = cv.getContext('2d');
-  if (!ctx) return;
+  // Whole face moving (WebGL mesh), or, where WebGL is missing, the lips alone (2D)
+  let gl = cv._lipsGL;
+  if (gl === undefined) { try { gl = lipsGLSetup(cv, img); } catch (e) { gl = null; } cv._lipsGL = gl; }
+  const ctx = gl ? null : cv.getContext('2d');
+  if (!gl && !ctx) return;
   const now = performance.now();
-  lipsRun = { el, cv, ctx, img, open: 0, spread: 0.7, teeth: 0, last: now, blinkAt: now + 1200 + Math.random() * 2500, blinkEnd: 0, phase: Math.random() * 6, raf: 0 };
+  lipsRun = { el, cv, ctx, gl, img, open: 0, spread: 0.7, teeth: 0, emph: 0, brows: 0.15, cheeks: 0.25, nod: 0, tilt: 0,
+    last: now, blinkAt: now + 1200 + Math.random() * 2500, blinkEnd: 0, phase: Math.random() * 6, raf: 0 };
   el.classList.add('lipsync');
   const step = () => { if (!lipsRun) return; try { antonioLipsFrame(); } catch (e) { antonioLipsStop(); return; } lipsRun.raf = requestAnimationFrame(step); };
   lipsRun.raf = requestAnimationFrame(step);
@@ -8997,6 +9001,151 @@ function antonioLipsStop() {
   cancelAnimationFrame(lipsRun.raf);
   lipsRun.el.classList.remove('lipsync');
   lipsRun = null;
+}
+// ── The whole face, moving (WebGL) ──
+// The portrait is laid on a fine mesh, cut along the line between his lips. Each frame the mesh is bent: the lower
+// lip and jaw drop (the chin and beard move with the jaw, the cheeks stretch, the corners stay), the corners draw in
+// for o and u and spread for e and i, the brows and cheeks lift, and the whole head sways, dips and tilts. Behind
+// the cut, a mouth (dark inside, teeth, tongue) shows through as the lips part. Blinks are drawn in the same pass.
+const LIPS_GL = { cut: 36, browL: [139, 96], browR: [198, 106], cheekL: [126, 142], cheekR: [198, 152] };
+function lipsGLSetup(cv, img) {
+  const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (!gl) return null;
+  const compile = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error('shader'); return sh; };
+  const program = (fs) => {
+    const pr = gl.createProgram();
+    gl.attachShader(pr, compile(gl.VERTEX_SHADER, 'attribute vec2 aPos;attribute vec2 aAux;uniform mat3 uHead;varying vec2 vAux;void main(){vec3 p=uHead*vec3(aPos,1.0);vec2 c=p.xy/160.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);vAux=aAux;}'));
+    gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
+    return pr;
+  };
+  const face = program(`precision mediump float;varying vec2 vAux;uniform sampler2D uTex;uniform float uBlink;uniform vec4 uE1;uniform vec4 uE2;
+    vec4 lid(vec2 p,vec4 e,vec4 col){
+      if(uBlink<0.5||p.y<e.y||p.y>e.y+e.w)return col;
+      float inx=smoothstep(e.x,e.x+3.0,p.x)*(1.0-smoothstep(e.x+e.z-3.0,e.x+e.z,p.x));
+      if(inx<=0.0)return col;
+      vec4 skin=texture2D(uTex,vec2(p.x,e.y+(p.y-e.y)*7.0/e.w)/320.0);
+      float lash=1.0-smoothstep(0.0,1.2,abs(p.y-(e.y+e.w-2.2)));
+      skin.rgb=mix(skin.rgb,vec3(0.22,0.11,0.08),lash*0.75);
+      return mix(col,skin,inx);}
+    void main(){vec2 p=vAux*320.0;vec4 col=texture2D(uTex,vAux);col=lid(p,uE1,col);col=lid(p,uE2,col);gl_FragColor=col;}`);
+  const mouth = program(`precision mediump float;varying vec2 vAux;uniform float uGap;uniform float uW;uniform float uTeeth;uniform float uLift;
+    void main(){float u=vAux.x,v=vAux.y;
+      vec3 c=mix(vec3(0.165,0.055,0.043),vec3(0.36,0.125,0.10),clamp(v/(uGap+0.5),0.0,1.0));
+      if(abs(u)<uW*0.62&&v<-uLift+uTeeth){float k=clamp((v+uLift)/max(uTeeth,0.5),0.0,1.0);c=mix(vec3(0.86,0.81,0.74),vec3(0.66,0.6,0.53),k);}
+      if(uGap>5.0){vec2 q=vec2(u/(uW*0.45),(v-uGap*0.98)/(uGap*0.32));if(dot(q,q)<1.0)c=mix(c,vec3(0.57,0.23,0.2),0.85);}
+      gl_FragColor=vec4(c,1.0);}`);
+  // The mesh, in coordinates along (u) and across (v) the line between his lips: fine near the mouth, coarse elsewhere
+  const axis = (a, b, coarse, fineFrom, fineTo, fine) => { const out = []; for (let x = a; x < fineFrom; x += coarse) out.push(x); for (let x = fineFrom; x < fineTo; x += fine) out.push(x); for (let x = fineTo; x <= b; x += coarse) out.push(x); return out; };
+  const U = axis(-210, 210, 10, -96, 96, 3), V = axis(-215, 185, 10, -45, 66, 3);
+  const r0 = V.indexOf(0);
+  if (r0 < 0) throw new Error('mesh');
+  const nu = U.length, nv = V.length, base = nu * nv;
+  const lower = new Int32Array(nu).fill(-1);
+  let extra = 0;
+  for (let i = 0; i < nu; i++) if (Math.abs(U[i]) < LIPS_GL.cut) lower[i] = base + extra++;
+  const count = base + extra;
+  if (count > 65535) throw new Error('mesh too big');
+  const verts = [];       // [u, v, isLowerCopy]
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) verts.push([U[i], V[j], 0]);
+  for (let i = 0; i < nu; i++) if (lower[i] >= 0) verts.push([U[i], 0, 1]);
+  const ca = Math.cos(LIPS.ang), sa = Math.sin(LIPS.ang);
+  const src = new Float32Array(count * 2), uv = new Float32Array(count * 2);
+  verts.forEach(([u, v], k) => { const x = LIPS.mx + u * ca - v * sa, y = LIPS.my + u * sa + v * ca; src[k * 2] = x; src[k * 2 + 1] = y; uv[k * 2] = x / 320; uv[k * 2 + 1] = y / 320; });
+  const idx = [];
+  const at = (i, j, below) => (below && j === r0 && lower[i] >= 0) ? lower[i] : j * nu + i;
+  for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu - 1; i++) {
+    const below = j === r0;     // this row of cells hangs under the lip line
+    const a = at(i, j, below), b = at(i + 1, j, below), c = at(i, j + 1, false), d = at(i + 1, j + 1, false);
+    idx.push(a, b, c, b, d, c);
+  }
+  const buf = (data, target, usage) => { const bf = gl.createBuffer(); gl.bindBuffer(target, bf); gl.bufferData(target, data, usage); return bf; };
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  // The mouth behind the lips: a quad in lip coordinates
+  const mq = [[-44, -7], [44, -7], [-44, 26], [44, 26]];
+  const mPos = new Float32Array(8), mAux = new Float32Array(8);
+  mq.forEach(([u, v], k) => { mPos[k * 2] = LIPS.mx + u * ca - v * sa; mPos[k * 2 + 1] = LIPS.my + u * sa + v * ca; mAux[k * 2] = u; mAux[k * 2 + 1] = v; });
+  return { gl, face, mouth, tex, verts, src, pos: new Float32Array(count * 2), count, nIdx: idx.length,
+    posBuf: buf(new Float32Array(count * 2), gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), uvBuf: buf(uv, gl.ARRAY_BUFFER, gl.STATIC_DRAW),
+    idxBuf: buf(new Uint16Array(idx), gl.ELEMENT_ARRAY_BUFFER, gl.STATIC_DRAW),
+    mPosBuf: buf(mPos, gl.ARRAY_BUFFER, gl.STATIC_DRAW), mAuxBuf: buf(mAux, gl.ARRAY_BUFFER, gl.STATIC_DRAW) };
+}
+function lipsGLRender(r, now) {
+  const G = r.gl, gl = G.gl;
+  const ss = (e0, e1, x) => { const q = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return q * q * (3 - 2 * q); };
+  const gauss = (x, y, c, sx, sy) => Math.exp(-((x - c[0]) ** 2) / (2 * sx * sx) - ((y - c[1]) ** 2) / (2 * sy * sy));
+  // This frame's shape
+  const round = 1 - r.spread;
+  const w = (0.48 + 0.34 * r.spread) * LIPS.half;                 // half width of the opening
+  const gap = Math.max(r.open * LIPS.maxOpen * (1 + 0.35 * round), r.teeth * 2.2);
+  const lift = 0.15 * gap, pucker = round * Math.min(1, r.open * 3), stretch = r.spread * r.open;
+  const lens = u => { const x = u / w; return x * x >= 1 ? 0 : Math.pow(1 - x * x, 0.6); };
+  const ca = Math.cos(LIPS.ang), sa = Math.sin(LIPS.ang);
+  const { verts, src, pos } = G;
+  for (let k = 0; k < verts.length; k++) {
+    const u = verts[k][0], v = verts[k][1], isLower = verts[k][2];
+    let du = 0, dv = 0;
+    if (Math.abs(u) < 100 && v > -50 && v < 100) {
+      const L = lens(u);
+      if (v > 0 || isLower) {
+        // lower lip (lens shaped, corners stay) blending into the jaw, which carries the chin and beard down
+        const a = 1 - ss(0, 16, v), fx = ss(78, 34, Math.abs(u)), chin = 1 - ss(56, 92, v);
+        dv = gap * (a * L + (1 - a) * fx * chin);
+      } else dv = -lift * L * (1 - ss(0, 10, -v));
+      // corners: in for o and u, out for e and i
+      const corner = Math.exp(-((Math.abs(u) - LIPS.half) ** 2) / 200) * Math.exp(-(v * v) / 128);
+      du = -Math.sign(u) * corner * (pucker * 5 - stretch * 1.6);
+    }
+    const x0 = src[k * 2], y0 = src[k * 2 + 1];
+    let x = x0 + du * ca - dv * sa, y = y0 + du * sa + dv * ca;
+    if (y0 < 175 && y0 > 60) {
+      y -= r.brows * 5 * (gauss(x0, y0, LIPS_GL.browL, 17, 7) + gauss(x0, y0, LIPS_GL.browR, 17, 7));
+      y -= r.cheeks * 3 * (gauss(x0, y0, LIPS_GL.cheekL, 13, 13) + gauss(x0, y0, LIPS_GL.cheekR, 13, 13));
+    }
+    pos[k * 2] = x; pos[k * 2 + 1] = y;
+  }
+  // The head: slow sway, a dip on stressed words, a tilt on questions; scaled a touch so the edge never shows
+  const tilt = Math.sin(now / 1150 + r.phase) * 0.012 + r.tilt + r.emph * 0.006;
+  const tx = Math.sin(now / 1700 + r.phase * 2) * 1.2, ty = r.nod;
+  const sc = 1.035, a = sc * Math.cos(tilt), b = sc * Math.sin(tilt), c = -b, d = a;
+  const e = 160 + tx - (a * 160 + c * 300), f = 300 + ty - (b * 160 + d * 300);
+  const head = new Float32Array([a, b, 0, c, d, 0, e, f, 1]);
+  const W = r.cv.width, H = r.cv.height;
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const attr = (prog, name, bufObj) => { const loc = gl.getAttribLocation(prog, name); gl.bindBuffer(gl.ARRAY_BUFFER, bufObj); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); return loc; };
+  // 1. the inside of his mouth
+  const th = r.teeth > 0.5 ? gap * 0.6 : gap > 5 ? Math.min(2.3, gap * 0.22) : 0;
+  gl.useProgram(G.mouth);
+  gl.uniformMatrix3fv(gl.getUniformLocation(G.mouth, 'uHead'), false, head);
+  gl.uniform1f(gl.getUniformLocation(G.mouth, 'uGap'), gap);
+  gl.uniform1f(gl.getUniformLocation(G.mouth, 'uW'), w);
+  gl.uniform1f(gl.getUniformLocation(G.mouth, 'uTeeth'), th);
+  gl.uniform1f(gl.getUniformLocation(G.mouth, 'uLift'), lift);
+  const m1 = attr(G.mouth, 'aPos', G.mPosBuf), m2 = attr(G.mouth, 'aAux', G.mAuxBuf);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.disableVertexAttribArray(m1); gl.disableVertexAttribArray(m2);
+  // 2. his face over it, open where his lips part
+  gl.useProgram(G.face);
+  gl.uniformMatrix3fv(gl.getUniformLocation(G.face, 'uHead'), false, head);
+  gl.uniform1f(gl.getUniformLocation(G.face, 'uBlink'), now < r.blinkEnd ? 1 : 0);
+  const e1 = LIPS.eyes[0], e2 = LIPS.eyes[1];
+  gl.uniform4f(gl.getUniformLocation(G.face, 'uE1'), e1.x, e1.y, e1.w, e1.cover);
+  gl.uniform4f(gl.getUniformLocation(G.face, 'uE2'), e2.x, e2.y, e2.w, e2.cover);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tex);
+  gl.uniform1i(gl.getUniformLocation(G.face, 'uTex'), 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.posBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+  const f1 = attr(G.face, 'aPos', G.posBuf), f2 = attr(G.face, 'aAux', G.uvBuf);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.idxBuf);
+  gl.drawElements(gl.TRIANGLES, G.nIdx, gl.UNSIGNED_SHORT, 0);
+  gl.disableVertexAttribArray(f1); gl.disableVertexAttribArray(f2);
 }
 // A letter's mouth shape, for when there is no audio to read
 function antonioLetterShape(ch) {
@@ -9022,7 +9171,10 @@ function antonioLipsTarget(c, now) {
       let open = Math.pow(Math.max(0, Math.min(1, (level - 0.1) / 0.72)), 0.8);
       let teeth = 0;
       if (fric > 0.55 && level < 0.75) { teeth = 1; open = Math.min(open, 0.22); }
-      return { open, spread, teeth };
+      // Emphasis: louder than the last ~0.6s of his voice (a stressed syllable, a word he leans on)
+      if (!E.base) { E.base = new Float32Array(n); let acc = 0; for (let q = 0; q < n; q++) { acc += E.env[q]; if (q >= 30) acc -= E.env[q - 30]; E.base[q] = acc / Math.min(q + 1, 30); } }
+      const emph = Math.max(0, Math.min(1, (level - E.base[i] * 1.1) * 2.4));
+      return { open, spread, teeth, emph };
     }
   }
   // No audio to read (yet): follow the letters at the speaking position
@@ -9035,7 +9187,8 @@ function antonioLipsTarget(c, now) {
   const text = (c.text || '').toLowerCase(), k = Math.floor(pos);
   if (k < 0 || k >= text.length) return { open: 0, spread: 0.7, teeth: 0 };
   const sh = antonioLetterShape(text[k]), frac = pos - k;
-  return { open: sh.open * (0.55 + 0.45 * Math.sin(Math.PI * frac)), spread: sh.spread, teeth: sh.teeth };
+  const open = sh.open * (0.55 + 0.45 * Math.sin(Math.PI * frac));
+  return { open, spread: sh.spread, teeth: sh.teeth, emph: /[aáeéoó]/.test(text[k]) ? 0.45 : 0 };
 }
 function antonioLipsFrame() {
   const r = lipsRun, c = antonioTalkCtl, now = performance.now();
@@ -9047,6 +9200,16 @@ function antonioLipsFrame() {
   r.spread = ease(r.spread, t.spread, 0.07);
   r.teeth = ease(r.teeth, t.teeth, 0.04);
   if (now > r.blinkAt) { r.blinkEnd = now + 130; r.blinkAt = now + 2200 + Math.random() * 3500; }
+  // Expression, from how he is speaking: brows lift on stressed words and at the end of a question, cheeks lift when
+  // he praises, and his head dips on stressed words and tilts on questions
+  const mood = (c && c.mood) || 'talk', talking = !!(c && t.open > 0.05);
+  r.emph = ease(r.emph, t.emph || 0, (t.emph || 0) > r.emph ? 0.05 : 0.28);
+  const browTo = (talking ? 0.12 : 0) + 0.6 * r.emph + (mood === 'ask' ? 0.45 : 0) + (mood === 'happy' ? 0.2 : 0);
+  r.brows = ease(r.brows, Math.min(1, browTo), 0.14);
+  r.cheeks = ease(r.cheeks, Math.min(1, 0.15 + (mood === 'happy' ? 0.65 : 0) + 0.3 * r.emph), 0.22);
+  r.nod = ease(r.nod, r.emph * 2.2 + r.open * 0.8, 0.09);
+  r.tilt = ease(r.tilt, (mood === 'ask' ? 0.028 : 0) + (mood === 'explain' ? -0.014 : 0), 0.35);
+  if (r.gl) { lipsGLRender(r, now); return; }
 
   const ctx = r.ctx, S = r.cv.width / 320;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
