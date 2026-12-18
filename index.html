@@ -4558,7 +4558,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v191';
+const APP_BUILD = 'v192';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -10716,6 +10716,7 @@ function flagContentIssue(where) {
   state.errorReports.push({ k: item.k, e: item.e, ex: item.ex, where, note: (note || '').slice(0, 200), date: new Date().toISOString().slice(0, 10) });
   state.errorReports = state.errorReports.slice(-100);
   saveState();
+  reviewReport({ type: 'content', key: item.k, translation: item.e, example: item.ex, note: (note || '').slice(0, 200), lang: currentLang() });
   showToast('🚩 Flagged — review it in Settings');
 }
 function showErrorReports() {
@@ -12078,6 +12079,7 @@ async function renderCommunity() {
   if (!el.dataset.loaded) el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Loading community…</div>`;
 
   // A reply being typed must survive the feed refreshing itself (live updates, polling)
+  const myHash = await ownerHash();
   const drafts = {}, focused = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.replyInput ? document.activeElement.dataset.post : null;
   el.querySelectorAll('[data-reply-input]').forEach(i => { drafts[i.dataset.post] = i.value; });
   const { data: posts, error } = await sb.from('community_posts').select('*').order('created_at', { ascending: false }).limit(100);
@@ -12086,7 +12088,7 @@ async function renderCommunity() {
   const [{ data: likeRows }, { data: myLikeRows }, { data: replyRows }] = error || !ids.length ? [{ data: [] }, { data: [] }, { data: [] }] : await Promise.all([
     sb.from('community_likes').select('post_id').in('post_id', ids),
     currentUser ? sb.from('community_likes').select('post_id').in('post_id', ids).eq('user_id', currentUser.id) : Promise.resolve({ data: [] }),
-    sb.from('community_replies').select('id,post_id,author,body,created_at').in('post_id', ids).order('created_at', { ascending: true }).limit(1000),
+    sb.from('community_replies').select('id,post_id,author,body,created_at,owner_hash').in('post_id', ids).order('created_at', { ascending: true }).limit(1000),
   ]);
   if (error) {
     // Keep the last feed on screen if we had one; otherwise say we're retrying
@@ -12133,8 +12135,9 @@ async function renderCommunity() {
             <div onclick="toggleCommunityLike('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:${liked ? '#EF4757' : 'var(--muted)'}">${liked ? '❤️' : '🤍'} ${likeCount}</div>
             <div onclick="toggleCommunityThread('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:${communityOpenThreads.has(p.id) ? 'var(--ocean-2)' : 'var(--muted)'}">💬 ${(repliesBy[p.id] || []).length ? (repliesBy[p.id] || []).length + ((repliesBy[p.id] || []).length === 1 ? ' reply' : ' replies') : 'Reply'}</div>
             <div onclick="reportCommunityPost('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:var(--muted)">🚩 Report</div>
+            ${myHash && p.owner_hash === myHash ? `<div onclick="deleteCommunityItem('post','${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:var(--muted);margin-left:auto">🗑️ Delete</div>` : ''}
           </div>
-          ${communityOpenThreads.has(p.id) ? communityThreadHTML(p.id, repliesBy[p.id] || []) : ''}
+          ${communityOpenThreads.has(p.id) ? communityThreadHTML(p.id, repliesBy[p.id] || [], myHash) : ''}
         </div>`;
       }).join('') || `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Nothing here yet.</div>`}
     </div>
@@ -12158,13 +12161,48 @@ async function renderCommunity() {
   startCommunityPoll();
 }
 
+// ── Deleting your own posts and replies ──
+// Each device keeps a random secret. Its SHA-256 goes on everything the device posts (owner_hash); deleting sends the secret,
+// which the database hashes and compares, so only the author can delete and nobody can work the secret out from the hash.
+function ownerSecret() {
+  try {
+    let v = localStorage.getItem('kriolu_owner_secret');
+    if (!v || v.length < 32) { const a = new Uint8Array(32); crypto.getRandomValues(a); v = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('kriolu_owner_secret', v); }
+    return v;
+  } catch (e) { return ''; }
+}
+let ownerHashCache = null;
+async function ownerHash() {
+  if (ownerHashCache) return ownerHashCache;
+  try {
+    const sec = ownerSecret();
+    if (!sec || !(window.crypto && crypto.subtle)) return '';
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sec));
+    return (ownerHashCache = Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join(''));
+  } catch (e) { return ''; }
+}
+async function deleteCommunityItem(kind, id) {
+  if (!confirm(kind === 'post' ? 'Delete your post? This cannot be undone.' : 'Delete your reply? This cannot be undone.')) return;
+  const sb = getSupabase();
+  if (!sb) return;
+  const { data, error } = await sb.rpc('community_delete_own', { p_kind: kind, p_id: id, p_secret: ownerSecret() });
+  if (error || data !== true) { showToast("Couldn't delete that. Only the device that posted it can."); return; }
+  communityOpenThreads.delete(id);
+  showToast('🗑️ Deleted');
+  renderCommunity();
+}
+// After a report, the site's review service checks the item (see netlify/functions/moderation-lib.mjs). The page never waits for it.
+function reviewReport(payload) {
+  try { fetch(apiUrl('/api/report-review'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+
 // ── Replies ──
 const communityOpenThreads = new Set();   // posts whose replies are showing
-function communityThreadHTML(postId, replies) {
+function communityThreadHTML(postId, replies, myHash) {
   return `<div style="margin-top:11px;padding-left:12px;border-left:2px solid var(--border)">
     ${replies.map(r => `<div style="margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:8px"><div style="font-weight:800;font-size:.74rem">${escapeHTML(r.author)}</div><div style="font-size:.62rem;color:var(--muted)">${communityTimeAgo(r.created_at)}</div>
-        <div onclick="reportCommunityReply('${r.id}')" title="Report" style="margin-left:auto;font-size:.68rem;cursor:pointer;color:var(--muted)">🚩</div></div>
+        <div style="margin-left:auto;display:flex;gap:12px;font-size:.68rem;color:var(--muted)">${myHash && r.owner_hash === myHash ? `<span onclick="deleteCommunityItem('reply','${r.id}')" title="Delete your reply" style="cursor:pointer">🗑️</span>` : ''}<span onclick="reportCommunityReply('${r.id}')" title="Report" style="cursor:pointer">🚩</span></div></div>
       <div style="font-size:.8rem;line-height:1.5;margin-top:2px">${escapeHTML(r.body)}</div></div>`).join('') || '<div style="font-size:.75rem;color:var(--muted);margin-bottom:9px">No replies yet. Be the first.</div>'}
     <div style="display:flex;gap:8px;align-items:center">
       <input type="text" class="type-input" data-reply-input="1" data-post="${postId}" maxlength="300" placeholder="Write a reply…" autocomplete="off" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter'){event.preventDefault();postCommunityReply('${postId}')}" />
@@ -12186,7 +12224,7 @@ async function postCommunityReply(postId) {
   if (!requireCommunitySignIn('reply')) return;
   const sb = getSupabase();
   if (!sb) return;
-  const { error } = await sb.from('community_replies').insert({ post_id: postId, author: (state.userName || 'You').slice(0, 40), body: text.slice(0, 300), device_id: deviceId() });
+  const { error } = await sb.from('community_replies').insert({ post_id: postId, author: (state.userName || 'You').slice(0, 40), body: text.slice(0, 300), device_id: deviceId(), owner_hash: (await ownerHash()) || null });
   if (error) {
     if (errEl) {
       errEl.textContent = error.code === '42501' ? 'Please sign in again to reply.' : error.message.includes('wait') ? '⏱️ ' + error.message : error.message.includes('blocked word') ? '⚠️ That reply was rejected: it contains a blocked word.' : "Couldn't send that, try again.";
@@ -12203,6 +12241,7 @@ async function reportCommunityReply(id) {
   if (!requireCommunitySignIn('report replies')) return;
   if (!confirm('Report this reply for review?')) return;
   const { error } = await sb.from('community_reply_reports').insert({ reply_id: id, device_id: deviceId() });
+  if (!error || error.code === '23505') reviewReport({ type: 'reply', id });
   showToast(!error || error.code === '23505' ? '🚩 Reported — thank you' : error.code === '42501' ? 'Please sign in again' : "Couldn't send that — try again");
 }
 
@@ -12274,6 +12313,7 @@ async function reportCommunityPost(id) {
   if (!requireCommunitySignIn('report posts')) return;
   if (!confirm('Report this post for review?')) return;
   const { error } = await sb.from('community_reports').insert({ post_id: id, device_id: deviceId() });
+  if (!error || error.code === '23505') reviewReport({ type: 'post', id });
   showToast(!error || error.code === '23505' ? '🚩 Reported — thank you' : error.code === '42501' ? 'Please sign in again' : "Couldn't send that — try again");
 }
 
@@ -12298,7 +12338,7 @@ async function postCommunityMessage() {
   const sb = getSupabase();
   if (!sb) return;
   const { error } = await sb.from('community_posts').insert({
-    author: (state.userName || 'You').slice(0, 40), category, body: text, device_id: deviceId(),
+    author: (state.userName || 'You').slice(0, 40), category, body: text, device_id: deviceId(), owner_hash: (await ownerHash()) || null,
   });
   if (error) {
     if (errEl) { errEl.textContent = error.code === '42501' ? 'Please sign in again to post.' : error.message.includes('wait') ? '⏱️ ' + error.message : error.message.includes('blocked word') ? '⚠️ That post was rejected — please rephrase.' : "Couldn't post — try again."; errEl.style.display = 'block'; }
