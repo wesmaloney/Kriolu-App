@@ -20,5 +20,15 @@ for (const d of dirs) {
   if (!fs.existsSync(from)) throw new Error('Missing ' + d + '/');
   fs.cpSync(from, path.join(out, d), { recursive: true });
 }
+// The page has no bundler, so it gets Capacitor's own script (before the page's code) to reach the native plugins
+const core = path.resolve(__dirname, '..', 'node_modules', '@capacitor', 'core', 'dist', 'capacitor.js');
+if (!fs.existsSync(core)) throw new Error('Run npm ci first: ' + core + ' not found');
+fs.copyFileSync(core, path.join(out, 'capacitor.js'));
+const indexPath = path.join(out, 'index.html');
+let html = fs.readFileSync(indexPath, 'utf8');
+if (!/<head[^>]*>/i.test(html)) throw new Error('index.html has no <head>');
+html = html.replace(/<head[^>]*>/i, (m) => m + '\n  <script src="capacitor.js"></script>');
+fs.writeFileSync(indexPath, html);
+
 const n = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? n(path.join(dir, e.name)) : 1), 0);
 console.log('prepare-www: ' + n(out) + ' files in android-app/www');

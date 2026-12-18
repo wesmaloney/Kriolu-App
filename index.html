@@ -4558,7 +4558,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v189';
+const APP_BUILD = 'v190';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -4566,6 +4566,20 @@ const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform 
 const SITE_URL = 'https://aesthetic-centaur-b6af6f.netlify.app';
 const apiUrl = path => (IN_APP ? SITE_URL : '') + path;
 // In the app a failed call to the site is otherwise silent (the phone's own voice may not exist), so say so, once a minute
+// A native plugin (App, Filesystem, Share, LocalNotifications), or null outside the app. The app's page does not use a
+// bundler, so the plugin is looked up through the Capacitor object that the build adds (capacitor.js).
+const capPlugins = {};
+function capPlugin(name) {
+  if (!IN_APP) return null;
+  if (capPlugins[name]) return capPlugins[name];
+  try {
+    const C = window.Capacitor;
+    if (!C) return null;
+    if (C.Plugins && C.Plugins[name]) return (capPlugins[name] = C.Plugins[name]);
+    if (typeof C.registerPlugin === 'function' && (!C.isPluginAvailable || C.isPluginAvailable(name))) return (capPlugins[name] = C.registerPlugin(name));
+  } catch (e) {}
+  return null;
+}
 let appNoteAt = 0;
 function appNote(msg) {
   if (!IN_APP || Date.now() - appNoteAt < 60000 || typeof showToast !== 'function') return;
@@ -4786,8 +4800,8 @@ function exportProgress() {
   };
   const date0 = localDateKey(new Date());
   // Android's web view cannot save a downloaded file: write it to the app's cache and hand it to the share sheet instead
-  if (IN_APP && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
-    const P = window.Capacitor.Plugins;
+  if (IN_APP && capPlugin('Filesystem') && capPlugin('Share')) {
+    const P = { Filesystem: capPlugin('Filesystem'), Share: capPlugin('Share') };
     P.Filesystem.writeFile({ path: `kriolu-backup-${date0}.json`, data: JSON.stringify(backup, null, 2), directory: 'CACHE', encoding: 'utf8' })
       .then(r => P.Share.share({ title: 'Kriolu backup', text: 'Kriolu backup (contains your API key if you saved one: keep it private)', files: [r.uri], dialogTitle: 'Save your Kriolu backup' }))
       .catch(e => { if (!/cancel/i.test(String((e && e.message) || e))) alert('Could not make the backup file: ' + String((e && e.message) || e).slice(0, 120)); });
@@ -4907,7 +4921,7 @@ async function saveTtsEndpoint() {
 // The web view has no Notification API, so the app schedules the next week of daily reminders with the phone itself
 // (Capacitor Local Notifications). They are re-planned whenever the app opens, the time changes, or you practise
 // (a day you already practised gets no reminder).
-function appReminderPlugin() { return IN_APP && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications; }
+function appReminderPlugin() { return capPlugin('LocalNotifications'); }
 async function scheduleAppReminders() {
   const LN = appReminderPlugin();
   if (!LN || !state.notifEnabled) return;
@@ -15276,7 +15290,7 @@ function setupAppBackButton() {
   // Back in the app: re-plan the reminders (a day may have passed since they were set)
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.notifEnabled) scheduleAppReminders(); });
   try {
-    const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    const App = capPlugin('App');
     if (!App || !App.addListener) return;
     App.addListener('backButton', () => {
       const dlg = document.querySelector('[role="dialog"]');
