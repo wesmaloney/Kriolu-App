@@ -10,7 +10,7 @@ const page = (status, title, body) => new Response(`<!doctype html><html lang="e
 <style>body{font-family:Arial,sans-serif;background:#faf4ea;color:#222;margin:0;padding:20px}main{max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
 blockquote{margin:12px 0;padding:10px 14px;background:#f4f4f4;border-left:4px solid #c2451a;white-space:pre-wrap}.m{color:#666;font-size:14px}button{border:0;border-radius:8px;padding:13px 18px;font-size:16px;font-weight:bold;cursor:pointer;margin:6px 8px 0 0;color:#fff}
 .rm{background:#c2451a}.ok{background:#0a4d68}.tag{display:inline-block;background:#eee;border-radius:99px;padding:3px 10px;font-size:13px;margin-right:6px}</style></head><body><main>${body}</main></body></html>`,
-  { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
+  { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin' } });
 
 const STATUS_WORDS = { new: 'not checked yet', awaiting_decision: 'waiting for your decision', removed: 'removed (hidden)', kept: 'kept (visible)', confirmed: 'problem confirmed', dismissed: 'dismissed' };
 const TABLES = { post: 'community_posts', reply: 'community_replies' };
@@ -44,9 +44,12 @@ export default async (req) => {
       return page(200, 'Kriolu review', view(rows[0]));
     }
     if (req.method === 'POST') {
-      // Only the page itself may post to this
-      const origin = req.headers.get('origin');
-      if (origin) { let same = false; try { same = new URL(origin).host === url.host; } catch (e) {} if (!same) return page(403, 'Not allowed', '<h2>Not allowed</h2>'); }
+      // Refuse a request that a browser says came from another site. The page sends no referrer (see page()), and a browser
+      // then labels its own form post "Origin: null", so that label is accepted: the signed link below is what keeps outsiders
+      // from deciding anything, because only someone holding the email link has it.
+      const origin = req.headers.get('origin'), fetchSite = req.headers.get('sec-fetch-site');
+      if (fetchSite === 'cross-site') return page(403, 'Not allowed', '<h2>Not allowed</h2>');
+      if (origin && origin !== 'null') { let same = false; try { same = new URL(origin).host === url.host; } catch (e) {} if (!same) return page(403, 'Not allowed', '<h2>Not allowed</h2>'); }
       const form = new URLSearchParams(await req.text());
       const id = form.get('id') || '', t = form.get('t') || '', decision = form.get('decision') || '';
       if (!/^[0-9a-f-]{36}$/i.test(id) || !verifySig(id, t)) return page(403, 'Not allowed', '<h2>This link is not valid</h2>');
