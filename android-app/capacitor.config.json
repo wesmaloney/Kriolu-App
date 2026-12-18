@@ -8,5 +8,10 @@
   "android": {
     "allowMixedContent": false,
     "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_kriolu"
+    }
   }
 }

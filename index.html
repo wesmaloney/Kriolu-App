@@ -4287,6 +4287,7 @@ function registerActivity() {
   state.lastActiveDate = today;
   if ((state.streak || 0) > (state.longestStreak || 0)) state.longestStreak = state.streak;
   saveState();
+  if (IN_APP && state.notifEnabled) scheduleAppReminders();     // today's reminder is no longer needed
   updateHeader();
   updateHomeStats();
   checkAchievements();
@@ -4557,7 +4558,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v188';
+const APP_BUILD = 'v192';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -4565,6 +4566,20 @@ const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform 
 const SITE_URL = 'https://aesthetic-centaur-b6af6f.netlify.app';
 const apiUrl = path => (IN_APP ? SITE_URL : '') + path;
 // In the app a failed call to the site is otherwise silent (the phone's own voice may not exist), so say so, once a minute
+// A native plugin (App, Filesystem, Share, LocalNotifications), or null outside the app. The app's page does not use a
+// bundler, so the plugin is looked up through the Capacitor object that the build adds (capacitor.js).
+const capPlugins = {};
+function capPlugin(name) {
+  if (!IN_APP) return null;
+  if (capPlugins[name]) return capPlugins[name];
+  try {
+    const C = window.Capacitor;
+    if (!C) return null;
+    if (C.Plugins && C.Plugins[name]) return (capPlugins[name] = C.Plugins[name]);
+    if (typeof C.registerPlugin === 'function' && (!C.isPluginAvailable || C.isPluginAvailable(name))) return (capPlugins[name] = C.registerPlugin(name));
+  } catch (e) {}
+  return null;
+}
 let appNoteAt = 0;
 function appNote(msg) {
   if (!IN_APP || Date.now() - appNoteAt < 60000 || typeof showToast !== 'function') return;
@@ -4785,8 +4800,8 @@ function exportProgress() {
   };
   const date0 = localDateKey(new Date());
   // Android's web view cannot save a downloaded file: write it to the app's cache and hand it to the share sheet instead
-  if (IN_APP && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
-    const P = window.Capacitor.Plugins;
+  if (IN_APP && capPlugin('Filesystem') && capPlugin('Share')) {
+    const P = { Filesystem: capPlugin('Filesystem'), Share: capPlugin('Share') };
     P.Filesystem.writeFile({ path: `kriolu-backup-${date0}.json`, data: JSON.stringify(backup, null, 2), directory: 'CACHE', encoding: 'utf8' })
       .then(r => P.Share.share({ title: 'Kriolu backup', text: 'Kriolu backup (contains your API key if you saved one: keep it private)', files: [r.uri], dialogTitle: 'Save your Kriolu backup' }))
       .catch(e => { if (!/cancel/i.test(String((e && e.message) || e))) alert('Could not make the backup file: ' + String((e && e.message) || e).slice(0, 120)); });
@@ -4902,8 +4917,50 @@ async function saveTtsEndpoint() {
   }
 }
 
+// ── Reminders inside the Android app ──
+// The web view has no Notification API, so the app schedules the next week of daily reminders with the phone itself
+// (Capacitor Local Notifications). They are re-planned whenever the app opens, the time changes, or you practise
+// (a day you already practised gets no reminder).
+function appReminderPlugin() { return capPlugin('LocalNotifications'); }
+async function scheduleAppReminders() {
+  const LN = appReminderPlugin();
+  if (!LN || !state.notifEnabled) return;
+  try {
+    const pending = await LN.getPending();
+    if (pending && pending.notifications && pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+    const hour = state.reminderHour != null ? state.reminderHour : 19, now = new Date(), practiced = state.lastActiveDate === now.toDateString();
+    const streak = state.streak || 0, list = [];
+    for (let d = 0; d < 7; d++) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, hour, 0, 0, 0);
+      if (at <= now || (d === 0 && practiced)) continue;
+      list.push({ id: 7100 + d, title: 'Kriolu 🌊', body: `${streak > 0 ? 'Keep your streak alive! 🔥 ' : ''}Time for some ${courseName()} practice. ${isPT() ? '🇵🇹' : '🇨🇻'}`, schedule: { at, allowWhileIdle: true } });
+    }
+    if (list.length) await LN.schedule({ notifications: list });
+  } catch (e) {}
+}
+async function stopAppReminders() {
+  const LN = appReminderPlugin();
+  if (!LN) return;
+  try { const pending = await LN.getPending(); if (pending && pending.notifications && pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) }); } catch (e) {}
+}
 function toggleNotification() {
   const on = document.getElementById('notif-toggle').checked;
+  if (IN_APP) {
+    const LN = appReminderPlugin();
+    if (!LN) { alert('Reminders are not available in this version of the app.'); document.getElementById('notif-toggle').checked = false; return; }
+    if (!on) { state.notifEnabled = false; saveState(); stopAppReminders(); return; }
+    LN.requestPermissions().then(r => {
+      if (r && r.display === 'granted') {
+        state.notifEnabled = true; saveState();
+        scheduleAppReminders();
+        showToast('Daily reminders are on 🔔');
+      } else {
+        document.getElementById('notif-toggle').checked = false; state.notifEnabled = false; saveState();
+        alert('Notifications are blocked for Kriolu. Turn them on in Android Settings, Apps, Kriolu, Notifications, to get reminders.');
+      }
+    }).catch(() => { document.getElementById('notif-toggle').checked = false; });
+    return;
+  }
   if (on) {
     if (!('Notification' in window)) {
       alert('Your browser does not support notifications.');
@@ -4973,6 +5030,7 @@ function setDialect(d) {
 function setReminderTime(hour) {
   state.reminderHour = parseInt(hour, 10);
   saveState();
+  if (IN_APP) scheduleAppReminders();
 }
 
 // Shows a notification through the service worker (the phone's real notification
@@ -10658,6 +10716,7 @@ function flagContentIssue(where) {
   state.errorReports.push({ k: item.k, e: item.e, ex: item.ex, where, note: (note || '').slice(0, 200), date: new Date().toISOString().slice(0, 10) });
   state.errorReports = state.errorReports.slice(-100);
   saveState();
+  reviewReport({ type: 'content', key: item.k, translation: item.e, example: item.ex, note: (note || '').slice(0, 200), lang: currentLang() });
   showToast('🚩 Flagged — review it in Settings');
 }
 function showErrorReports() {
@@ -11970,7 +12029,8 @@ function subscribeCommunityRealtime() {
   const onChange = () => { if (communityVisible()) renderCommunity(); };
   const ch = sb.channel('community-live')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'community_posts' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'community_likes' }, onChange);
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'community_likes' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'community_replies' }, onChange);
   communityChannel = ch;
   ch.subscribe(status => {
     if (communityChannel !== ch) return;
@@ -12018,12 +12078,17 @@ async function renderCommunity() {
   if (!sb) { el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Community is unavailable right now.</div>`; return; }
   if (!el.dataset.loaded) el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Loading community…</div>`;
 
+  // A reply being typed must survive the feed refreshing itself (live updates, polling)
+  const myHash = await ownerHash();
+  const drafts = {}, focused = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.replyInput ? document.activeElement.dataset.post : null;
+  el.querySelectorAll('[data-reply-input]').forEach(i => { drafts[i.dataset.post] = i.value; });
   const { data: posts, error } = await sb.from('community_posts').select('*').order('created_at', { ascending: false }).limit(100);
   // Likes only for the posts on screen (the whole likes table grows forever)
   const ids = (posts || []).map(p => p.id);
-  const [{ data: likeRows }, { data: myLikeRows }] = error || !ids.length ? [{ data: [] }, { data: [] }] : await Promise.all([
+  const [{ data: likeRows }, { data: myLikeRows }, { data: replyRows }] = error || !ids.length ? [{ data: [] }, { data: [] }, { data: [] }] : await Promise.all([
     sb.from('community_likes').select('post_id').in('post_id', ids),
     currentUser ? sb.from('community_likes').select('post_id').in('post_id', ids).eq('user_id', currentUser.id) : Promise.resolve({ data: [] }),
+    sb.from('community_replies').select('id,post_id,author,body,created_at,owner_hash').in('post_id', ids).order('created_at', { ascending: true }).limit(1000),
   ]);
   if (error) {
     // Keep the last feed on screen if we had one; otherwise say we're retrying
@@ -12037,6 +12102,8 @@ async function renderCommunity() {
   const likeCounts = {};
   (likeRows || []).forEach(r => { likeCounts[r.post_id] = (likeCounts[r.post_id] || 0) + 1; });
   const myLikes = new Set((myLikeRows || []).map(r => r.post_id));
+  const repliesBy = {};
+  (replyRows || []).forEach(r => { (repliesBy[r.post_id] = repliesBy[r.post_id] || []).push(r); });
 
   const filter = state.communityFilter || 'all';
   const cats = [['all','All'],['proverbs','Proverbs'],['music','Music'],['questions','Questions'],['recipes','Recipes']];
@@ -12066,8 +12133,11 @@ async function renderCommunity() {
           <div style="font-size:.85rem;line-height:1.55;margin-top:10px">${escapeHTML(p.body)}</div>
           <div style="display:flex;align-items:center;gap:16px;margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
             <div onclick="toggleCommunityLike('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:${liked ? '#EF4757' : 'var(--muted)'}">${liked ? '❤️' : '🤍'} ${likeCount}</div>
+            <div onclick="toggleCommunityThread('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:${communityOpenThreads.has(p.id) ? 'var(--ocean-2)' : 'var(--muted)'}">💬 ${(repliesBy[p.id] || []).length ? (repliesBy[p.id] || []).length + ((repliesBy[p.id] || []).length === 1 ? ' reply' : ' replies') : 'Reply'}</div>
             <div onclick="reportCommunityPost('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:var(--muted)">🚩 Report</div>
+            ${myHash && p.owner_hash === myHash ? `<div onclick="deleteCommunityItem('post','${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:var(--muted);margin-left:auto">🗑️ Delete</div>` : ''}
           </div>
+          ${communityOpenThreads.has(p.id) ? communityThreadHTML(p.id, repliesBy[p.id] || [], myHash) : ''}
         </div>`;
       }).join('') || `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Nothing here yet.</div>`}
     </div>
@@ -12081,8 +12151,98 @@ async function renderCommunity() {
       <div style="font-size:1rem;color:var(--ocean-2)">›</div>
     </div>
   `;
+  // Put back what was being typed in a reply box
+  Object.keys(drafts).forEach(id => {
+    const i = el.querySelector('[data-reply-input][data-post="' + id + '"]');
+    if (i && drafts[id]) i.value = drafts[id];
+  });
+  if (focused) { const i = el.querySelector('[data-reply-input][data-post="' + focused + '"]'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
   subscribeCommunityRealtime();
   startCommunityPoll();
+}
+
+// ── Deleting your own posts and replies ──
+// Each device keeps a random secret. Its SHA-256 goes on everything the device posts (owner_hash); deleting sends the secret,
+// which the database hashes and compares, so only the author can delete and nobody can work the secret out from the hash.
+function ownerSecret() {
+  try {
+    let v = localStorage.getItem('kriolu_owner_secret');
+    if (!v || v.length < 32) { const a = new Uint8Array(32); crypto.getRandomValues(a); v = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('kriolu_owner_secret', v); }
+    return v;
+  } catch (e) { return ''; }
+}
+let ownerHashCache = null;
+async function ownerHash() {
+  if (ownerHashCache) return ownerHashCache;
+  try {
+    const sec = ownerSecret();
+    if (!sec || !(window.crypto && crypto.subtle)) return '';
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sec));
+    return (ownerHashCache = Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join(''));
+  } catch (e) { return ''; }
+}
+async function deleteCommunityItem(kind, id) {
+  if (!confirm(kind === 'post' ? 'Delete your post? This cannot be undone.' : 'Delete your reply? This cannot be undone.')) return;
+  const sb = getSupabase();
+  if (!sb) return;
+  const { data, error } = await sb.rpc('community_delete_own', { p_kind: kind, p_id: id, p_secret: ownerSecret() });
+  if (error || data !== true) { showToast("Couldn't delete that. Only the device that posted it can."); return; }
+  communityOpenThreads.delete(id);
+  showToast('🗑️ Deleted');
+  renderCommunity();
+}
+// After a report, the site's review service checks the item (see netlify/functions/moderation-lib.mjs). The page never waits for it.
+function reviewReport(payload) {
+  try { fetch(apiUrl('/api/report-review'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+
+// ── Replies ──
+const communityOpenThreads = new Set();   // posts whose replies are showing
+function communityThreadHTML(postId, replies, myHash) {
+  return `<div style="margin-top:11px;padding-left:12px;border-left:2px solid var(--border)">
+    ${replies.map(r => `<div style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px"><div style="font-weight:800;font-size:.74rem">${escapeHTML(r.author)}</div><div style="font-size:.62rem;color:var(--muted)">${communityTimeAgo(r.created_at)}</div>
+        <div style="margin-left:auto;display:flex;gap:12px;font-size:.68rem;color:var(--muted)">${myHash && r.owner_hash === myHash ? `<span onclick="deleteCommunityItem('reply','${r.id}')" title="Delete your reply" style="cursor:pointer">🗑️</span>` : ''}<span onclick="reportCommunityReply('${r.id}')" title="Report" style="cursor:pointer">🚩</span></div></div>
+      <div style="font-size:.8rem;line-height:1.5;margin-top:2px">${escapeHTML(r.body)}</div></div>`).join('') || '<div style="font-size:.75rem;color:var(--muted);margin-bottom:9px">No replies yet. Be the first.</div>'}
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" class="type-input" data-reply-input="1" data-post="${postId}" maxlength="300" placeholder="Write a reply…" autocomplete="off" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter'){event.preventDefault();postCommunityReply('${postId}')}" />
+      <button class="due-btn" style="flex:none;padding:8px 14px;font-size:.76rem" onclick="postCommunityReply('${postId}')">Reply</button>
+    </div>
+    <div id="reply-error-${postId}" style="display:none;font-size:.72rem;color:var(--wrong);margin-top:5px"></div>
+  </div>`;
+}
+function toggleCommunityThread(id) {
+  if (communityOpenThreads.has(id)) communityOpenThreads.delete(id); else communityOpenThreads.add(id);
+  renderCommunity().then(() => { if (communityOpenThreads.has(id)) document.querySelector('[data-reply-input][data-post="' + id + '"]')?.focus(); });
+}
+async function postCommunityReply(postId) {
+  const input = document.querySelector('[data-reply-input][data-post="' + postId + '"]');
+  const errEl = document.getElementById('reply-error-' + postId);
+  const text = ((input && input.value) || '').trim();
+  if (errEl) errEl.style.display = 'none';
+  if (!text) return;
+  if (!requireCommunitySignIn('reply')) return;
+  const sb = getSupabase();
+  if (!sb) return;
+  const { error } = await sb.from('community_replies').insert({ post_id: postId, author: (state.userName || 'You').slice(0, 40), body: text.slice(0, 300), device_id: deviceId(), owner_hash: (await ownerHash()) || null });
+  if (error) {
+    if (errEl) {
+      errEl.textContent = error.code === '42501' ? 'Please sign in again to reply.' : error.message.includes('wait') ? '⏱️ ' + error.message : error.message.includes('blocked word') ? '⚠️ That reply was rejected: it contains a blocked word.' : "Couldn't send that, try again.";
+      errEl.style.display = 'block';
+    }
+    return;
+  }
+  if (input) input.value = '';
+  renderCommunity();
+}
+async function reportCommunityReply(id) {
+  const sb = getSupabase();
+  if (!sb) return;
+  if (!requireCommunitySignIn('report replies')) return;
+  if (!confirm('Report this reply for review?')) return;
+  const { error } = await sb.from('community_reply_reports').insert({ reply_id: id, device_id: deviceId() });
+  if (!error || error.code === '23505') reviewReport({ type: 'reply', id });
+  showToast(!error || error.code === '23505' ? '🚩 Reported — thank you' : error.code === '42501' ? 'Please sign in again' : "Couldn't send that — try again");
 }
 
 function setCommunityFilter(id) { state.communityFilter = id; saveState(); renderCommunity(); }
@@ -12153,6 +12313,7 @@ async function reportCommunityPost(id) {
   if (!requireCommunitySignIn('report posts')) return;
   if (!confirm('Report this post for review?')) return;
   const { error } = await sb.from('community_reports').insert({ post_id: id, device_id: deviceId() });
+  if (!error || error.code === '23505') reviewReport({ type: 'post', id });
   showToast(!error || error.code === '23505' ? '🚩 Reported — thank you' : error.code === '42501' ? 'Please sign in again' : "Couldn't send that — try again");
 }
 
@@ -12177,7 +12338,7 @@ async function postCommunityMessage() {
   const sb = getSupabase();
   if (!sb) return;
   const { error } = await sb.from('community_posts').insert({
-    author: (state.userName || 'You').slice(0, 40), category, body: text, device_id: deviceId(),
+    author: (state.userName || 'You').slice(0, 40), category, body: text, device_id: deviceId(), owner_hash: (await ownerHash()) || null,
   });
   if (error) {
     if (errEl) { errEl.textContent = error.code === '42501' ? 'Please sign in again to post.' : error.message.includes('wait') ? '⏱️ ' + error.message : error.message.includes('blocked word') ? '⚠️ That post was rejected — please rephrase.' : "Couldn't post — try again."; errEl.style.display = 'block'; }
@@ -15189,6 +15350,14 @@ async function init() {
   if (notifToggle) {
     const granted = ('Notification' in window) && Notification.permission === 'granted';
     notifToggle.checked = !!state.notifEnabled && granted;
+    if (IN_APP && appReminderPlugin()) {
+      // In the app, the phone's own permission decides
+      appReminderPlugin().checkPermissions().then(r => {
+        const ok = !!(r && r.display === 'granted');
+        notifToggle.checked = !!state.notifEnabled && ok;
+        if (state.notifEnabled && ok) scheduleAppReminders();
+      }).catch(() => {});
+    }
   }
   const timeSel = document.getElementById('reminder-time-select');
   if (timeSel && state.reminderHour != null) timeSel.value = String(state.reminderHour);
@@ -15221,8 +15390,10 @@ async function init() {
   // (without this it would leave the app from every screen)
 function setupAppBackButton() {
   if (!IN_APP) return;
+  // Back in the app: re-plan the reminders (a day may have passed since they were set)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.notifEnabled) scheduleAppReminders(); });
   try {
-    const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    const App = capPlugin('App');
     if (!App || !App.addListener) return;
     App.addListener('backButton', () => {
       const dlg = document.querySelector('[role="dialog"]');
