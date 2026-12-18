@@ -30,4 +30,22 @@ for (const d of fs.readdirSync(resDir).filter((x) => x.startsWith('mipmap-'))) {
   for (const f of ['ic_launcher.png', 'ic_launcher_round.png']) fs.copyFileSync(icon, path.join(resDir, d, f));
   fs.rmSync(path.join(resDir, d, 'ic_launcher_foreground.png'), { force: true });
 }
-console.log('patch-android: manifest and icons updated');
+
+// Sign the debug build with ~/.android/debug.keystore (the workflow puts the fixed key there), spelled out here so it
+// does not depend on Android's defaults
+const gradlePath = path.resolve(__dirname, '..', 'android', 'app', 'build.gradle');
+let gradle = fs.readFileSync(gradlePath, 'utf8');
+if (!gradle.includes('KRIOLU_DEBUG_SIGNING')) {
+  gradle = gradle.replace(/android\s*\{/, `android {
+    // KRIOLU_DEBUG_SIGNING
+    signingConfigs {
+        debug {
+            storeFile file("\${System.getProperty('user.home')}/.android/debug.keystore")
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }`);
+  fs.writeFileSync(gradlePath, gradle);
+}
+console.log('patch-android: manifest, icons and signing updated');
