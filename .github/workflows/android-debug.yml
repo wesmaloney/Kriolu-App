@@ -1,0 +1,104 @@
+# Builds a test version of the app for Android (the website wrapped with Capacitor) and publishes the .apk file.
+#
+# Where to get it: the repository's Releases page, release "android-test" (the newest build is always there), or the
+# "kriolu-android-debug" file under this run's Artifacts.
+#
+# Keeping the same signature: Android only installs an update over an installed copy when both were signed with the
+# same key. To make that so, add a repository secret ANDROID_DEBUG_KEYSTORE_BASE64 (Settings, Secrets and variables, Actions)
+# holding a debug keystore encoded as base64. Create one once, on any computer with Java:
+#   keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey \
+#     -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+#   base64 -w0 debug.keystore      (on a Mac: base64 -i debug.keystore)
+# Without the secret each build gets a new random key: uninstall the old app before installing a new build.
+name: Android test build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-app/**'
+      - 'index.html'
+      - 'data/**'
+      - 'img/**'
+      - '.github/workflows/android-debug.yml'
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # publishes the release that holds the .apk
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor
+        run: npm ci
+
+      - name: Fixed signing key (optional)
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p ~/.android
+            echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+            echo "Using the fixed debug keystore from the repository secret." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No ANDROID_DEBUG_KEYSTORE_BASE64 secret: this build has a random signature, so uninstall the old app before installing it." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Build the Android project
+        run: npm run android:init
+
+      - name: Build the debug .apk
+        working-directory: android-app/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      # Fingerprints are public: they show which key signed the app, so a mismatch is easy to spot
+      - name: Show which key signed the app
+        run: |
+          echo "Keystore on the runner:"
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android 2>/dev/null | grep -E "SHA256" | head -1 || echo "  none"
+          echo "App signed with:"
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA-256" | head -1
+
+      - name: Name the file
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "kriolu-test-${GITHUB_SHA::7}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk kriolu-test.apk
+          ls -l *.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kriolu-android-debug
+          path: android-app/kriolu-test.apk
+          retention-days: 30
+
+      # One release that always holds the newest build, so the phone can download the .apk straight from GitHub
+      - name: Publish the .apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-test --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create android-test kriolu-test.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Kriolu Android test build" \
+            --notes "Test build of the app for Android, made from commit ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}. Download kriolu-test.apk on the phone and open it to install."

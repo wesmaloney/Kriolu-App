@@ -1,0 +1,12 @@
+{
+  "appId": "app.kriolu.learn",
+  "appName": "Kriolu",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

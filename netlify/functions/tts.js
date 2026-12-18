@@ -41,6 +41,8 @@ function originAllowed(origin, h) {
   // The site's own addresses as Netlify reports them (production, this deploy, this branch)
   const own = [process.env.URL, process.env.DEPLOY_URL, process.env.DEPLOY_PRIME_URL].filter(Boolean).map((x) => x.replace(/\/$/, ''));
   if (own.includes(origin)) return true;
+  // The Android app loads its pages from the phone itself (Capacitor's default origins)
+  if (['https://localhost', 'capacitor://localhost'].includes(origin) && process.env.ALLOW_APP_ORIGINS !== 'false') return true;
   const extra = (process.env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
   return extra.includes(origin);
 }
@@ -62,7 +64,7 @@ exports.handler = async (event) => {
     if (!allowed) return { statusCode: 403, headers: cors, body: '' };
     return {
       statusCode: 204,
-      headers: { ...cors, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' },
+      headers: { ...cors, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': h['access-control-request-headers'] || 'Content-Type', 'Access-Control-Max-Age': '600' },
       body: '',
     };
   }
