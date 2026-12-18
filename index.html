@@ -4557,13 +4557,19 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v187';
+const APP_BUILD = 'v188';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
   || (location.hostname === 'localhost' && /; wv\)/.test(navigator.userAgent)));
 const SITE_URL = 'https://aesthetic-centaur-b6af6f.netlify.app';
 const apiUrl = path => (IN_APP ? SITE_URL : '') + path;
+// In the app a failed call to the site is otherwise silent (the phone's own voice may not exist), so say so, once a minute
+let appNoteAt = 0;
+function appNote(msg) {
+  if (!IN_APP || Date.now() - appNoteAt < 60000 || typeof showToast !== 'function') return;
+  appNoteAt = Date.now(); showToast(msg);
+}
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
@@ -4777,6 +4783,15 @@ function exportProgress() {
     // NOTE: this file contains your API key in plain text. Don't share it.
     antonioCache: localStorage.getItem('kriolu_antonio_cache') || '',
   };
+  const date0 = localDateKey(new Date());
+  // Android's web view cannot save a downloaded file: write it to the app's cache and hand it to the share sheet instead
+  if (IN_APP && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
+    const P = window.Capacitor.Plugins;
+    P.Filesystem.writeFile({ path: `kriolu-backup-${date0}.json`, data: JSON.stringify(backup, null, 2), directory: 'CACHE', encoding: 'utf8' })
+      .then(r => P.Share.share({ title: 'Kriolu backup', text: 'Kriolu backup (contains your API key if you saved one: keep it private)', files: [r.uri], dialogTitle: 'Save your Kriolu backup' }))
+      .catch(e => { if (!/cancel/i.test(String((e && e.message) || e))) alert('Could not make the backup file: ' + String((e && e.message) || e).slice(0, 120)); });
+    return;
+  }
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -9068,7 +9083,7 @@ function hasSpeechInput() {
   return !isPT() && sttServer !== false && voiceChoice() !== 'no' && typeof MediaRecorder !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 }
 async function probeSttServer() {
-  try { const r = await fetch(apiUrl('/api/stt'), { cache: 'no-store' }); const j = r.ok ? await r.json() : null; sttServer = !!(j && j.configured); } catch (e) { /* offline: keep what we knew */ }
+  try { const r = await fetch(apiUrl('/api/stt'), { cache: 'no-store' }); const j = r.ok ? await r.json() : null; sttServer = !!(j && j.configured); if (!r.ok) appNote('The app could not reach the site\'s listening service (error ' + r.status + ')'); } catch (e) { appNote('The app could not reach the site. Check your connection.'); /* offline: keep what we knew */ }
 }
 function voiceChoice() { try { return localStorage.getItem('kriolu_voice_ok'); } catch (e) { return null; } }
 function setVoiceChoice(v) { try { localStorage.setItem('kriolu_voice_ok', v); } catch (e) {} }
@@ -11325,7 +11340,8 @@ async function fetchTtsAudio(clean) {
       // Asked too often: pause for a minute, then carry on
       ttsQuotaBlockedUntil = Date.now() + 60 * 1000;
     }
-  } catch (e) {}
+    if (!resp.ok) appNote('António\'s voice could not be loaded from the site (error ' + resp.status + ')');
+  } catch (e) { appNote('António\'s voice could not be reached. Check your connection.'); }
   return null;
 }
 
@@ -15197,9 +15213,29 @@ async function init() {
   const savedKey = getApiKey();
   if (savedKey) document.getElementById('api-key-input').placeholder = '••••••••••••• (saved ✓)';
 
+  setupAppBackButton();
   probeTutorServer();     // does the site provide the tutor itself?
   probeSttServer().then(() => { if (typeof renderListenCard === 'function') renderListenCard(); });   // and Kriolu listening?
 
+  // Android's Back button inside the app: close what is open, step out of a lesson, go home, and only then leave the app
+  // (without this it would leave the app from every screen)
+function setupAppBackButton() {
+  if (!IN_APP) return;
+  try {
+    const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (!App || !App.addListener) return;
+    App.addListener('backButton', () => {
+      const dlg = document.querySelector('[role="dialog"]');
+      if (dlg) { dlg.remove(); return; }
+      const current = (document.querySelector('#main .screen.active') || {}).id;
+      const id = current ? current.replace(/^screen-/, '') : 'home';
+      if (id === 'exercise') { exitExercise(); return; }
+      if (PUSHED_SCREENS.includes(id)) { const t = navReturn ? navReturn.screen : 'home'; navReturn = null; showTab(t); return; }
+      if (id !== 'home') { showTab('home'); return; }
+      App.exitApp();
+    });
+  } catch (e) {}
+}
   // Register PWA service worker for offline support + installability (the app has its files on the phone already)
   if ('serviceWorker' in navigator && !IN_APP) {
     // updateViaCache:'none' stops the browser reusing a cached copy of sw.js —
