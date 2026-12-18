@@ -4558,7 +4558,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v190';
+const APP_BUILD = 'v191';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -12028,7 +12028,8 @@ function subscribeCommunityRealtime() {
   const onChange = () => { if (communityVisible()) renderCommunity(); };
   const ch = sb.channel('community-live')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'community_posts' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'community_likes' }, onChange);
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'community_likes' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'community_replies' }, onChange);
   communityChannel = ch;
   ch.subscribe(status => {
     if (communityChannel !== ch) return;
@@ -12076,12 +12077,16 @@ async function renderCommunity() {
   if (!sb) { el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Community is unavailable right now.</div>`; return; }
   if (!el.dataset.loaded) el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Loading community…</div>`;
 
+  // A reply being typed must survive the feed refreshing itself (live updates, polling)
+  const drafts = {}, focused = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.replyInput ? document.activeElement.dataset.post : null;
+  el.querySelectorAll('[data-reply-input]').forEach(i => { drafts[i.dataset.post] = i.value; });
   const { data: posts, error } = await sb.from('community_posts').select('*').order('created_at', { ascending: false }).limit(100);
   // Likes only for the posts on screen (the whole likes table grows forever)
   const ids = (posts || []).map(p => p.id);
-  const [{ data: likeRows }, { data: myLikeRows }] = error || !ids.length ? [{ data: [] }, { data: [] }] : await Promise.all([
+  const [{ data: likeRows }, { data: myLikeRows }, { data: replyRows }] = error || !ids.length ? [{ data: [] }, { data: [] }, { data: [] }] : await Promise.all([
     sb.from('community_likes').select('post_id').in('post_id', ids),
     currentUser ? sb.from('community_likes').select('post_id').in('post_id', ids).eq('user_id', currentUser.id) : Promise.resolve({ data: [] }),
+    sb.from('community_replies').select('id,post_id,author,body,created_at').in('post_id', ids).order('created_at', { ascending: true }).limit(1000),
   ]);
   if (error) {
     // Keep the last feed on screen if we had one; otherwise say we're retrying
@@ -12095,6 +12100,8 @@ async function renderCommunity() {
   const likeCounts = {};
   (likeRows || []).forEach(r => { likeCounts[r.post_id] = (likeCounts[r.post_id] || 0) + 1; });
   const myLikes = new Set((myLikeRows || []).map(r => r.post_id));
+  const repliesBy = {};
+  (replyRows || []).forEach(r => { (repliesBy[r.post_id] = repliesBy[r.post_id] || []).push(r); });
 
   const filter = state.communityFilter || 'all';
   const cats = [['all','All'],['proverbs','Proverbs'],['music','Music'],['questions','Questions'],['recipes','Recipes']];
@@ -12124,8 +12131,10 @@ async function renderCommunity() {
           <div style="font-size:.85rem;line-height:1.55;margin-top:10px">${escapeHTML(p.body)}</div>
           <div style="display:flex;align-items:center;gap:16px;margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
             <div onclick="toggleCommunityLike('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:${liked ? '#EF4757' : 'var(--muted)'}">${liked ? '❤️' : '🤍'} ${likeCount}</div>
+            <div onclick="toggleCommunityThread('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:${communityOpenThreads.has(p.id) ? 'var(--ocean-2)' : 'var(--muted)'}">💬 ${(repliesBy[p.id] || []).length ? (repliesBy[p.id] || []).length + ((repliesBy[p.id] || []).length === 1 ? ' reply' : ' replies') : 'Reply'}</div>
             <div onclick="reportCommunityPost('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:var(--muted)">🚩 Report</div>
           </div>
+          ${communityOpenThreads.has(p.id) ? communityThreadHTML(p.id, repliesBy[p.id] || []) : ''}
         </div>`;
       }).join('') || `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Nothing here yet.</div>`}
     </div>
@@ -12139,8 +12148,62 @@ async function renderCommunity() {
       <div style="font-size:1rem;color:var(--ocean-2)">›</div>
     </div>
   `;
+  // Put back what was being typed in a reply box
+  Object.keys(drafts).forEach(id => {
+    const i = el.querySelector('[data-reply-input][data-post="' + id + '"]');
+    if (i && drafts[id]) i.value = drafts[id];
+  });
+  if (focused) { const i = el.querySelector('[data-reply-input][data-post="' + focused + '"]'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
   subscribeCommunityRealtime();
   startCommunityPoll();
+}
+
+// ── Replies ──
+const communityOpenThreads = new Set();   // posts whose replies are showing
+function communityThreadHTML(postId, replies) {
+  return `<div style="margin-top:11px;padding-left:12px;border-left:2px solid var(--border)">
+    ${replies.map(r => `<div style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px"><div style="font-weight:800;font-size:.74rem">${escapeHTML(r.author)}</div><div style="font-size:.62rem;color:var(--muted)">${communityTimeAgo(r.created_at)}</div>
+        <div onclick="reportCommunityReply('${r.id}')" title="Report" style="margin-left:auto;font-size:.68rem;cursor:pointer;color:var(--muted)">🚩</div></div>
+      <div style="font-size:.8rem;line-height:1.5;margin-top:2px">${escapeHTML(r.body)}</div></div>`).join('') || '<div style="font-size:.75rem;color:var(--muted);margin-bottom:9px">No replies yet. Be the first.</div>'}
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" class="type-input" data-reply-input="1" data-post="${postId}" maxlength="300" placeholder="Write a reply…" autocomplete="off" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter'){event.preventDefault();postCommunityReply('${postId}')}" />
+      <button class="due-btn" style="flex:none;padding:8px 14px;font-size:.76rem" onclick="postCommunityReply('${postId}')">Reply</button>
+    </div>
+    <div id="reply-error-${postId}" style="display:none;font-size:.72rem;color:var(--wrong);margin-top:5px"></div>
+  </div>`;
+}
+function toggleCommunityThread(id) {
+  if (communityOpenThreads.has(id)) communityOpenThreads.delete(id); else communityOpenThreads.add(id);
+  renderCommunity().then(() => { if (communityOpenThreads.has(id)) document.querySelector('[data-reply-input][data-post="' + id + '"]')?.focus(); });
+}
+async function postCommunityReply(postId) {
+  const input = document.querySelector('[data-reply-input][data-post="' + postId + '"]');
+  const errEl = document.getElementById('reply-error-' + postId);
+  const text = ((input && input.value) || '').trim();
+  if (errEl) errEl.style.display = 'none';
+  if (!text) return;
+  if (!requireCommunitySignIn('reply')) return;
+  const sb = getSupabase();
+  if (!sb) return;
+  const { error } = await sb.from('community_replies').insert({ post_id: postId, author: (state.userName || 'You').slice(0, 40), body: text.slice(0, 300), device_id: deviceId() });
+  if (error) {
+    if (errEl) {
+      errEl.textContent = error.code === '42501' ? 'Please sign in again to reply.' : error.message.includes('wait') ? '⏱️ ' + error.message : error.message.includes('blocked word') ? '⚠️ That reply was rejected: it contains a blocked word.' : "Couldn't send that, try again.";
+      errEl.style.display = 'block';
+    }
+    return;
+  }
+  if (input) input.value = '';
+  renderCommunity();
+}
+async function reportCommunityReply(id) {
+  const sb = getSupabase();
+  if (!sb) return;
+  if (!requireCommunitySignIn('report replies')) return;
+  if (!confirm('Report this reply for review?')) return;
+  const { error } = await sb.from('community_reply_reports').insert({ reply_id: id, device_id: deviceId() });
+  showToast(!error || error.code === '23505' ? '🚩 Reported — thank you' : error.code === '42501' ? 'Please sign in again' : "Couldn't send that — try again");
 }
 
 function setCommunityFilter(id) { state.communityFilter = id; saveState(); renderCommunity(); }
