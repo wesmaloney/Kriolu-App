@@ -4557,13 +4557,20 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v186';
+const APP_BUILD = 'v187';
+// Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
+// functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
+const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+  || (location.hostname === 'localhost' && /; wv\)/.test(navigator.userAgent)));
+const SITE_URL = 'https://aesthetic-centaur-b6af6f.netlify.app';
+const apiUrl = path => (IN_APP ? SITE_URL : '') + path;
 // Compares the code that is running with the server's build. The version lives in
 // sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
 // every deploy, so the two always agree. Runs on start-up, when the app returns to the
 // foreground, and when Settings opens.
 let lastBuildCheck = 0;
 async function checkForNewerBuild(force) {
+  if (IN_APP) return;      // the app is updated by installing a newer app file, not by a service worker
   if (!force && Date.now() - lastBuildCheck < 30000) return;
   lastBuildCheck = Date.now();
   try {
@@ -7064,7 +7071,7 @@ function typeEligible(t, item) {
     case 'typeKriolu': return kN <= 4;
     case 'aboutYou': return kN <= 3 && !!getApiKey();
     case 'dictation': return exN <= 10;
-    case 'speaking': return kN <= 6 && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    case 'speaking': return kN <= 6 && hasSpeechInput();
     default: return true;
   }
 }
@@ -7821,7 +7828,7 @@ let aboutRec = null;
 function renderAboutYou(q, container) {
   if (!getApiKey()) { renderTypeKriolu(q, container); return; }
   const p = ABOUT_PROMPTS[anatHash(q.item.k) % ABOUT_PROMPTS.length];
-  const hasMic = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const hasMic = hasSpeechInput();
   container.innerHTML = `<div class="exercise-card" style="text-align:left"><div class="exercise-type-badge">🙋 Say It About You</div>
     <div class="wc-task">${p(escapeHTML(q.item.k))}</div>
     <div class="wc-hint">${escapeHTML(q.item.k)} = ${escapeHTML(q.item.e)}. Keep it short and true — ${escapeHTML(tutorName())} will help with the rest.</div>
@@ -7833,9 +7840,27 @@ function renderAboutYou(q, container) {
     <button class="skip-btn" onclick="skipQuestion()">Skip this one →</button>
     <div id="about-result"></div></div><div id="feedback-area"></div>`;
 }
-function aboutMic() {
+async function aboutMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return;
+  if (clipBusy()) { stopActiveClip(); return; }
+  if (sttServer === null) await probeSttServer();
+  // Kriolu listening: record, send to the listening service, put what it heard in the box
+  if (canListenKriolu() && ensureVoiceConsent()) {
+    const btn = document.getElementById('about-mic'), ta = document.getElementById('about-input'), out = document.getElementById('about-result');
+    if (btn) { btn.classList.add('listening'); btn.textContent = '👂'; }
+    const back = () => { if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; } };
+    try {
+      const text = await listenKriolu(12000, null, () => { if (btn) btn.textContent = '⏳'; }, 'talk');
+      back();
+      if (text && ta) ta.value = (ta.value ? ta.value + ' ' : '') + text;
+      else if (out) out.innerHTML = '<div class="feedback-bar wrong">Didn\'t catch that, tap 🎤 and try again</div>';
+    } catch (e) {
+      back();
+      if (out) out.innerHTML = '<div class="feedback-bar wrong">' + escapeHTML(e && e.denied ? 'Microphone access denied. Please allow it in settings.' : e && e.dead ? (e.msg || DEAD_MIC) : 'Couldn\'t hear that, check your connection and try again.') + '</div>';
+    }
+    return;
+  }
+  if (!SR) { const out = document.getElementById('about-result'); if (out) out.innerHTML = '<div class="feedback-bar wrong">Listening is not available right now, please type your answer.</div>'; return; }
   try { if (aboutRec) { aboutRec.stop(); aboutRec = null; return; } } catch (e) {}
   aboutRec = new SR(); aboutRec.lang = 'pt-PT'; aboutRec.interimResults = false;
   const btn = document.getElementById('about-mic'); if (btn) btn.classList.add('listening');
@@ -8851,8 +8876,8 @@ let voiceWarmedAt = 0;
 function warmVoiceServices() {
   if (Date.now() - voiceWarmedAt < 240000) return;
   voiceWarmedAt = Date.now();
-  try { if (typeof sttServer !== 'undefined' && sttServer !== false) fetch('/api/stt', { cache: 'no-store' }).catch(() => {}); } catch (e) {}
-  try { if (tutorServer) fetch('/api/tutor', { cache: 'no-store' }).catch(() => {}); } catch (e) {}
+  try { if (typeof sttServer !== 'undefined' && sttServer !== false) fetch(apiUrl('/api/stt'), { cache: 'no-store' }).catch(() => {}); } catch (e) {}
+  try { if (tutorServer) fetch(apiUrl('/api/tutor'), { cache: 'no-store' }).catch(() => {}); } catch (e) {}
 }
 function ttsWarm() {
   warmVoiceServices();
@@ -8977,7 +9002,7 @@ function antonioReact(success, statusEl) {
 
 function renderSpeaking(q, container) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const hasSR = !!SR;
+  const hasSR = hasSpeechInput();
   container.innerHTML = `<div class="exercise-card"><div class="exercise-type-badge">🗣️ Talk with Sôr António</div>
     <div class="antonio-stage">
       ${antonioSVG()}
@@ -9036,8 +9061,14 @@ function skipQuestion() {
 // sends it to a speech service that knows Kriolu (ElevenLabs Scribe, through /api/stt). The browser recognizer
 // stays as the fallback: for the Portuguese course, when the learner says no, and when the service is not set up.
 let sttServer = null;      // does the site offer Kriolu listening? null = not asked yet
+// Can this device take a spoken answer? The phone's own recognizer, or (Kriolu course) a recording that the app sends to the
+// listening service. Android's WebView, as used by the app, has no recognizer of its own, so there it is the recording.
+function hasSpeechInput() {
+  if (window.SpeechRecognition || window.webkitSpeechRecognition) return true;
+  return !isPT() && sttServer !== false && voiceChoice() !== 'no' && typeof MediaRecorder !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+}
 async function probeSttServer() {
-  try { const r = await fetch('/api/stt', { cache: 'no-store' }); const j = r.ok ? await r.json() : null; sttServer = !!(j && j.configured); } catch (e) { /* offline: keep what we knew */ }
+  try { const r = await fetch(apiUrl('/api/stt'), { cache: 'no-store' }); const j = r.ok ? await r.json() : null; sttServer = !!(j && j.configured); } catch (e) { /* offline: keep what we knew */ }
 }
 function voiceChoice() { try { return localStorage.getItem('kriolu_voice_ok'); } catch (e) { return null; } }
 function setVoiceChoice(v) { try { localStorage.setItem('kriolu_voice_ok', v); } catch (e) {} }
@@ -9149,7 +9180,7 @@ function tutorRecentWords() {
 const STT_UNSURE_BELOW = -1.0;   // Scribe's log-probability for a word; lower = less sure. Tune from real recordings.
 let lastSttUnsure = [];
 async function transcribeClip(blob, mode) {
-  const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', ...sttContext(mode) }, body: blob });
+  const r = await fetch(apiUrl('/api/stt'), { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', ...sttContext(mode) }, body: blob });
   if (r.status === 503 || r.status === 404) { sttServer = false; throw new Error('not-set-up'); }
   if (r.status === 502) throw new Error('stt-unavailable');   // the speech service itself failed: worth trying the phone's recognizer
   if (!r.ok) throw new Error('stt-' + r.status);
@@ -9241,6 +9272,7 @@ function clipBusy() {
 
 async function startSpeakCheck() {
   if (state.awaitingNext) return;
+  if (sttServer === null) await probeSttServer();      // not asked yet (a slow start): ask before choosing how to listen
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const q = state.session.questions[state.qIndex];
   const micBtn = document.getElementById('speak-mic');
@@ -9275,7 +9307,7 @@ async function startSpeakCheck() {
     }
     return;
   }
-  if (!SR) return;
+  if (!SR) { if (transcriptEl) transcriptEl.textContent = 'Listening is not available right now. Tap Skip, or try again in a moment.'; return; }
 
   speakRecognition = new SR();
   speakRecognition.continuous = false;
@@ -11206,7 +11238,12 @@ function cleanForSpeech(text) {
 
 // Set this to your Netlify URL to enable high-quality ElevenLabs voices, e.g.
 // 'https://your-site.netlify.app/api/tts'. Leave '' to use the free browser voice.
-function getTtsEndpoint() { return localStorage.getItem('kriolu_tts_endpoint') || ''; }
+function getTtsEndpoint() {
+  const saved = localStorage.getItem('kriolu_tts_endpoint') || '';
+  if (!IN_APP) return saved;
+  // In the app the premium voice is the site's own, unless another address was saved
+  return /^\//.test(saved) ? apiUrl(saved) : (saved || apiUrl('/api/tts'));
+}
 
 let ttsAudio = null;
 
@@ -12179,7 +12216,7 @@ function setTutorServer(on) {
 }
 async function probeTutorServer() {
   try {
-    const r = await fetch('/api/tutor', { cache: 'no-store' });
+    const r = await fetch(apiUrl('/api/tutor'), { cache: 'no-store' });
     const j = r.ok ? await r.json() : null;
     setTutorServer(!!(j && j.configured));
   } catch (e) { /* offline or not on Netlify: keep what we knew */ }
@@ -12190,7 +12227,7 @@ async function claudeFetch(body, tier) {
   const messages = (body.messages || []).slice(-40).map(m => ({ role: m.role, content: String(m.content).slice(0, 8000) }));
   const maxTokens = body.max_tokens || 400;
   if (tutorServer) {
-    const r = await fetch('/api/tutor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier, system, messages, max_tokens: maxTokens }) });
+    const r = await fetch(apiUrl('/api/tutor'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier, system, messages, max_tokens: maxTokens }) });
     // The site stopped providing the tutor: remember that and carry on with the learner's own key
     if (r.status === 503 && /not set up/i.test(await r.clone().text())) { setTutorServer(false); if (!localStorage.getItem('kriolu_api_key')) return r; }
     else return r;
@@ -12709,7 +12746,7 @@ async function claudeStream(body, onText) {
   if (tutorServer) {
     try {
       const messages = (body.messages || []).slice(-40).map(m => ({ role: m.role, content: String(m.content).slice(0, 8000) }));
-      const r = await fetch('/api/tutor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const r = await fetch(apiUrl('/api/tutor'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tier: 'chat', system: String(body.system || '').slice(0, 30000), messages, max_tokens: body.max_tokens || 400, stream: true }) });
       if (r.ok && r.body && /ndjson/.test(r.headers.get('content-type') || '')) {
         const reader = r.body.getReader(), dec = new TextDecoder();
@@ -15163,8 +15200,8 @@ async function init() {
   probeTutorServer();     // does the site provide the tutor itself?
   probeSttServer().then(() => { if (typeof renderListenCard === 'function') renderListenCard(); });   // and Kriolu listening?
 
-  // Register PWA service worker for offline support + installability
-  if ('serviceWorker' in navigator) {
+  // Register PWA service worker for offline support + installability (the app has its files on the phone already)
+  if ('serviceWorker' in navigator && !IN_APP) {
     // updateViaCache:'none' stops the browser reusing a cached copy of sw.js —
     // without it a phone can keep running an old worker, and therefore an old
     // build, for a day or more after a deploy.

@@ -54,6 +54,30 @@ const json = (status, body, extra) =>
   });
 const fail = (status, type, message, extra) => json(status, { type: 'error', error: { type, message } }, extra);
 
+
+// The Android app loads its pages from the phone itself, so its calls come from these origins (Capacitor's defaults).
+// Set ALLOW_APP_ORIGINS=false to refuse them.
+const APP_ORIGINS = ['https://localhost', 'capacitor://localhost'];
+const sameSite = (req, origin) => { try { return new URL(origin).host === new URL(req.url).host; } catch (e) { return false; } };
+// Headers that let a page on another allowed origin read the answer; nothing is added for any other caller
+function corsHeaders(req) {
+  const origin = req.headers.get('origin');
+  if (!origin || origin === 'null' || sameSite(req, origin) || !originAllowed(req)) return null;
+  return { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' };
+}
+function withCors(req, res) {
+  const c = corsHeaders(req);
+  if (c) for (const k in c) res.headers.set(k, c[k]);
+  return res;
+}
+function preflight(req) {
+  const c = corsHeaders(req);
+  if (!c) return fail(403, 'permission_error', 'Not allowed from this site');
+  const asked = req.headers.get('access-control-request-headers');
+  return new Response(null, { status: 204, headers: { ...c, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': asked || 'Content-Type, X-Kriolu-Lesson, X-Kriolu-Rank, X-Kriolu-Mode', 'Access-Control-Max-Age': '600' } });
+}
+
 // Only the site that serves this function may call it (plus ALLOWED_ORIGINS)
 function originAllowed(req) {
   let origin = req.headers.get('origin');
@@ -62,6 +86,7 @@ function originAllowed(req) {
   }
   if (!origin) return false;
   try { if (new URL(origin).host === new URL(req.url).host) return true; } catch (e) { return false; }
+  if (APP_ORIGINS.includes(origin) && env('ALLOW_APP_ORIGINS') !== 'false') return true;
   const own = [env('URL'), env('DEPLOY_URL'), env('DEPLOY_PRIME_URL')].filter(Boolean).map((x) => x.replace(/\/$/, ''));
   const extra = (env('ALLOWED_ORIGINS') || '').split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
   return own.includes(origin) || extra.includes(origin);
@@ -88,7 +113,7 @@ function parseRequest(raw) {
   return { tier, system: b.system, messages, stream: b.stream === true, max_tokens: Math.min(Math.max(asked, 1), LIMITS.maxTokens) + LIMITS.headroom };
 }
 
-export default async (req, context) => {
+async function handle(req, context) {
   const apiKey = env('ANTHROPIC_API_KEY');
   if (!originAllowed(req)) return fail(403, 'permission_error', 'Not allowed from this site');
 
@@ -157,6 +182,11 @@ export default async (req, context) => {
     if (status === 529 || (status >= 500 && status < 600) || (e && /timeout|timed out/i.test(String(e.message || '')))) return fail(503, 'api_error', 'The tutor is busy, please try again in a moment');
     return fail(502, 'api_error', 'The tutor is not available right now');
   }
+}
+
+export default async (req, context) => {
+  if (req.method === 'OPTIONS') return preflight(req);
+  return withCors(req, await handle(req, context));
 };
 
 export const config = {
