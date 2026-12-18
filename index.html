@@ -813,6 +813,10 @@
     .antonio-face img,.antonio-face video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
     .antonio-clip{opacity:0;transition:opacity .22s ease}
     .antonio-clip.on{opacity:1}
+    /* While he speaks, the mouth is drawn live over the still portrait (see LIP SYNC) and the clips step aside */
+    .antonio-lips{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+    .antonio.lipsync .antonio-lips{opacity:1}
+    .antonio.lipsync .antonio-clip{opacity:0!important}
     .antonio.talking:not(.voicing) .antonio-clip.on{opacity:0;transition-duration:.14s}
     /* ring: breathes with his voice, turns coral while he listens, spins while he thinks */
     .antonio-aura{position:absolute;inset:-7px;border-radius:50%;border:3px solid var(--gold);pointer-events:none;
@@ -830,6 +834,7 @@
     }
     @media (prefers-reduced-motion:reduce){
       .antonio-clip{display:none}
+      .antonio-lips{display:none}
       .antonio-aura{transform:none}
       .antonio.thinking .antonio-aura{animation:none;background:none;-webkit-mask:none;mask:none;border-color:var(--gold);border-style:dashed}
     }
@@ -4558,7 +4563,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v192';
+const APP_BUILD = 'v193';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -8709,6 +8714,7 @@ function antonioSVG() {
       ${ANTONIO_CLIPS.map(m => `<video class="antonio-clip" data-clip="${m}" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture>
         <source src="img/antonio-${m}.webm" type="video/webm"><source src="img/antonio-${m}.mp4" type="video/mp4">
       </video>`).join('')}
+      <canvas class="antonio-lips" aria-hidden="true"></canvas>
     </div>
   </div>`;
 }
@@ -8824,11 +8830,40 @@ async function antonioEnvelope(src) {
     const d = buf.getChannelData(0), win = Math.max(1, Math.round(buf.sampleRate * 0.02)), n = Math.floor(d.length / win);
     if (n < 5) return null;
     const env = new Float32Array(n);
-    for (let i = 0; i < n; i++) { let s = 0; for (let j = i * win, e = j + win; j < e; j++) s += d[j] * d[j]; env[i] = Math.sqrt(s / win); }
+    // Besides loudness, what kind of sound each 20ms is, for the shape of his mouth (see LIP SYNC). Simple filters split
+    // the voice into a low band (250-1000 Hz, strong in open and round vowels), a band where the second formant of
+    // e and i sits (1500-3500 Hz), and hiss above 4500 Hz (s, f, x, ch).
+    const sr = buf.sampleRate, kf = f => 1 - Math.exp(-2 * Math.PI * f / sr);
+    const k1 = kf(250), k2 = kf(1000), k3 = kf(1500), k4 = kf(3500), k5 = kf(4500);
+    let a1 = 0, a2 = 0, a3 = 0, a4 = 0, a5 = 0;
+    const low = new Float32Array(n), mid = new Float32Array(n), hiss = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0, lo = 0, md = 0, hs = 0;
+      for (let j = i * win, e = j + win; j < e; j++) {
+        const x = d[j]; s += x * x;
+        a1 += k1 * (x - a1); a2 += k2 * (x - a2); a3 += k3 * (x - a3); a4 += k4 * (x - a4); a5 += k5 * (x - a5);
+        const b1 = a2 - a1, b2 = a4 - a3, b3 = x - a5; lo += b1 * b1; md += b2 * b2; hs += b3 * b3;
+      }
+      env[i] = Math.sqrt(s / win); low[i] = lo; mid[i] = md; hiss[i] = hs;
+    }
     const sorted = Array.from(env).sort((x, y) => x - y), ref = sorted[Math.floor(n * 0.95)] || sorted[n - 1];
     if (!(ref > 0)) return null;
     for (let i = 0; i < n; i++) env[i] = Math.min(1, env[i] / ref);
-    return { env, step: 0.02, duration: buf.duration, at: t => { const i = Math.floor(t / 0.02); return i >= 0 && i < n ? env[i] : 0; } };
+    // Ratios scaled to this clip's own range, so they work for any voice
+    const pct = (arr, q) => { if (!arr.length) return 0; const a = arr.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * q))]; };
+    const rf = [], rs = [];
+    for (let i = 0; i < n; i++) if (env[i] > 0.2) rf.push(hiss[i] / (low[i] + mid[i] + hiss[i] + 1e-12));
+    const f50 = pct(rf, 0.5), f95 = pct(rf, 0.95), f75 = pct(rf, 0.75);
+    // The vowel range is measured on voiced sound only: hiss (s, f) would stretch it and make every vowel look round
+    for (let i = 0; i < n; i++) if (env[i] > 0.2 && hiss[i] / (low[i] + mid[i] + hiss[i] + 1e-12) <= f75) rs.push(mid[i] / (low[i] + mid[i] + 1e-12));
+    const s10 = pct(rs, 0.1), s90 = pct(rs, 0.9);
+    const spread = new Float32Array(n), fric = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const r = mid[i] / (low[i] + mid[i] + 1e-12), h = hiss[i] / (low[i] + mid[i] + hiss[i] + 1e-12);
+      spread[i] = s90 > s10 ? Math.max(0, Math.min(1, (r - s10) / (s90 - s10))) : 0.6;
+      fric[i] = f95 > f50 ? Math.max(0, Math.min(1, (h - f50) / (f95 - f50))) : 0;
+    }
+    return { env, spread, fric, step: 0.02, duration: buf.duration, at: t => { const i = Math.floor(t / 0.02); return i >= 0 && i < n ? env[i] : 0; } };
   } catch (e) { return null; }
 }
 // When each sentence ends in the audio: start from its share of the text, then snap to
@@ -8851,7 +8886,7 @@ function antonioCuts(E, sents, len) {
 }
 
 let antonioTalkCtl = null;
-function antonioShowMood(mood) { antonioPlayClip(mood, { loop: true }); }
+function antonioShowMood(mood) { if (antonioLipsActive()) { antonioPlayClip(null); return; } antonioPlayClip(mood, { loop: true }); }
 // voicing = his mouth is moving. After a real pause the clip restarts on the portrait
 // pose, so it fades in from the still without a jump.
 function antonioVoicing(on) {
@@ -8913,18 +8948,163 @@ function antonioStartTalking(clean, original, audio) {
   const text = clean || '';
   const sents = antonioSentences(text, original);
   antonioTalkCtl = { sents, len: text.length, t0: performance.now(), msPerChar: 70, mode: 'estimate', lastWord: 0, lastChar: 0,
-    lastLoud: 0, quietSince: 0, audio: audio || null, env: null, cuts: [], hist: [], mood: sents[0].mood, timer: null };
+    lastLoud: 0, quietSince: 0, audio: audio || null, env: null, cuts: [], hist: [], mood: sents[0].mood, timer: null, text };
   if (antonioCalm()) return;                         // reduced motion: he stays on the still portrait
+  antonioLipsStart();
   antonioShowMood(sents[0].mood); antonioVoicing(true);
   antonioTalkCtl.timer = setInterval(antonioTalkTick, 50);
 }
 function antonioStopTalking() {
+  antonioLipsStop();
   if (antonioTalkCtl) { clearInterval(antonioTalkCtl.timer); antonioTalkCtl = null; }
   document.querySelectorAll('.antonio').forEach(el => { el.classList.remove('voicing'); el.style.removeProperty('--lvl'); });
   const wave = document.getElementById('antonio-wave');
   if (wave) Array.from(wave.children).forEach(b => { b.style.height = ''; });
   const el = antonioEl();
   if (el && el.classList.contains('talking')) antonioSetState('idle');
+}
+
+// ── LIP SYNC ──
+// While he speaks, his mouth is drawn on a canvas over the still portrait and follows the voice itself: how far it opens
+// comes from how loud the sound is at that instant, and its shape from what kind of sound it is (round for o and u,
+// spread for e and i, teeth for s, f and x). Both are read from the audio the voice service sent (antonioEnvelope), at
+// the exact play position, so mouth and sound stay together. With the phone's own voice there is no audio to read, so
+// the letters being spoken drive it instead. He also blinks, and his head moves a little with the voice.
+// The numbers are positions on the portrait (img/antonio.webp, 320 x 320): the corners of his mouth, and the skin
+// above each eye that comes down as the eyelid when he blinks.
+const LIPS = { mx: 160, my: 170.5, ang: Math.atan2(11, 66), half: 33.5, band: 13, maxOpen: 12.5,
+  eyes: [{ x: 122, y: 101, w: 32, h: 7, cover: 18 }, { x: 177, y: 110, w: 32, h: 7, cover: 18 }] };
+let lipsRun = null;
+function antonioLipsActive() { return !!lipsRun; }
+function antonioLipsStart() {
+  if (lipsRun) return;                               // already moving (the next part of a long reply)
+  const el = antonioEl();
+  if (!el || antonioCalm()) return;
+  const cv = el.querySelector('.antonio-lips'), img = el.querySelector('.antonio-still');
+  if (!cv || !img || !img.complete || !img.naturalWidth || !cv.getContext) return;   // no portrait yet: the clips stay
+  const dpr = Math.min(3, window.devicePixelRatio || 1), size = Math.max(64, Math.round((el.clientWidth || 132) * dpr));
+  if (cv.width !== size) { cv.width = size; cv.height = size; }
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  const now = performance.now();
+  lipsRun = { el, cv, ctx, img, open: 0, spread: 0.7, teeth: 0, last: now, blinkAt: now + 1200 + Math.random() * 2500, blinkEnd: 0, phase: Math.random() * 6, raf: 0 };
+  el.classList.add('lipsync');
+  const step = () => { if (!lipsRun) return; try { antonioLipsFrame(); } catch (e) { antonioLipsStop(); return; } lipsRun.raf = requestAnimationFrame(step); };
+  lipsRun.raf = requestAnimationFrame(step);
+}
+function antonioLipsStop() {
+  if (!lipsRun) return;
+  cancelAnimationFrame(lipsRun.raf);
+  lipsRun.el.classList.remove('lipsync');
+  lipsRun = null;
+}
+// A letter's mouth shape, for when there is no audio to read
+function antonioLetterShape(ch) {
+  if (/[aáàâã]/.test(ch)) return { open: 0.85, spread: 0.75, teeth: 0 };
+  if (/[eéêiíy]/.test(ch)) return { open: 0.5, spread: 1, teeth: 0 };
+  if (/[oóôõuú]/.test(ch)) return { open: 0.55, spread: 0.1, teeth: 0 };
+  if (/[mbp]/.test(ch)) return { open: 0, spread: 0.7, teeth: 0 };
+  if (/[fv]/.test(ch)) return { open: 0.18, spread: 0.8, teeth: 1 };
+  if (/[szxjçc]/.test(ch)) return { open: 0.2, spread: 0.9, teeth: 1 };
+  if (/[\p{L}]/u.test(ch)) return { open: 0.28, spread: 0.7, teeth: 0 };
+  return { open: 0, spread: 0.7, teeth: 0 };
+}
+// What his mouth should be doing right now
+function antonioLipsTarget(c, now) {
+  const a = c.audio, E = c.env;
+  if (a) {
+    if (a.paused || a.ended) return { open: 0, spread: 0.7, teeth: 0 };
+    if (E && E.spread) {
+      const f = a.currentTime / E.step, i = Math.floor(f), w = f - i, n = E.env.length;
+      if (i < 0 || i >= n) return { open: 0, spread: 0.7, teeth: 0 };
+      const j = Math.min(n - 1, i + 1), mix = arr => arr[i] * (1 - w) + arr[j] * w;
+      const level = mix(E.env), spread = mix(E.spread), fric = mix(E.fric);
+      let open = Math.pow(Math.max(0, Math.min(1, (level - 0.1) / 0.72)), 0.8);
+      let teeth = 0;
+      if (fric > 0.55 && level < 0.75) { teeth = 1; open = Math.min(open, 0.22); }
+      return { open, spread, teeth };
+    }
+  }
+  // No audio to read (yet): follow the letters at the speaking position
+  let pos;
+  if (c.mode === 'boundary') {
+    if (now - c.lastWord > 600) return { open: 0, spread: 0.7, teeth: 0 };
+    pos = c.lastChar + (now - c.lastWord) / c.msPerChar;
+  } else if (a && a.duration && isFinite(a.duration)) pos = (a.currentTime / a.duration) * c.len;
+  else pos = (now - c.t0) / c.msPerChar;
+  const text = (c.text || '').toLowerCase(), k = Math.floor(pos);
+  if (k < 0 || k >= text.length) return { open: 0, spread: 0.7, teeth: 0 };
+  const sh = antonioLetterShape(text[k]), frac = pos - k;
+  return { open: sh.open * (0.55 + 0.45 * Math.sin(Math.PI * frac)), spread: sh.spread, teeth: sh.teeth };
+}
+function antonioLipsFrame() {
+  const r = lipsRun, c = antonioTalkCtl, now = performance.now();
+  const dt = Math.min(0.1, Math.max(0, (now - r.last) / 1000)); r.last = now;
+  const t = c ? antonioLipsTarget(c, now) : { open: 0, spread: 0.7, teeth: 0 };
+  // Ease towards it: opening is quick, closing a little slower, as a real mouth moves
+  const ease = (cur, to, tau) => cur + (to - cur) * (1 - Math.exp(-dt / tau));
+  r.open = ease(r.open, t.open, t.open > r.open ? 0.035 : 0.06);
+  r.spread = ease(r.spread, t.spread, 0.07);
+  r.teeth = ease(r.teeth, t.teeth, 0.04);
+  if (now > r.blinkAt) { r.blinkEnd = now + 130; r.blinkAt = now + 2200 + Math.random() * 3500; }
+
+  const ctx = r.ctx, S = r.cv.width / 320;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, r.cv.width, r.cv.height);
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  // His head: a slow sway, and a small nod with the voice. Scaled up a touch so the edge never shows.
+  ctx.translate(160, 300);
+  ctx.rotate(Math.sin(now / 1150 + r.phase) * 0.012 + r.open * 0.01);
+  ctx.scale(1.03, 1.03);
+  ctx.translate(-160, -300 + r.open * 1.2);
+  ctx.drawImage(r.img, 0, 0, 320, 320);
+
+  // Blink: the skin above each eye stretches down over it, with a dark line of lashes
+  if (now < r.blinkEnd) {
+    for (const e of LIPS.eyes) {
+      ctx.drawImage(r.img, e.x, e.y, e.w, e.h, e.x, e.y, e.w, e.cover);
+      ctx.strokeStyle = 'rgba(55,28,20,.75)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(e.x + 3, e.y + e.cover - 2.5); ctx.quadraticCurveTo(e.x + e.w / 2, e.y + e.cover + 0.5, e.x + e.w - 3, e.y + e.cover - 2.5); ctx.stroke();
+    }
+  }
+
+  const p = r.open * LIPS.maxOpen;
+  if (p < 0.3 && r.teeth < 0.08) return;             // lips together: the portrait as it is
+  // Round sounds (o, u) make a narrower, taller mouth; spread ones (e, i) a wider, flatter one
+  const w = (0.48 + 0.34 * r.spread) * LIPS.half;
+  const prof = u => { const x = u / w; return x * x >= 1 ? 0 : Math.pow(1 - x * x, 0.6); };
+  const gap = Math.max(p * (1 + 0.35 * (1 - r.spread)), r.teeth * 2.2);
+  ctx.save();
+  ctx.translate(LIPS.mx, LIPS.my); ctx.rotate(LIPS.ang);   // now the line between his lips runs along y = 0
+  // 1. The lower lip moves down, most in the middle and not at all at the corners
+  for (let u = -w; u < w; u += 2) {
+    const pu = gap * prof(u + 1);
+    if (pu < 0.2) continue;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(u, pu, 2.15, LIPS.band); ctx.clip();
+    ctx.translate(0, pu); ctx.rotate(-LIPS.ang); ctx.translate(-LIPS.mx, -LIPS.my);
+    ctx.drawImage(r.img, 0, 0, 320, 320);
+    ctx.restore();
+  }
+  // 2. The opening between the lips (the upper lip lifts a little too)
+  ctx.beginPath();
+  for (let u = -w; u <= w; u += 1.5) ctx.lineTo(u, -0.15 * gap * prof(u));
+  for (let u = w; u >= -w; u -= 1.5) ctx.lineTo(u, gap * prof(u));
+  ctx.closePath();
+  const g = ctx.createLinearGradient(0, -1, 0, gap + 1);
+  g.addColorStop(0, '#2a0e0b'); g.addColorStop(1, '#5c201a');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.clip();
+  // 3. Teeth: the upper teeth show under the lip when the mouth opens; s, f and x show them across the gap
+  const th = r.teeth > 0.5 ? gap * 0.7 : gap > 3.5 ? Math.min(2.3, gap * 0.24) : 0;
+  if (th > 0.35) {
+    const tg = ctx.createLinearGradient(0, -0.2 * gap, 0, th);
+    tg.addColorStop(0, 'rgba(236,226,210,.92)'); tg.addColorStop(1, 'rgba(196,182,163,.85)');
+    ctx.fillStyle = tg; ctx.fillRect(-w * 0.62, -0.2 * gap - 0.5, w * 1.24, th + 0.5);
+  }
+  // 4. The tongue, low in a wide-open mouth
+  if (gap > 5) { ctx.fillStyle = 'rgba(146,58,52,.85)'; ctx.beginPath(); ctx.ellipse(0, gap * 0.98, w * 0.45, gap * 0.32, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
 }
 
 // Long replies are spoken in parts: the first sentence on its own so the voice
