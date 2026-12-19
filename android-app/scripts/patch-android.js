@@ -1,6 +1,7 @@
 // Applies the few changes this app needs to the Android project that `cap add android` generates:
 //  - microphone permission (Speaking exercises and Talk record the learner's voice)
 //  - permission to ask for on-time (exact) reminder alarms
+//  - the keyboard pushes the page up instead of covering the text box (manifest setting + MainActivity)
 //  - the app's own icon instead of Capacitor's
 // Safe to run again.
 const fs = require('fs');
@@ -25,7 +26,64 @@ for (const line of add) {
   if (!xml.includes(key)) xml = xml.replace('</manifest>', '    ' + line + '\n</manifest>');
 }
 if (!xml.includes('usesCleartextTraffic')) xml = xml.replace('<application', '<application\n        android:usesCleartextTraffic="false"');
+// The keyboard must push the page up, not cover the box being typed in (Android 14 and older do it from this setting;
+// Android 15 and newer need the MainActivity below)
+if (!xml.includes('windowSoftInputMode')) xml = xml.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:windowSoftInputMode="adjustResize"');
 fs.writeFileSync(manifestPath, xml);
+
+// Android 15 and newer draw every app edge to edge, and the keyboard no longer shrinks the app: it slides over the page,
+// covering the text box being typed in. Capacitor keeps the page clear of the status and navigation bars, but not of the
+// keyboard. This replaces Capacitor's rule with one that also keeps the page above the keyboard.
+const javaRoot = path.join(res, 'java');
+const findMain = (dir) => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) { const r = findMain(f); if (r) return r; } else if (e.name === 'MainActivity.java') return f;
+  }
+  return null;
+};
+const mainPath = findMain(javaRoot);
+if (!mainPath) throw new Error('MainActivity.java not found under ' + javaRoot);
+const pkg = (fs.readFileSync(mainPath, 'utf8').match(/^package\s+([\w.]+);/m) || [])[1];
+if (!pkg) throw new Error('No package line in ' + mainPath);
+fs.writeFileSync(mainPath, `package ${pkg};
+
+import android.os.Build;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.ViewGroup;
+import android.webkit.WebView;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.getcapacitor.BridgeActivity;
+
+// Written by scripts/patch-android.js (KRIOLU_KEYBOARD): keeps the page clear of the system bars AND of the keyboard
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM || getBridge() == null) return;
+        // Same test as Capacitor's "auto": only when the app is really drawn edge to edge
+        TypedValue value = new TypedValue();
+        boolean optedOut = getTheme().resolveAttribute(android.R.attr.windowOptOutEdgeToEdgeEnforcement, value, true) && value.data != 0;
+        if (optedOut) return;
+        WebView webView = getBridge().getWebView();
+        ViewCompat.setOnApplyWindowInsetsListener(webView, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            mlp.leftMargin = bars.left;
+            mlp.topMargin = bars.top;
+            mlp.rightMargin = bars.right;
+            mlp.bottomMargin = Math.max(bars.bottom, ime.bottom);
+            v.setLayoutParams(mlp);
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(webView);
+    }
+}
+`);
 
 // Icons: use the app icon at every density (Android scales it); the adaptive-icon files would still show Capacitor's logo
 const icon = path.resolve(__dirname, '..', '..', 'icon-192.png');
@@ -63,4 +121,4 @@ if (!gradle.includes('KRIOLU_DEBUG_SIGNING')) {
     }`);
   fs.writeFileSync(gradlePath, gradle);
 }
-console.log('patch-android: manifest, icons and signing updated');
+console.log('patch-android: manifest, keyboard, icons and signing updated');

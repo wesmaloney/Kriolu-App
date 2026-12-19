@@ -4619,7 +4619,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v198';
+const APP_BUILD = 'v199';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -15971,6 +15971,22 @@ async function init() {
   probeTutorServer();     // does the site provide the tutor itself?
   probeSttServer().then(() => { if (typeof renderListenCard === 'function') renderListenCard(); });   // and Kriolu listening?
 
+// When the on-screen keyboard opens, the visible part of the page gets shorter. If the box being typed in ends up
+// behind the keyboard (or above the top), bring it back into view, so you can always see what you type.
+(function keepTypingVisible() {
+  const vv = window.visualViewport;
+  const typing = el => el && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color)$/i.test(el.type)));
+  const check = () => {
+    const el = document.activeElement;
+    if (!typing(el)) return;
+    const r = el.getBoundingClientRect(), h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
+    if (r.bottom > top + h - 8 || r.top < top) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(false); } }
+  };
+  let t = null;
+  const soon = ms => { clearTimeout(t); t = setTimeout(check, ms); };
+  (vv || window).addEventListener('resize', () => soon(80));
+  document.addEventListener('focusin', () => soon(400));   // the keyboard takes a moment to open
+})();
   // Android's Back button inside the app: close what is open, step out of a lesson, go home, and only then leave the app
   // (without this it would leave the app from every screen)
 function setupAppBackButton() {
