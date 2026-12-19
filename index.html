@@ -4619,7 +4619,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v199';
+const APP_BUILD = 'v200';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -5392,6 +5392,8 @@ const SUB_NAV_LABELS = { // reuses the old top-bar's exact icon/label text
   phrasebook:'Dictionary', reading:'Read',
 };
 let navReturn = null;        // { screen } to restore when leaving a pushed screen
+let navHistory = [];         // screens visited before this one, most recent last: where the Android Back button goes
+let navGoingBack = false;    // true while Back is moving to an earlier screen (that move is not recorded)
 let mainTabSubScreen = {};   // remembers the last sub-screen visited per multi-screen tab
 
 function mainTabFor(screenId) {
@@ -5406,6 +5408,7 @@ function activateScreen(id) {
   if (current && !PUSHED_SCREENS.includes(current) && PUSHED_SCREENS.includes(id)) {
     navReturn = { screen: current };
   }
+  if (current && current !== id && !navGoingBack) { navHistory.push(current); if (navHistory.length > 40) navHistory.shift(); }
   SCREENS.forEach(s => document.getElementById('screen-'+s)?.classList.remove('active'));
   document.getElementById('screen-'+id)?.classList.add('active');
   updateNavChrome(id);
@@ -15989,6 +15992,42 @@ async function init() {
 })();
   // Android's Back button inside the app: close what is open, step out of a lesson, go home, and only then leave the app
   // (without this it would leave the app from every screen)
+// The Android Back button, one step at a time, like any Android app:
+//  1. close what is on top: a word pop-up, a dialog, Settings (not the first-run welcome, which needs an answer)
+//  2. in an exercise: leave it (asks first once you have started answering; a lesson's finished stages stay saved)
+//  3. inside a screen's detail view (a story, a grammar topic, a dictionary word, a dialogue...): its own ← button
+//  4. otherwise the screen you were on before this one, all the way back
+//  5. on Home with nowhere left to go: "press Back again to leave", and a second press within 2.5 s leaves the app
+// Returns what it did ('exit' = leave the app).
+let backExitArmed = 0;
+function appBack() {
+  const pop = document.querySelector('.word-popup');
+  if (pop) { pop.remove(); return 'popup'; }
+  const ov = Array.from(document.body.children).reverse().find(el => el.id !== 'onboard-overlay' && (el.getAttribute('role') === 'dialog' || /-overlay$/.test(el.id || '')));
+  if (ov) { ov.remove(); return 'dialog'; }
+  if (document.getElementById('onboard-overlay')) return 'onboarding';
+  const sp = document.getElementById('settings-panel');
+  if (sp && sp.classList.contains('open')) { closeSettings(); return 'settings'; }
+  const current = (document.querySelector('#main .screen.active')?.id || 'screen-home').replace(/^screen-/, '');
+  if (current === 'exercise') {
+    if (state.session && state.qIndex > 0 && !confirm('Leave this lesson? You can start it again later.')) return 'stay';
+    exitExercise(); return 'exercise';
+  }
+  const inner = Array.from(document.querySelectorAll('#screen-' + current + ' .back-btn'))
+    .find(b => b.offsetParent !== null && !/showScreen\('home'\)/.test(b.getAttribute('onclick') || ''));
+  if (inner) { inner.click(); return 'inner'; }
+  const go = id => { navGoingBack = true; try { if (PUSHED_SCREENS.includes(current)) navReturn = null; showTab(id); } finally { navGoingBack = false; } };
+  while (navHistory.length) {
+    const prev = navHistory.pop();
+    // a lesson's own screens are never gone back into once it has been left (they belong to that run of the lesson)
+    if (prev !== current && !['exercise', 'results', 'sentencelab', 'study'].includes(prev) && document.getElementById('screen-' + prev)) { go(prev); return 'screen:' + prev; }
+  }
+  if (current !== 'home') { go('home'); return 'screen:home'; }
+  if (Date.now() - backExitArmed < 2500) return 'exit';
+  backExitArmed = Date.now();
+  showToast('Press Back again to leave Kriolu');
+  return 'armed';
+}
 function setupAppBackButton() {
   if (!IN_APP) return;
   // Back in the app: re-plan the reminders (a day may have passed since they were set)
@@ -15999,16 +16038,7 @@ function setupAppBackButton() {
   try {
     const App = capPlugin('App');
     if (!App || !App.addListener) return;
-    App.addListener('backButton', () => {
-      const dlg = document.querySelector('[role="dialog"]');
-      if (dlg) { dlg.remove(); return; }
-      const current = (document.querySelector('#main .screen.active') || {}).id;
-      const id = current ? current.replace(/^screen-/, '') : 'home';
-      if (id === 'exercise') { exitExercise(); return; }
-      if (PUSHED_SCREENS.includes(id)) { const t = navReturn ? navReturn.screen : 'home'; navReturn = null; showTab(t); return; }
-      if (id !== 'home') { showTab('home'); return; }
-      App.exitApp();
-    });
+    App.addListener('backButton', () => { if (appBack() === 'exit') App.exitApp(); });
   } catch (e) {}
 }
   // Register PWA service worker for offline support + installability (the app has its files on the phone already)
