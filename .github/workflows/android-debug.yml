@@ -93,7 +93,10 @@ jobs:
           retention-days: 30
 
       # One release that always holds the newest build, so the phone can download the .apk straight from GitHub
+      # Only builds from main replace the test app people download: a branch (an open pull request) is still built, as a
+      # check that it compiles, and its .apk is kept with the run (Artifacts), but it does not replace the published one
       - name: Publish the .apk
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
