@@ -4571,7 +4571,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v195';
+const APP_BUILD = 'v196';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -4953,6 +4953,31 @@ async function scheduleAppReminders() {
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) {}
   renderReminderStatus();
+}
+// When the app opens: is the Daily Reminder on? The phone's own record decides. Android's web view writes the app's saved
+// settings to storage a few seconds late, so closing the app right after flipping the switch could lose that last save,
+// while the reminders the app had handed to the phone stay planned (and keep arriving). So: reminders still planned on
+// the phone = the switch is on, at their hour; none planned (turning it off cancels them) = whatever was saved.
+async function restoreAppReminderSwitch(t, tries) {
+  const LN = appReminderPlugin();
+  if (!LN) { if ((tries || 0) < 6) setTimeout(() => restoreAppReminderSwitch(t, (tries || 0) + 1), 500); return; }   // the plugin can appear a moment late
+  try {
+    const r = await LN.checkPermissions(), ok = !!(r && r.display === 'granted');
+    if (ok && !state.notifEnabled) {
+      const pend = await LN.getPending();
+      const daily = ((pend && pend.notifications) || []).filter(n => n.id >= 7100 && n.id < 7107);
+      if (daily.length) {
+        state.notifEnabled = true;
+        const at = new Date(daily[0].schedule && daily[0].schedule.at);
+        if (!isNaN(at)) state.reminderHour = at.getHours();
+        saveState();
+        const sel = document.getElementById('reminder-time-select');
+        if (sel) sel.value = String(state.reminderHour);
+      }
+    }
+    t.checked = !!state.notifEnabled && ok;
+    if (state.notifEnabled && ok) scheduleAppReminders(); else renderReminderStatus();
+  } catch (e) {}
 }
 async function stopAppReminders() {
   const LN = appReminderPlugin();
@@ -15805,14 +15830,7 @@ async function init() {
   if (notifToggle) {
     const granted = ('Notification' in window) && Notification.permission === 'granted';
     notifToggle.checked = !!state.notifEnabled && granted;
-    if (IN_APP && appReminderPlugin()) {
-      // In the app, the phone's own permission decides
-      appReminderPlugin().checkPermissions().then(r => {
-        const ok = !!(r && r.display === 'granted');
-        notifToggle.checked = !!state.notifEnabled && ok;
-        if (state.notifEnabled && ok) scheduleAppReminders();
-      }).catch(() => {});
-    }
+    if (IN_APP) restoreAppReminderSwitch(notifToggle);
   }
   const timeSel = document.getElementById('reminder-time-select');
   if (timeSel && state.reminderHour != null) timeSel.value = String(state.reminderHour);
