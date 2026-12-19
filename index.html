@@ -4571,7 +4571,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v196';
+const APP_BUILD = 'v197';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -4954,30 +4954,57 @@ async function scheduleAppReminders() {
   } catch (e) {}
   renderReminderStatus();
 }
-// When the app opens: is the Daily Reminder on? The phone's own record decides. Android's web view writes the app's saved
-// settings to storage a few seconds late, so closing the app right after flipping the switch could lose that last save,
-// while the reminders the app had handed to the phone stay planned (and keep arriving). So: reminders still planned on
-// the phone = the switch is on, at their hour; none planned (turning it off cancels them) = whatever was saved.
+// Is the Daily Reminder on? In the app the switch is also kept in a small file in the app's own storage on the phone
+// (reminder.json), written the moment it changes: the web view's saved settings were not surviving the app being closed,
+// so the switch came back off although the reminders kept arriving. When the app opens, the file decides; with no file
+// yet, reminders still planned on the phone mean it was on. Anything that goes wrong is kept in reminderTrouble and shown
+// under the switch, so a failure can be seen instead of guessed.
+let reminderTrouble = '';
+const REMINDER_FILE = { path: 'reminder.json', directory: 'DATA', encoding: 'utf8' };
+async function saveReminderFile() {
+  const FS = IN_APP && capPlugin('Filesystem');
+  if (!FS) return;
+  try { await FS.writeFile({ ...REMINDER_FILE, data: JSON.stringify({ on: !!state.notifEnabled, hour: state.reminderHour != null ? state.reminderHour : 19, at: Date.now() }) }); }
+  catch (e) { reminderTrouble = 'could not save the setting (' + String((e && e.message) || e).slice(0, 80) + ')'; renderReminderStatus(); }
+}
+async function readReminderFile() {
+  const FS = IN_APP && capPlugin('Filesystem');
+  if (!FS) return null;
+  try { const r = await FS.readFile(REMINDER_FILE); const j = JSON.parse(typeof r.data === 'string' ? r.data : ''); return j && typeof j.on === 'boolean' ? j : null; }
+  catch (e) { return null; }   // no file yet
+}
 async function restoreAppReminderSwitch(t, tries) {
   const LN = appReminderPlugin();
-  if (!LN) { if ((tries || 0) < 6) setTimeout(() => restoreAppReminderSwitch(t, (tries || 0) + 1), 500); return; }   // the plugin can appear a moment late
+  if (!LN) {
+    if ((tries || 0) < 10) { setTimeout(() => restoreAppReminderSwitch(t, (tries || 0) + 1), 500); return; }   // the plugin can appear a moment late
+    reminderTrouble = 'the notifications part of the app did not start'; renderReminderStatus(); return;
+  }
   try {
-    const r = await LN.checkPermissions(), ok = !!(r && r.display === 'granted');
-    if (ok && !state.notifEnabled) {
+    const file = await readReminderFile();
+    let changed = false;
+    if (file) {
+      if (file.on !== !!state.notifEnabled) { state.notifEnabled = file.on; changed = true; }
+      if (Number.isInteger(file.hour) && file.hour !== state.reminderHour) { state.reminderHour = file.hour; changed = true; }
+    } else if (!state.notifEnabled) {
       const pend = await LN.getPending();
-      const daily = ((pend && pend.notifications) || []).filter(n => n.id >= 7100 && n.id < 7107);
+      const daily = ((pend && pend.notifications) || []).filter(n => Number(n.id) >= 7100 && Number(n.id) < 7107);
       if (daily.length) {
-        state.notifEnabled = true;
+        state.notifEnabled = true; changed = true;
         const at = new Date(daily[0].schedule && daily[0].schedule.at);
         if (!isNaN(at)) state.reminderHour = at.getHours();
-        saveState();
-        const sel = document.getElementById('reminder-time-select');
-        if (sel) sel.value = String(state.reminderHour);
       }
     }
-    t.checked = !!state.notifEnabled && ok;
-    if (state.notifEnabled && ok) scheduleAppReminders(); else renderReminderStatus();
-  } catch (e) {}
+    if (changed) saveState();
+    if (!file) saveReminderFile();                      // from now on the file holds it
+    t.checked = !!state.notifEnabled;
+    const sel = document.getElementById('reminder-time-select');
+    if (sel && state.reminderHour != null) sel.value = String(state.reminderHour);
+    if (state.notifEnabled) scheduleAppReminders(); else renderReminderStatus();
+  } catch (e) {
+    reminderTrouble = 'could not read the reminder setting (' + String((e && e.message) || e).slice(0, 80) + ')';
+    t.checked = !!state.notifEnabled;
+    renderReminderStatus();
+  }
 }
 async function stopAppReminders() {
   const LN = appReminderPlugin();
@@ -4992,7 +5019,9 @@ async function renderReminderStatus() {
   const el = document.getElementById('reminder-status'), tools = document.getElementById('reminder-tools'), exact = document.getElementById('reminder-exact-row');
   if (!el) return;
   const hour = state.reminderHour != null ? state.reminderHour : 19, practiced = state.lastActiveDate === new Date().toDateString();
-  const show = (txt, t, x) => { el.textContent = txt; if (tools) tools.style.display = t ? '' : 'none'; if (exact) exact.style.display = x ? '' : 'none'; };
+  const sw = document.getElementById('notif-toggle');
+  if (sw && IN_APP) sw.checked = !!state.notifEnabled;
+  const show = (txt, t, x) => { el.textContent = txt + (reminderTrouble ? ' ⚠️ Problem: ' + reminderTrouble + '.' : ''); if (tools) tools.style.display = t ? '' : 'none'; if (exact) exact.style.display = x ? '' : 'none'; };
   if (!state.notifEnabled) return show('Off: switch it on to get a reminder at ' + hourLabel(hour) + '.', false, false);
   if (IN_APP) {
     const LN = appReminderPlugin();
@@ -5008,7 +5037,10 @@ async function renderReminderStatus() {
       if (!next) return show('Nothing planned yet: open Settings again in a moment.', true, late);
       const why = practiced && dayLabel(next) !== 'today' ? ' (none today: you already practised 🎉)' : '';
       return show('Next: ' + dayLabel(next) + ' at ' + next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + why + (late ? '. It may come a little late (see below).' : '.'), true, late);
-    } catch (e) { return show('On, at ' + hourLabel(hour) + '.', true, false); }
+    } catch (e) {
+      if (!reminderTrouble) reminderTrouble = 'could not check with the phone (' + String((e && e.message) || e).slice(0, 80) + ')';
+      return show('On, at ' + hourLabel(hour) + '.', true, false);
+    }
   }
   // In a browser the page itself sends the reminder, so it has to be open (a tab, or the installed web app running)
   if (!('Notification' in window) || Notification.permission !== 'granted') return show('Blocked: allow notifications for this site in your browser settings.', false, false);
@@ -5038,14 +5070,14 @@ function toggleNotification() {
   if (IN_APP) {
     const LN = appReminderPlugin();
     if (!LN) { alert('Reminders are not available in this version of the app.'); document.getElementById('notif-toggle').checked = false; return; }
-    if (!on) { state.notifEnabled = false; saveState(); stopAppReminders(); renderReminderStatus(); return; }
+    if (!on) { state.notifEnabled = false; saveState(); saveReminderFile(); stopAppReminders(); renderReminderStatus(); return; }
     LN.requestPermissions().then(r => {
       if (r && r.display === 'granted') {
-        state.notifEnabled = true; saveState();
+        state.notifEnabled = true; saveState(); saveReminderFile();
         scheduleAppReminders();
         showToast('Daily reminders are on 🔔');
       } else {
-        document.getElementById('notif-toggle').checked = false; state.notifEnabled = false; saveState();
+        document.getElementById('notif-toggle').checked = false; state.notifEnabled = false; saveState(); saveReminderFile();
         alert('Notifications are blocked for Kriolu. Turn them on in Android Settings, Apps, Kriolu, Notifications, to get reminders.');
         renderReminderStatus();
       }
@@ -5123,7 +5155,7 @@ function setReminderTime(hour) {
   saveState();
   const t = document.getElementById('notif-toggle');
   if (!state.notifEnabled && t) { t.checked = true; toggleNotification(); return; }   // picking a time means "remind me then"
-  if (IN_APP) scheduleAppReminders(); else renderReminderStatus();
+  if (IN_APP) { saveReminderFile(); scheduleAppReminders(); } else renderReminderStatus();
 }
 
 // Shows a notification through the service worker (the phone's real notification
@@ -15829,7 +15861,7 @@ async function init() {
   const notifToggle = document.getElementById('notif-toggle');
   if (notifToggle) {
     const granted = ('Notification' in window) && Notification.permission === 'granted';
-    notifToggle.checked = !!state.notifEnabled && granted;
+    notifToggle.checked = !!state.notifEnabled && (IN_APP || granted);
     if (IN_APP) restoreAppReminderSwitch(notifToggle);
   }
   const timeSel = document.getElementById('reminder-time-select');
