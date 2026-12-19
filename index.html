@@ -4563,7 +4563,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v194';
+const APP_BUILD = 'v195';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -7925,10 +7925,10 @@ async function aboutMic() {
   // Kriolu listening: record, send to the listening service, put what it heard in the box
   if (canListenKriolu() && ensureVoiceConsent()) {
     const btn = document.getElementById('about-mic'), ta = document.getElementById('about-input'), out = document.getElementById('about-result');
-    if (btn) { btn.classList.add('listening'); btn.textContent = '👂'; }
+    if (btn) { btn.classList.add('listening'); btn.textContent = '…'; }
     const back = () => { if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; } };
     try {
-      const text = await listenKriolu(12000, null, () => { if (btn) btn.textContent = '⏳'; }, 'talk');
+      const text = await listenKriolu(15000, () => { if (btn) btn.textContent = '👂'; }, () => { if (btn) btn.textContent = '⏳'; }, 'talk', { pauseMs: TALK_PAUSE });
       back();
       if (text && ta) ta.value = (ta.value ? ta.value + ' ' : '') + text;
       else if (out) out.innerHTML = '<div class="feedback-bar wrong">Didn\'t catch that, tap 🎤 and try again</div>';
@@ -9445,7 +9445,7 @@ function renderSpeaking(q, container) {
   antonioSetState('idle');
   ttsWarm();
   // Greet by speaking the word shortly after appearing
-  setTimeout(() => { if (antonioEl()) antonioSayPrompt(q.speakTarget || q.item.k); }, 600);
+  setTimeout(() => { const m = document.getElementById('speak-mic'); if (antonioEl() && !clipBusy() && !(m && m.classList.contains('listening'))) antonioSayPrompt(q.speakTarget || q.item.k); }, 600);
 }
 
 function antonioSayPrompt(word) {
@@ -9501,18 +9501,36 @@ function ensureVoiceConsent() {
   return yes;
 }
 let activeClip = null;
+// Before the mic opens, Sôr António (and any word being read out) stops talking, so the recording holds only the
+// learner's voice. Otherwise his own voice, saying the very phrase they are practising, can be heard and passed as theirs.
+function hushForMic() {
+  try {
+    antonioSpeakRun++; wordByWordRun++;
+    if (ttsAudio) { try { ttsAudio.pause(); } catch (e) {} }
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (antonioTalkCtl) antonioStopTalking();
+  } catch (e) {}
+}
+// Speech compresses well: 32 kbit/s Opus is plenty for recognition, and a quarter of the size the browser picks by
+// itself, so the clip reaches the listening service sooner on a phone connection. (AAC, used on iPhones, needs a little more.)
+const STT_BITRATE = { opus: 32000, other: 48000 };
 // Record until the learner stops talking (or taps stop, or maxMs). Resolves to a clip whose .done is a Blob, or null.
-// Speech counts only when it is loud enough, for long enough, and above the room's own noise, so a tap or a breath
-// at the start is not mistaken for talking; the clip ends after a pause that follows real speech.
-async function recordClip(maxMs, plain, deviceId, pauseMs) {
+// The recorder starts as soon as the phone hands over the mic, before anything else, so the first syllable is never lost;
+// onStart is called at that moment (that is when "listening" should show). Whether someone is talking is judged by the
+// loudness against the room's own noise, which is followed all the time: a learner who starts talking at once, a fan or a
+// television does not stop the clip from ending once they finish. The clip ends after a pause that follows real speech.
+async function recordClip(maxMs, plain, deviceId, pauseMs, onStart) {
   // A recorder left over from a failed attempt must never block the next one
   if (activeClip && Date.now() - activeClip.t0 > maxMs + 4000) { try { activeClip.stop(); } catch (e) {} activeClip = null; }
   // plain = the browser's default settings (used when the filtered mic turned out to be silent)
-  const audio = plain ? {} : { echoCancellation: true, noiseSuppression: true };
+  const audio = plain ? {} : { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
   if (deviceId) audio.deviceId = { exact: deviceId };
   const stream = await navigator.mediaDevices.getUserMedia({ audio: Object.keys(audio).length ? audio : true });
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
-  const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
+  const opts = mime ? { mimeType: mime } : {};
+  opts.audioBitsPerSecond = /webm|ogg/.test(mime || 'webm') ? STT_BITRATE.opus : STT_BITRATE.other;
+  let rec;
+  try { rec = new MediaRecorder(stream, opts); } catch (e) { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {}); }
   const chunks = [], t0 = Date.now();
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   let ctx = null, timer = null, finished = false, resolveDone;
@@ -9531,30 +9549,39 @@ async function recordClip(maxMs, plain, deviceId, pauseMs) {
   }
   rec.onstop = finish; rec.onerror = () => clip.stop();
   stream.getTracks().forEach(t => { t.onended = () => clip.stop(); });
+  activeClip = clip;
+  rec.start(250);
+  try { onStart && onStart(clip); } catch (e) {}
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
     if (ctx.state !== 'running') throw new Error('no level meter');
     const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
-    const buf = new Uint8Array(an.fftSize), quiet = []; let loud = 0, lastVoice = t0;
+    const fl = an.getFloatTimeDomainData ? new Float32Array(an.fftSize) : null, by = new Uint8Array(an.fftSize);
+    let floor = -1, loud = 0, lastVoice = t0;
     clip.vad = true;
     timer = setInterval(() => {
-      an.getByteTimeDomainData(buf);
-      let peak = 0; for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i] - 128));
+      if (clip.stopped) return;
+      // loudness of the last ~20 ms: peak (0–128, for the silent-mic check and the log) and RMS (0–1, for speech)
+      let peak = 0, sum = 0;
+      if (fl) { an.getFloatTimeDomainData(fl); for (let i = 0; i < fl.length; i++) { const v = fl[i]; sum += v * v; const a = v < 0 ? -v : v; if (a > peak) peak = a; } peak = Math.round(peak * 128); }
+      else { an.getByteTimeDomainData(by); for (let i = 0; i < by.length; i++) { const v = (by[i] - 128) / 128; sum += v * v; peak = Math.max(peak, Math.abs(by[i] - 128)); } }
+      const rms = Math.sqrt(sum / (fl || by).length);
       const now = Date.now(), age = now - t0;
       if (peak > clip.maxPeak) clip.maxPeak = peak;
       // A working microphone always has a little noise of its own. Flat silence means the phone is not giving us the mic
       // (another app, headphones on Bluetooth...): say so now, not after seven seconds.
       if (age > 2600 && clip.maxPeak <= 1) { clip.dead = true; clip.stop(); return; }
-      if (age < 450) { quiet.push(peak); return; }                       // learn how noisy the room is first
-      quiet.sort((a, b) => a - b);
-      const above = peak > Math.max(14, (quiet[Math.floor(quiet.length / 2)] || 0) + 10);
-      if (above) { lastVoice = now; if (++loud >= 3) clip.heardSpeech = true; } else loud = 0;
-      if ((clip.heardSpeech && now - lastVoice > (pauseMs || 1400) && age > 1500) || (!clip.heardSpeech && age > 7000) || age > maxMs) clip.stop();
-    }, 90);
+      // The room's noise: drops quickly to any quieter moment (the gaps between words), creeps up slowly otherwise
+      if (floor < 0) floor = rms;
+      else if (rms < floor) floor += (rms - floor) * .4;
+      else if (!loud) floor += (rms - floor) * .015;
+      if (age < 250) return;                                              // settle first
+      const above = rms > Math.max(.008, floor * 2.8);                    // about 9 dB over the room
+      if (above) { lastVoice = now; if (++loud >= 2) clip.heardSpeech = true; } else loud = 0;
+      if ((clip.heardSpeech && now - lastVoice > (pauseMs || 1400) && age > 1200) || (!clip.heardSpeech && age > 7000) || age > maxMs) clip.stop();
+    }, 60);
   } catch (e) { setTimeout(() => clip.stop(), Math.min(maxMs, 7000)); }  // no level meter: record for a fixed time
-  activeClip = clip;
-  rec.start(250);
   return clip;
 }
 // A recorded clip → Kriolu text (throws if the service cannot be reached)
@@ -9595,8 +9622,22 @@ function tutorRecentWords() {
 // Words Scribe was unsure of in the last recording (kept only for the next tutor message)
 const STT_UNSURE_BELOW = -1.0;   // Scribe's log-probability for a word; lower = less sure. Tune from real recordings.
 let lastSttUnsure = [];
+// A dropped connection or a busy moment at the service gets one more try with the same recording, so the learner
+// does not have to say it again; only after that does the page give up (or fall back to the phone's recognizer).
+async function postClip(blob, mode) {
+  const send = () => fetch(apiUrl('/api/stt'), { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', ...sttContext(mode) }, body: blob,
+    ...(window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(30000) } : {}) });
+  let r;
+  try { r = await send(); } catch (e) { await new Promise(ok => setTimeout(ok, 700)); return send(); }
+  if (r.status === 502 || r.status === 429 || r.status === 500 || r.status === 504) {
+    const wait = r.status === 429 ? Math.min(4000, 1000 * (Number(r.headers.get('retry-after')) || 1.5)) : 700;
+    await new Promise(ok => setTimeout(ok, wait));
+    try { const again = await send(); sttNote({ retry: r.status, then: again.status }); return again; } catch (e) { return r; }
+  }
+  return r;
+}
 async function transcribeClip(blob, mode) {
-  const r = await fetch(apiUrl('/api/stt'), { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', ...sttContext(mode) }, body: blob });
+  const r = await postClip(blob, mode);
   if (r.status === 503 || r.status === 404) { sttServer = false; throw new Error('not-set-up'); }
   if (r.status === 502) throw new Error('stt-unavailable');   // the speech service itself failed: worth trying the phone's recognizer
   if (!r.ok) throw new Error('stt-' + r.status);
@@ -9641,21 +9682,23 @@ async function otherMics(skip) {
     return all.filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications' && !skip.includes(d.deviceId)).map(d => d.deviceId).slice(0, 3);
   } catch (e) { return []; }
 }
-async function listenKriolu(maxMs, onRecording, onSending, mode) {
+// opts.pauseMs: how long a pause ends the recording (longer for a long phrase, where learners stop to think mid-way)
+async function listenKriolu(maxMs, onRecording, onSending, mode, opts) {
+  hushForMic();
   let clip, blob;
   // Tries, in order: the usual mic with filtering, the usual mic plain, then each other microphone the phone lists
   const tried = []; let addedOthers = false, lastProblem = null;
   let queue = [{ plain: sttPlainAudio, id: sttDeviceId }];
   for (let n = 0; n < queue.length && n < 4; n++) {
     const t = queue[n];
-    try { clip = await recordClip(maxMs, t.plain, t.id, mode === 'talk' ? 1100 : 1400); }   // in conversation the reply starts sooner after a shorter pause
+    // in conversation the reply starts sooner after a shorter pause
+    try { clip = await recordClip(maxMs, t.plain, t.id, (opts && opts.pauseMs) || (mode === 'talk' ? 1100 : 1400), onRecording); }
     catch (e) {
       sttNote({ err: String(e && (e.name || e.message)).slice(0, 40) });
       const m = micProblem(e); lastProblem = m;
       if (m.denied || n === queue.length - 1) throw { ...m, error: e };
       continue;
     }
-    onRecording && onRecording(clip);
     blob = await clip.done;
     if (!clip.dead) { if (t.id) sttDeviceId = t.id; if (t.plain) sttPlainAudio = true; break; }
     sttNote({ dead: 1, mode: clip.plain ? 'plain' : 'filtered', dev: t.id ? 'other' : 'default' });
@@ -9686,6 +9729,9 @@ function clipBusy() {
   return !!activeClip;
 }
 
+// A phrase of four words or more: learners often stop to remember the next word, so wait longer before deciding they have finished
+function longPhrase(t) { return speechTokens(t).length >= 4; }
+function lessonPause(t) { return longPhrase(t) ? 1900 : 1400; }
 async function startSpeakCheck() {
   if (state.awaitingNext) return;
   if (sttServer === null) await probeSttServer();      // not asked yet (a slow start): ask before choosing how to listen
@@ -9694,19 +9740,16 @@ async function startSpeakCheck() {
   const micBtn = document.getElementById('speak-mic');
   const transcriptEl = document.getElementById('speak-transcript');
 
-  // Stop any TTS so it doesn't hear itself
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
-
   // Kriolu recognizer: tapping the mic again while it records stops it early
   if (clipBusy()) { stopActiveClip(); return; }
   if (canListenKriolu() && ensureVoiceConsent()) {
     const aStatus = document.getElementById('antonio-status');
     const back = () => { micBtn.classList.remove('listening'); micBtn.textContent = '🎤'; };
-    micBtn.classList.add('listening'); micBtn.textContent = '👂'; transcriptEl.textContent = '';
-    antonioSetState('listening');
-    if (aStatus) aStatus.textContent = '👂 N sta ta obi… (I\'m listening…)';
+    micBtn.classList.add('listening'); micBtn.textContent = '…'; transcriptEl.textContent = '';
+    if (aStatus) aStatus.textContent = 'One moment…';
+    const listening = () => { micBtn.textContent = '👂'; antonioSetState('listening'); if (aStatus) aStatus.textContent = '👂 N sta ta obi… (I\'m listening — speak now)'; };
     try {
-      const text = await listenKriolu(9000, null, () => { micBtn.textContent = '⏳'; if (aStatus) aStatus.textContent = 'N sta ta obi bo… (working it out)'; }, 'lesson');
+      const text = await listenKriolu(longPhrase(q.speakTarget || q.item.k) ? 12000 : 9000, listening, () => { micBtn.textContent = '⏳'; if (aStatus) aStatus.textContent = 'N sta ta obi bo… (working it out)'; }, 'lesson', { pauseMs: lessonPause(q.speakTarget || q.item.k) });
       back();
       if (!text) {
         transcriptEl.textContent = "Didn't catch that — tap 🎤 to try again!"; antonioSetState('idle');
@@ -9724,6 +9767,7 @@ async function startSpeakCheck() {
     return;
   }
   if (!SR) { if (transcriptEl) transcriptEl.textContent = 'Listening is not available right now. Tap Skip, or try again in a moment.'; return; }
+  hushForMic();   // he stops talking so the recognizer does not hear him
 
   speakRecognition = new SR();
   speakRecognition.continuous = false;
@@ -11871,20 +11915,25 @@ function toggleMic() { isListening ? stopListening() : startListening(); }
 let lastInputWasSpeech = false;
 let lastSpeechHeard = '';   // what the recognizer actually returned, when it was reworded into Kriolu
 
+// In conversation a learner builds the sentence as they go and stops to think: 1.5 s of quiet means they are done
+// (they can also tap stop). Shorter cut people off mid-sentence.
+const TALK_PAUSE = 1500;
 async function startListening() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  hushForMic();   // the tutor stops reading his reply aloud while you answer
   if (canListenKriolu() && ensureVoiceConsent()) {
     const micBtn = document.getElementById('mic-btn'), chatInput = document.getElementById('chat-input');
     isListening = true; micBtn.classList.add('listening'); micBtn.innerHTML = UI_ICON.stop; micBtn.setAttribute('aria-label', 'Stop listening');
-    chatInput.placeholder = 'Listening…'; if (antonioEl()) antonioSetState('listening');
+    chatInput.placeholder = 'One moment…';
     const st = document.getElementById('antonio-chat-status'); if (st) { st.dataset.prev = st.textContent; st.textContent = 'N sta ta obi… (listening)'; }
+    const listening = () => { chatInput.placeholder = 'Listening — speak now…'; if (antonioEl()) antonioSetState('listening'); };
     try {
-      const text = await listenKriolu(15000, null, () => {
+      const text = await listenKriolu(20000, listening, () => {
         chatInput.placeholder = 'Working it out…';
         // He stops listening and starts thinking the moment you stop talking, not when the words arrive
         if (antonioEl()) antonioSetState('thinking');
         const st2 = document.getElementById('antonio-chat-status'); if (st2) st2.textContent = 'N sta ta pensa… (thinking)';
-      }, 'talk');
+      }, 'talk', { pauseMs: TALK_PAUSE });
       stopListening();
       if (text) { chatInput.value = text; lastSpeechHeard = ''; lastInputWasSpeech = true; sendMessage(); }
       else untangleThinking();
@@ -13771,9 +13820,9 @@ async function toggleTransMic() {
     userHasInteracted = true;
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     const micBtn = document.getElementById('trans-mic-btn'), input = document.getElementById('translate-input');
-    transIsListening = true; micBtn.classList.add('listening'); micBtn.textContent = '⏹️'; input.placeholder = '🎤 Listening…';
+    transIsListening = true; micBtn.classList.add('listening'); micBtn.textContent = '⏹️'; input.placeholder = 'One moment…';
     try {
-      const text = await listenKriolu(15000, null, () => { input.placeholder = 'Working it out…'; }, 'talk');
+      const text = await listenKriolu(20000, () => { input.placeholder = '🎤 Listening — speak now…'; }, () => { input.placeholder = 'Working it out…'; }, 'talk', { pauseMs: TALK_PAUSE });
       stopTransMic();
       if (text) { input.value = text; doTranslate(); }
     } catch (e) {
@@ -15033,10 +15082,10 @@ async function shadowRepeat(i, target) {
   if (canListenKriolu() && ensureVoiceConsent()) {
     userHasInteracted = true;
     if (window.speechSynthesis) window.speechSynthesis.cancel();
-    btn.classList.add('listening'); btn.textContent = '👂 Listening…'; resultEl.innerHTML = '';
+    btn.classList.add('listening'); btn.textContent = '… One moment'; resultEl.innerHTML = '';
     const reset = () => { btn.classList.remove('listening'); btn.textContent = '🎤 Repeat'; };
     try {
-      const text = await listenKriolu(9000, null, () => { btn.textContent = '⏳ Working it out…'; }, 'lesson');
+      const text = await listenKriolu(longPhrase(target) ? 12000 : 9000, () => { btn.textContent = '👂 Listening…'; }, () => { btn.textContent = '⏳ Working it out…'; }, 'lesson', { pauseMs: lessonPause(target) });
       reset();
       if (!text) { resultEl.innerHTML = '<span style="color:var(--muted);font-size:.8rem">Didn\'t catch that — tap 🎤 and try again.</span>'; return; }
       showShadowVerdict(resultEl, target, [text], true);

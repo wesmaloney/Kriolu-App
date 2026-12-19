@@ -1,5 +1,5 @@
 // Kriolu PWA Service Worker
-const CACHE_NAME = 'kriolu-v194';
+const CACHE_NAME = 'kriolu-v195';
 const APP_SHELL = [
   './',
   './index.html',
