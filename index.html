@@ -4282,6 +4282,54 @@ function saveState() {
   };
   localStorage.setItem('kriolu_state_v3', JSON.stringify(s));
   scheduleCloudSync();
+  scheduleAppBackup();
+}
+
+// ── Safety net for the Android app ──
+// On some phones the web view loses what the app saved in its last moments when the app is swiped away (the Daily
+// Reminder switch kept coming back off). So the app also copies everything it keeps (progress, settings, your own API key
+// if you saved one, the tutor and listening choices: every "kriolu_" entry) into one file in its own private storage on
+// the phone, whenever it goes to the background and a few seconds after changes. When the app opens and that copy is
+// newer than what the web view kept, the copy is put back before anything is read.
+const APP_BACKUP = { path: 'saved-data.json', directory: 'DATA', encoding: 'utf8' };
+let appBackupTimer = null;
+function appBackupItems() {
+  const out = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('kriolu_') && k !== 'kriolu_stt_log') out[k] = localStorage.getItem(k);
+  }
+  return out;
+}
+async function writeAppBackup() {
+  clearTimeout(appBackupTimer); appBackupTimer = null;
+  const FS = IN_APP && capPlugin('Filesystem');
+  if (!FS) return;
+  try {
+    const at = Date.now();
+    localStorage.setItem('kriolu_saved_at', String(at));
+    await FS.writeFile({ ...APP_BACKUP, data: JSON.stringify({ at, items: appBackupItems() }) });
+  } catch (e) {}
+}
+function scheduleAppBackup() {
+  try { if (!IN_APP) return; } catch (e) { return; }     // saveState can run before the app check exists
+  clearTimeout(appBackupTimer);
+  appBackupTimer = setTimeout(writeAppBackup, 8000);
+}
+// Returns true when it put the copy back
+async function restoreAppBackup() {
+  const FS = IN_APP && capPlugin('Filesystem');
+  if (!FS) return false;
+  try {
+    const r = await Promise.race([FS.readFile(APP_BACKUP), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 1500))]);
+    const b = JSON.parse(typeof r.data === 'string' ? r.data : '');
+    if (!b || !b.items || typeof b.items !== 'object') return false;
+    const localAt = Number(localStorage.getItem('kriolu_saved_at')) || 0;
+    if (!(Number(b.at) > localAt)) return false;          // the web view kept everything: nothing to do
+    for (const k in b.items) if (k.startsWith('kriolu_') && typeof b.items[k] === 'string') localStorage.setItem(k, b.items[k]);
+    localStorage.setItem('kriolu_saved_at', String(b.at));
+    return true;
+  } catch (e) { return false; }                             // no copy yet, or it could not be read
 }
 
 // Advances the day-streak the first time the user completes an activity each day.
@@ -15832,6 +15880,10 @@ function levenshtein(a,b){const m=a.length,n=b.length,dp=Array.from({length:m+1}
 //  INIT
 // ═══════════════════════════════════════════
 async function init() {
+  // In the app: put back what the web view lost when the app was last swiped away, before anything reads it
+  if (IN_APP && await restoreAppBackup()) {
+    try { tutorServer = localStorage.getItem('kriolu_tutor_server') === '1'; document.documentElement.classList.toggle('tutor-server', tutorServer); } catch (e) {}
+  }
   loadState();
   // Before anything reads the state, make every field the shape the code expects.
   // A save written years ago can hold a number where a list is now assumed, and
@@ -15924,7 +15976,10 @@ async function init() {
 function setupAppBackButton() {
   if (!IN_APP) return;
   // Back in the app: re-plan the reminders (a day may have passed since they were set)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.notifEnabled) scheduleAppReminders(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.notifEnabled) scheduleAppReminders();
+    if (document.visibilityState === 'hidden') writeAppBackup();     // going to the background (maybe about to be swiped away)
+  });
   try {
     const App = capPlugin('App');
     if (!App || !App.addListener) return;
