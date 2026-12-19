@@ -101,7 +101,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete android-test --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          VERSION=$(node -p "require('fs').readFileSync('../sw.js','utf8').match(/APP_VERSION\\s*=\\s*'([^']+)'/)[1]")
+          BUILD=$(node -p "require('fs').readFileSync('../sw.js','utf8').match(/CACHE_NAME\\s*=\\s*'kriolu-v(\\d+)'/)[1]")
           gh release create android-test kriolu-test.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Kriolu Android test build" \
-            --notes "Test build of the app for Android, made from commit ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}. Download kriolu-test.apk on the phone and open it to install."
+            --title "Kriolu Android test build: version $VERSION (build $BUILD)" \
+            --notes "Version $VERSION (build $BUILD) of the app for Android, made from commit ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}. Download kriolu-test.apk on the phone and open it to install."
