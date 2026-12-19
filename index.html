@@ -1880,8 +1880,29 @@
       <label class="toggle-switch"><input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()"><span class="toggle-slider"></span></label>
     </div>
     <div class="setting-row">
-      <div><div class="setting-label">Daily Reminder</div><div class="setting-sub">Phone notification to keep your streak</div></div>
+      <div><div class="setting-label">Daily Reminder</div><div class="setting-sub">Phone notification to keep your streak</div><div class="setting-sub" id="reminder-status" style="margin-top:4px;font-weight:600;color:var(--accent-text)"></div></div>
       <label class="toggle-switch"><input type="checkbox" id="notif-toggle" onchange="toggleNotification()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="setting-row" id="reminder-time-row">
+      <div><div class="setting-label">Reminder Time</div><div class="setting-sub">When to remind you each day</div></div>
+      <select id="reminder-time-select" class="voice-select" onchange="setReminderTime(this.value)">
+        <option value="7">7:00 AM</option>
+        <option value="9">9:00 AM</option>
+        <option value="12">12:00 PM</option>
+        <option value="15">3:00 PM</option>
+        <option value="18">6:00 PM</option>
+        <option value="19" selected>7:00 PM</option>
+        <option value="20">8:00 PM</option>
+        <option value="21">9:00 PM</option>
+      </select>
+    </div>
+    <div class="setting-row" id="reminder-tools" style="display:none">
+      <div><div class="setting-label">Check reminders</div><div class="setting-sub">Sends one in 10 seconds, so you can see it arrive (lock the phone if you like)</div></div>
+      <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="testReminder()">Test</button>
+    </div>
+    <div class="setting-row" id="reminder-exact-row" style="display:none">
+      <div><div class="setting-label">On-time reminders</div><div class="setting-sub">Android may hold reminders back to save battery. Allow "Alarms &amp; reminders" for Kriolu so they arrive at the time you chose.</div></div>
+      <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="allowExactReminders()">Allow</button>
     </div>
     <div class="setting-row">
       <div><div class="setting-label">Language Course</div><div class="setting-sub" id="lang-subtitle">Switch course — progress is kept separately for each</div></div>
@@ -1931,19 +1952,6 @@
     <div class="setting-row">
       <div><div class="setting-label">Reported Errors</div><div class="setting-sub">Words you've flagged for native-speaker review</div></div>
       <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="showErrorReports()">Review</button>
-    </div>
-    <div class="setting-row" id="reminder-time-row">
-      <div><div class="setting-label">Reminder Time</div><div class="setting-sub">When to remind you each day</div></div>
-      <select id="reminder-time-select" class="voice-select" onchange="setReminderTime(this.value)">
-        <option value="7">7:00 AM</option>
-        <option value="9">9:00 AM</option>
-        <option value="12">12:00 PM</option>
-        <option value="15">3:00 PM</option>
-        <option value="18">6:00 PM</option>
-        <option value="19" selected>7:00 PM</option>
-        <option value="20">8:00 PM</option>
-        <option value="21">9:00 PM</option>
-      </select>
     </div>
     <div class="setting-row" data-kriolu-only>
       <div><div class="setting-label">Kriolu Pronunciation</div><div class="setting-sub">Helps the Portuguese voice sound Kriolu (behind the scenes — spelling on screen doesn't change)</div></div>
@@ -4702,7 +4710,7 @@ async function forceUpdate() {
 }
 
 function openSettings() {
-  showBuildVersion(); renderProfileHeader();
+  showBuildVersion(); renderProfileHeader(); renderReminderStatus();
   const settingsAutospeak = document.getElementById('settings-autospeak-toggle');
   if (settingsAutospeak) settingsAutospeak.checked = autoSpeak;
   document.getElementById('settings-panel').classList.add('open'); document.body.style.overflow = 'hidden'; }
@@ -4931,8 +4939,10 @@ async function scheduleAppReminders() {
   const LN = appReminderPlugin();
   if (!LN || !state.notifEnabled) return;
   try {
+    // Only the daily reminders are re-planned; a test reminder on its way (id 7199) is left alone
     const pending = await LN.getPending();
-    if (pending && pending.notifications && pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+    const daily = ((pending && pending.notifications) || []).filter(n => n.id >= 7100 && n.id < 7107);
+    if (daily.length) await LN.cancel({ notifications: daily.map(n => ({ id: n.id })) });
     const hour = state.reminderHour != null ? state.reminderHour : 19, now = new Date(), practiced = state.lastActiveDate === now.toDateString();
     const streak = state.streak || 0, list = [];
     for (let d = 0; d < 7; d++) {
@@ -4942,18 +4952,68 @@ async function scheduleAppReminders() {
     }
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) {}
+  renderReminderStatus();
 }
 async function stopAppReminders() {
   const LN = appReminderPlugin();
   if (!LN) return;
   try { const pending = await LN.getPending(); if (pending && pending.notifications && pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) }); } catch (e) {}
 }
+// What will happen next, in words, under the Daily Reminder switch, so a reminder that does not come is never a mystery
+const hourLabel = h => new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const dayLabel = d => { const t = new Date(); t.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0); const n = Math.round((x - t) / 86400000);
+  return n === 0 ? 'today' : n === 1 ? 'tomorrow' : x.toLocaleDateString([], { weekday: 'long' }); };
+async function renderReminderStatus() {
+  const el = document.getElementById('reminder-status'), tools = document.getElementById('reminder-tools'), exact = document.getElementById('reminder-exact-row');
+  if (!el) return;
+  const hour = state.reminderHour != null ? state.reminderHour : 19, practiced = state.lastActiveDate === new Date().toDateString();
+  const show = (txt, t, x) => { el.textContent = txt; if (tools) tools.style.display = t ? '' : 'none'; if (exact) exact.style.display = x ? '' : 'none'; };
+  if (!state.notifEnabled) return show('Off: switch it on to get a reminder at ' + hourLabel(hour) + '.', false, false);
+  if (IN_APP) {
+    const LN = appReminderPlugin();
+    if (!LN) return show('Not available in this version of the app.', false, false);
+    try {
+      const perm = await LN.checkPermissions();
+      if (!perm || perm.display !== 'granted') return show('Blocked: allow notifications for Kriolu in Android Settings, Apps, Kriolu, Notifications.', false, false);
+      let late = false;
+      try { const ex = LN.checkExactNotificationSetting && await LN.checkExactNotificationSetting(); late = !!(ex && ex.exact_alarm && ex.exact_alarm !== 'granted'); } catch (e) {}
+      const pending = await LN.getPending();
+      const next = ((pending && pending.notifications) || []).filter(n => n.id >= 7100 && n.id < 7107 && n.schedule && n.schedule.at)
+        .map(n => new Date(n.schedule.at)).filter(d => d > new Date()).sort((a, b) => a - b)[0];
+      if (!next) return show('Nothing planned yet: open Settings again in a moment.', true, late);
+      const why = practiced && dayLabel(next) !== 'today' ? ' (none today: you already practised 🎉)' : '';
+      return show('Next: ' + dayLabel(next) + ' at ' + next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + why + (late ? '. It may come a little late (see below).' : '.'), true, late);
+    } catch (e) { return show('On, at ' + hourLabel(hour) + '.', true, false); }
+  }
+  // In a browser the page itself sends the reminder, so it has to be open (a tab, or the installed web app running)
+  if (!('Notification' in window) || Notification.permission !== 'granted') return show('Blocked: allow notifications for this site in your browser settings.', false, false);
+  const when = practiced || new Date().getHours() >= hour ? 'tomorrow' : 'today';
+  show('Next: ' + when + ' at ' + hourLabel(hour) + (practiced ? ' (none today: you already practised 🎉)' : '') + '. In a browser it only arrives while Kriolu is open; the Android app reminds you even when it is closed.', true, false);
+}
+async function testReminder() {
+  if (IN_APP) {
+    const LN = appReminderPlugin(); if (!LN) return;
+    try {
+      await LN.schedule({ notifications: [{ id: 7199, title: 'Kriolu 🌊', body: 'This is how your daily reminder will look. Ta logu! 👋', schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true } }] });
+      showToast('Test reminder in 10 seconds 🔔');
+    } catch (e) { alert('The phone refused to schedule a reminder (' + ((e && e.message) || e) + ').'); }
+    return;
+  }
+  showToast('Test reminder in 10 seconds 🔔');
+  setTimeout(() => showSystemNotification('Kriolu 🌊', 'This is how your daily reminder will look. Ta logu! 👋'), 10000);
+}
+// Android 12+ holds back alarms unless the app may set exact ones; this opens the phone's "Alarms & reminders" page for Kriolu
+async function allowExactReminders() {
+  const LN = appReminderPlugin();
+  try { if (LN && LN.changeExactNotificationSetting) await LN.changeExactNotificationSetting(); } catch (e) {}
+  setTimeout(() => { scheduleAppReminders().then(renderReminderStatus); }, 400);
+}
 function toggleNotification() {
   const on = document.getElementById('notif-toggle').checked;
   if (IN_APP) {
     const LN = appReminderPlugin();
     if (!LN) { alert('Reminders are not available in this version of the app.'); document.getElementById('notif-toggle').checked = false; return; }
-    if (!on) { state.notifEnabled = false; saveState(); stopAppReminders(); return; }
+    if (!on) { state.notifEnabled = false; saveState(); stopAppReminders(); renderReminderStatus(); return; }
     LN.requestPermissions().then(r => {
       if (r && r.display === 'granted') {
         state.notifEnabled = true; saveState();
@@ -4962,6 +5022,7 @@ function toggleNotification() {
       } else {
         document.getElementById('notif-toggle').checked = false; state.notifEnabled = false; saveState();
         alert('Notifications are blocked for Kriolu. Turn them on in Android Settings, Apps, Kriolu, Notifications, to get reminders.');
+        renderReminderStatus();
       }
     }).catch(() => { document.getElementById('notif-toggle').checked = false; });
     return;
@@ -4976,7 +5037,7 @@ function toggleNotification() {
       if (p === 'granted') {
         state.notifEnabled = true;
         saveState();
-        startReminderWatcher();
+        startReminderWatcher(); renderReminderStatus();
         // Confirmation notification so the user sees it works
         showSystemNotification('Kriolu 🌊', "Daily reminders are on! I'll nudge you to practice. 🎉");
       } else {
@@ -4989,7 +5050,7 @@ function toggleNotification() {
   } else {
     state.notifEnabled = false;
     saveState();
-    stopReminderWatcher();
+    stopReminderWatcher(); renderReminderStatus();
   }
 }
 
@@ -5035,7 +5096,9 @@ function setDialect(d) {
 function setReminderTime(hour) {
   state.reminderHour = parseInt(hour, 10);
   saveState();
-  if (IN_APP) scheduleAppReminders();
+  const t = document.getElementById('notif-toggle');
+  if (!state.notifEnabled && t) { t.checked = true; toggleNotification(); return; }   // picking a time means "remind me then"
+  if (IN_APP) scheduleAppReminders(); else renderReminderStatus();
 }
 
 // Shows a notification through the service worker (the phone's real notification

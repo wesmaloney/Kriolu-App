@@ -1,5 +1,6 @@
 // Applies the few changes this app needs to the Android project that `cap add android` generates:
 //  - microphone permission (Speaking exercises and Talk record the learner's voice)
+//  - permission to ask for on-time (exact) reminder alarms
 //  - the app's own icon instead of Capacitor's
 // Safe to run again.
 const fs = require('fs');
@@ -14,6 +15,10 @@ const add = [
   '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
   '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
   '<uses-feature android:name="android.hardware.microphone" android:required="false" />',
+  // Daily reminders at the time the learner chose. Android 12+ only lets an app set an exact alarm when it declares this and
+  // the person allows it (Settings, Apps, Kriolu, Alarms & reminders; the app's Settings has a button that opens it).
+  // Without it Android may hold a reminder back to save battery.
+  '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />',
 ];
 for (const line of add) {
   const key = line.match(/android:name="([^"]+)"/)[1];
