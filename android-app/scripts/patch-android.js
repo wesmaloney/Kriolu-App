@@ -108,6 +108,16 @@ fs.writeFileSync(path.join(drawable, 'ic_stat_kriolu.xml'), `<?xml version="1.0"
 // does not depend on Android's defaults
 const gradlePath = path.resolve(__dirname, '..', 'android', 'app', 'build.gradle');
 let gradle = fs.readFileSync(gradlePath, 'utf8');
+
+// The app's version as Android shows it (Settings, Apps, Kriolu): versionName is the app's version (APP_VERSION in sw.js,
+// e.g. 0.9.0) and versionCode its build number (CACHE_NAME kriolu-v201 → 201), which Android needs to always go up
+const swText = fs.readFileSync(path.resolve(__dirname, '..', '..', 'sw.js'), 'utf8');
+const buildNo = (swText.match(/CACHE_NAME\s*=\s*'kriolu-v(\d+)'/) || [])[1];
+const versionName = (swText.match(/APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/) || [])[1];
+if (!buildNo || !versionName) throw new Error('sw.js needs APP_VERSION (1.2.3) and CACHE_NAME (kriolu-vNNN)');
+gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode ' + Number(buildNo)).replace(/versionName\s+"[^"]*"/, 'versionName "' + versionName + '"');
+fs.writeFileSync(gradlePath, gradle);
+console.log('patch-android: version ' + versionName + ' (build ' + buildNo + ')');
 if (!gradle.includes('KRIOLU_DEBUG_SIGNING')) {
   gradle = gradle.replace(/android\s*\{/, `android {
     // KRIOLU_DEBUG_SIGNING

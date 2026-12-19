@@ -5,12 +5,15 @@ the app on a phone; there is no Play Store version. The website is not affected 
 
 ## Getting the app on a phone
 
-1. Open the repository on GitHub, **Releases**, release **Kriolu Android test build** (`android-test`).
+1. Open the repository on GitHub, **Releases**, release **Kriolu Android test build: version …** (`android-test`).
    The newest build is always there. (Or: **Actions**, **Android test build**, the run, **Artifacts**.)
 2. On the phone, download `kriolu-test.apk` and open it. Android asks once to allow installs from the browser; allow it.
 3. Open **Kriolu**. The first time it uses the microphone, allow it.
 
 To build again without changing code: **Actions**, **Android test build**, **Run workflow**.
+
+Only builds of `main` (and manual runs) replace the published app; a pull request's branch is built as a check only.
+The app's version and build number come from `sw.js` (see `VERSIONING.md` at the top of the repository).
 
 ### Updating over an installed copy
 Android only installs an update over an installed app when both were signed with the same key. Add a repository secret

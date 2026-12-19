@@ -4619,7 +4619,9 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v200';
+const APP_BUILD = 'v201';
+const APP_VERSION = '0.9.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -4646,9 +4648,9 @@ function appNote(msg) {
   if (!IN_APP || Date.now() - appNoteAt < 60000 || typeof showToast !== 'function') return;
   appNoteAt = Date.now(); showToast(msg);
 }
-// Compares the code that is running with the server's build. The version lives in
-// sw.js (CACHE_NAME), which is a few KB, and stamp-build.js copies it into APP_BUILD on
-// every deploy, so the two always agree. Runs on start-up, when the app returns to the
+// Compares the code that is running with the server's build. The version and build live in
+// sw.js (APP_VERSION, CACHE_NAME), which is a few KB, and stamp-build.js copies them into APP_VERSION
+// and APP_BUILD on every deploy, so the two always agree. Newer = a higher build number. Runs on start-up, when the app returns to the
 // foreground, and when Settings opens.
 let lastBuildCheck = 0;
 async function checkForNewerBuild(force) {
@@ -4663,12 +4665,14 @@ async function checkForNewerBuild(force) {
     if (!m) return;
     const server = parseInt(m[1], 10);
     const running = parseInt(String(APP_BUILD).replace(/\D/g, ''), 10);
+    const sv = txt.match(/APP_VERSION\s*=\s*'([^']+)'/);
+    const serverLabel = sv ? appVersionLabel(sv[1], server) : 'build ' + server, runningLabel = appVersionLabel(APP_VERSION, APP_BUILD);
     const banner = document.getElementById('update-banner');
     if (server > running) {
       const el = document.getElementById('build-version');
-      if (el && !el.querySelector('.build-newer')) el.innerHTML += `<br><b class="build-newer" style="color:var(--coral)">Update available: v${server}</b>`;
+      if (el && !el.querySelector('.build-newer')) el.innerHTML += `<br><b class="build-newer" style="color:var(--coral)">Update available: ${serverLabel}</b>`;
       if (banner) {
-        document.getElementById('update-banner-sub').textContent = `You are on ${APP_BUILD} · v${server} is on the server`;
+        document.getElementById('update-banner-sub').textContent = `You are on ${runningLabel} · ${serverLabel} is on the server`;
         if (!banner.classList.contains('show')) { banner.classList.add('show'); showToast('Update available — tap Reload'); }
       }
       // A stuck update is a worker still holding the old build: ask it to look again
@@ -4679,7 +4683,7 @@ async function checkForNewerBuild(force) {
     // After "Reload", say honestly whether it worked instead of looping
     if (sessionStorage.getItem('kriolu_updating')) {
       sessionStorage.removeItem('kriolu_updating');
-      showToast(server > running ? `Still on ${APP_BUILD} — the server has v${server}. Try again in a minute.` : `Updated to ${APP_BUILD}`);
+      showToast(server > running ? `Still on ${runningLabel}: the server has ${serverLabel}. Try again in a minute.` : `Updated to ${runningLabel}`);
     }
   } catch (e) {}
 }
@@ -4721,7 +4725,7 @@ function showBuildVersion() {
   if (!el) return;
   let sw = 'no service worker';
   if (navigator.serviceWorker && navigator.serviceWorker.controller) sw = 'active';
-  el.textContent = 'Build ' + APP_BUILD + ' · service worker ' + sw;
+  el.textContent = 'Version ' + appVersionLabel(APP_VERSION, APP_BUILD) + (IN_APP ? ' · Android app' : ' · service worker ' + sw);
   const d = document.getElementById('build-diagnostics');
   if (d) {
     const n = id => { const x = document.getElementById(id); return x ? x.children.length : '—'; };
