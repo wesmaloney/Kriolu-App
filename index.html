@@ -4282,6 +4282,54 @@ function saveState() {
   };
   localStorage.setItem('kriolu_state_v3', JSON.stringify(s));
   scheduleCloudSync();
+  scheduleAppBackup();
+}
+
+// ── Safety net for the Android app ──
+// On some phones the web view loses what the app saved in its last moments when the app is swiped away (the Daily
+// Reminder switch kept coming back off). So the app also copies everything it keeps (progress, settings, your own API key
+// if you saved one, the tutor and listening choices: every "kriolu_" entry) into one file in its own private storage on
+// the phone, whenever it goes to the background and a few seconds after changes. When the app opens and that copy is
+// newer than what the web view kept, the copy is put back before anything is read.
+const APP_BACKUP = { path: 'saved-data.json', directory: 'DATA', encoding: 'utf8' };
+let appBackupTimer = null;
+function appBackupItems() {
+  const out = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('kriolu_') && k !== 'kriolu_stt_log') out[k] = localStorage.getItem(k);
+  }
+  return out;
+}
+async function writeAppBackup() {
+  clearTimeout(appBackupTimer); appBackupTimer = null;
+  const FS = IN_APP && capPlugin('Filesystem');
+  if (!FS) return;
+  try {
+    const at = Date.now();
+    localStorage.setItem('kriolu_saved_at', String(at));
+    await FS.writeFile({ ...APP_BACKUP, data: JSON.stringify({ at, items: appBackupItems() }) });
+  } catch (e) {}
+}
+function scheduleAppBackup() {
+  try { if (!IN_APP) return; } catch (e) { return; }     // saveState can run before the app check exists
+  clearTimeout(appBackupTimer);
+  appBackupTimer = setTimeout(writeAppBackup, 8000);
+}
+// Returns true when it put the copy back
+async function restoreAppBackup() {
+  const FS = IN_APP && capPlugin('Filesystem');
+  if (!FS) return false;
+  try {
+    const r = await Promise.race([FS.readFile(APP_BACKUP), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 1500))]);
+    const b = JSON.parse(typeof r.data === 'string' ? r.data : '');
+    if (!b || !b.items || typeof b.items !== 'object') return false;
+    const localAt = Number(localStorage.getItem('kriolu_saved_at')) || 0;
+    if (!(Number(b.at) > localAt)) return false;          // the web view kept everything: nothing to do
+    for (const k in b.items) if (k.startsWith('kriolu_') && typeof b.items[k] === 'string') localStorage.setItem(k, b.items[k]);
+    localStorage.setItem('kriolu_saved_at', String(b.at));
+    return true;
+  } catch (e) { return false; }                             // no copy yet, or it could not be read
 }
 
 // Advances the day-streak the first time the user completes an activity each day.
@@ -4571,7 +4619,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v197';
+const APP_BUILD = 'v198';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
@@ -7874,7 +7922,7 @@ function startUnitMission(unitIdx) {
   if (win) win.innerHTML = '';
   currentSystemPrompt = missionPrompt(state.activeMission);
   renderMissionBar();
-  if (!getApiKey()) { appendBotMessage('Add your Anthropic API key in the AI Tutor setup to start this mission with me! ☝️', ''); return; }
+  if (!getApiKey()) { if (waitForTutor(() => startUnitMission(unitIdx))) return; appendBotMessage('Add your Anthropic API key in the AI Tutor setup to start this mission with me! ☝️', ''); return; }
   callClaude('Start the mission.');
 }
 function endMission() {
@@ -10523,7 +10571,7 @@ function antonioCachePut(k, v) {
   } catch (e) {}
 }
 async function askAntonioAI(prompt, maxTok) {
-  const key = getApiKey();
+  const key = await tutorKey();
   if (!key) return null;
   const resp = await claudeFetch({ max_tokens: maxTok || 300, system: ANTONIO_SYS, messages:[{role:'user', content: prompt}] });
   if (!resp.ok) throw new Error('api ' + resp.status);
@@ -10685,7 +10733,7 @@ async function submitWritingChallenge() {
   const text = (ta?.value || '').trim();
   const fb = document.getElementById('wc-feedback');
   if (!text) { if (fb) fb.innerHTML = '<div class="feedback-bar wrong">Write something first! 😊</div>'; return; }
-  const key = getApiKey();
+  const key = await tutorKey();
   const id = (lessonPlan && lessonPlan.lessonId) || state.session?.lessonId;
   const lesson = LESSONS.find(l => l.id === id) || (lessonPlan && lessonPlan.lesson);
   const task = WRITING_TASKS[id] || `Write a ${courseName()} sentence using words from "${lesson?.title || 'this lesson'}".`;
@@ -12158,7 +12206,7 @@ let currentSystemPrompt = BASE_SYSTEM;
 
 // End-of-conversation recap: new words, mistakes, and what to practice next
 async function endChatRecap() {
-  const key = getApiKey();
+  const key = await tutorKey();
   if (!key) { appendBotMessage('Add your API key to get a recap!', ''); return; }
   if ((state.chatHistory || []).length < 2) { appendBotMessage('Chat with me a little first, then I\'ll give you a recap! 😊', ''); return; }
   showTyping();
@@ -12187,7 +12235,7 @@ function setChatDifficulty(val) {
 
 // Suggests conversation topics tailored to what António remembers about the learner
 async function suggestTopics() {
-  const key = getApiKey();
+  const key = await tutorKey();
   const win = document.getElementById('chat-window');
   if (!key) { appendBotMessage('Add your API key to get topic suggestions!', ''); return; }
   showTyping();
@@ -12290,6 +12338,7 @@ function renderDailyChallengeScreen() {
 
 function startDailyChallenge() {
   const key = getApiKey();
+  if (!key && waitForTutor(() => startDailyChallenge())) return;
   if (!key) { appendBotMessage('Add your API key to start the daily challenge!', ''); return; }
   // Pick a stable challenge for today based on the date
   const dayNum = Math.floor(new Date().setHours(0,0,0,0) / 86400000);
@@ -12862,6 +12911,7 @@ async function postCommunityMessage() {
 }
 
 function startScenario(scenario) {
+  if (!getApiKey() && waitForTutor(() => startScenario(scenario))) return;
   const key = getApiKey();
   // Capture memory from the conversation we're about to clear
   if (key && (state.chatHistory || []).length >= 2) updateTutorMemory(key);
@@ -12903,12 +12953,38 @@ function setTutorServer(on) {
   document.documentElement.classList.toggle('tutor-server', tutorServer);
   if (typeof renderAiSetup === 'function') renderAiSetup();
 }
-async function probeTutorServer() {
-  try {
-    const r = await fetch(apiUrl('/api/tutor'), { cache: 'no-store' });
-    const j = r.ok ? await r.json() : null;
-    setTutorServer(!!(j && j.configured));
-  } catch (e) { /* offline or not on Netlify: keep what we knew */ }
+// Ask the site whether it provides the tutor. Only a clear answer changes what the page believes: a busy moment (429,
+// sent after many tutor requests in a minute), a server hiccup or no connection used to switch the tutor off (and
+// remember that), so every AI feature said "add your API key" although the site has one. Now those are retried a
+// couple of times and otherwise ignored. One question at a time; tutorProbe.known says a clear answer came this visit.
+const tutorProbe = { known: false, running: null };
+function probeTutorServer() {
+  if (tutorProbe.running) return tutorProbe.running;
+  tutorProbe.running = (async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const r = await fetch(apiUrl('/api/tutor'), { cache: 'no-store' });
+        const j = r.ok ? await r.json().catch(() => null) : null;
+        if (j && typeof j.configured === 'boolean') { setTutorServer(j.configured); tutorProbe.known = true; return; }
+      } catch (e) { /* offline or not on Netlify: keep what we knew */ }
+      await new Promise(ok => setTimeout(ok, 1500 * (attempt + 1)));
+    }
+  })().finally(() => { tutorProbe.running = null; });
+  return tutorProbe.running;
+}
+// The key to use, after making sure the site has been asked: features that would otherwise say "add your API key"
+// wait (at most a few seconds) for the site's answer first.
+async function tutorKey() {
+  const k = getApiKey();
+  if (k || tutorProbe.known) return k;
+  await Promise.race([probeTutorServer(), new Promise(ok => setTimeout(ok, 6000))]);
+  return getApiKey();
+}
+// For actions that cannot wait: true = no key yet but the site's answer is still to come, so run fn again once it is in
+function waitForTutor(fn) {
+  if (getApiKey() || tutorProbe.known) return false;
+  tutorKey().then(fn);
+  return true;
 }
 async function claudeFetch(body, tier) {
   tier = tier === 'light' ? 'light' : 'chat';
@@ -13010,7 +13086,7 @@ function clearApiKeyFromAiSetup() {
 
 function initConversation() {
   if (!state.chatHistory.length) {
-    if (!getApiKey()) { appendBotMessage('Please enter your Anthropic API key above to start chatting!', ''); return; }
+    if (!getApiKey()) { if (waitForTutor(() => initConversation())) return; appendBotMessage('Please enter your Anthropic API key above to start chatting!', ''); return; }
     callClaude(`Start the conversation with a warm greeting in ${aiLang().name}.`);
   }
 }
@@ -13271,7 +13347,7 @@ async function sendMessage() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
   if (!text) return;
-  if (!getApiKey()) { appendBotMessage('Please save your API key first! ☝️', ''); return; }
+  if (!(await tutorKey())) { appendBotMessage('Please save your API key first! ☝️', ''); return; }
   const wasSpeech = lastInputWasSpeech, heard = lastSpeechHeard;
   const unsure = wasSpeech && !heard ? lastSttUnsure : [];   // only when the text is exactly what Scribe returned
   lastInputWasSpeech = false; lastSpeechHeard = ''; lastSttUnsure = [];
@@ -13508,7 +13584,7 @@ async function chatExplain(msgId) {
   const m = chatMsgStore[msgId];
   if (!m) return;
   const extra = document.getElementById(msgId + '-extra');
-  const key = getApiKey();
+  const key = await tutorKey();
   if (!key) { if (extra) extra.innerHTML = '<div class="msg-note">Add your API key to use explanations.</div>'; return; }
   if (extra) extra.innerHTML = '<div class="msg-note">💡 Thinking…</div>';
   try {
@@ -13527,7 +13603,7 @@ async function chatSaveWords(msgId) {
   const m = chatMsgStore[msgId];
   if (!m) return;
   const extra = document.getElementById(msgId + '-extra');
-  const key = getApiKey();
+  const key = await tutorKey();
   if (!key) { if (extra) extra.innerHTML = '<div class="msg-note">Add your API key to save words.</div>'; return; }
   if (extra) extra.innerHTML = '<div class="msg-note">⭐ Finding key words…</div>';
   try {
@@ -13621,7 +13697,7 @@ function resetTutorMemory() {
 }
 
 async function callClaude(userText) {
-  const key = getApiKey();
+  const key = await tutorKey();
   const sendBtn = document.getElementById('send-btn');
   if (sendBtn) sendBtn.disabled = true;
   showTyping();
@@ -13792,7 +13868,7 @@ async function doTranslate(fresh) {
     showTranslation(cached.translation, cached.note || '', cached.variant || '', true);
     return;
   }
-  const key = getApiKey();
+  const key = await tutorKey();
   if (!key) {
     // Show the inline key panel right here instead of jumping to another tab
     const panel = document.getElementById('translate-key-panel');
@@ -14117,7 +14193,7 @@ async function submitWriting() {
   const input = document.getElementById('writing-input');
   const text = input.value.trim();
   if (!text) return;
-  const key = getApiKey();
+  const key = await tutorKey();
   if (!key) {
     document.getElementById('writing-feedback').innerHTML = `<div class="feedback-bar wrong">Please save your API key in the Chat tab first — writing feedback uses the AI tutor.</div>`;
     return;
@@ -15804,6 +15880,10 @@ function levenshtein(a,b){const m=a.length,n=b.length,dp=Array.from({length:m+1}
 //  INIT
 // ═══════════════════════════════════════════
 async function init() {
+  // In the app: put back what the web view lost when the app was last swiped away, before anything reads it
+  if (IN_APP && await restoreAppBackup()) {
+    try { tutorServer = localStorage.getItem('kriolu_tutor_server') === '1'; document.documentElement.classList.toggle('tutor-server', tutorServer); } catch (e) {}
+  }
   loadState();
   // Before anything reads the state, make every field the shape the code expects.
   // A save written years ago can hold a number where a list is now assumed, and
@@ -15896,7 +15976,10 @@ async function init() {
 function setupAppBackButton() {
   if (!IN_APP) return;
   // Back in the app: re-plan the reminders (a day may have passed since they were set)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.notifEnabled) scheduleAppReminders(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.notifEnabled) scheduleAppReminders();
+    if (document.visibilityState === 'hidden') writeAppBackup();     // going to the background (maybe about to be swiped away)
+  });
   try {
     const App = capPlugin('App');
     if (!App || !App.addListener) return;
