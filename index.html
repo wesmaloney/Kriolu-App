@@ -2076,6 +2076,51 @@
     .lab-continue.sun{background:var(--coral);box-shadow:0 4px 0 #9C3A26}
     .lab-continue:hover{transform:none}
     .lab-continue:active{transform:translateY(4px);box-shadow:none}
+
+    /* ── Accessibility pass (design critique + WCAG 2.1 AA audit) ── */
+    /* Contrast: terracotta text and fills at 5.1:1, gold label on sand at 5.9:1, light blues for dark mode */
+    :root{--coral:#B94A30}
+    .next-btn,.lab-continue.sun{box-shadow:0 4px 0 #7E3321}
+    .next-btn:hover{box-shadow:0 4px 0 #7E3321}
+    .next-btn:active{box-shadow:0 0 0 #7E3321}
+    .wotd-label{color:#7A520B}
+    [data-theme="dark"],html[data-lang="portuguese"][data-theme="dark"]{--sky:#8CC3D6;--ocean-2:#7DB9D2;--coral:#E07A62}
+    [data-theme="dark"] .bottom-nav-btn.active{color:var(--sky)}
+    [data-theme="dark"] .bottom-nav-btn.active .bnav-icon{background:color-mix(in srgb,var(--sky) 16%,transparent)}
+    [data-theme="dark"] .dict-chip.active{color:#FFFFFF}
+    /* The page's own colour on the page itself, so every reader (and checker) sees the real background */
+    html,body{background:var(--bg)}
+    /* Level badges: dark letters on the bright level colours; Advanced gets a deeper purple for white letters */
+    .path-level-code{color:#0E2A33 !important}
+    .path-level[data-level="C1"] .path-level-code{background:#6F3BB8 !important;color:#FFFFFF !important}
+    /* Nothing smaller than 12 px */
+    .wds-label,.badge-desc,.dict-chip,.hs-sub,.bnav-label,.profile-edit-btn,.storage-sub,.lesson-sub,.lc-count,.stage-next,
+    .antonio-hero-hint,.chat-mini-btn,#dict-word-count,.dict-dir-tab,.profile-sub,.flow-hint,.path-unit-desc,.ts-sub,.exercise-type-badge{font-size:.75rem !important}
+    .bnav-label{letter-spacing:-.01em}
+    /* Tap targets: at least 36 px for small actions (24 px is the WCAG 2.2 minimum), 40-44 px for chips and buttons */
+    .cm-act{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:6px 8px;margin:-6px -8px;border:none;background:none;
+      border-radius:10px;font:700 .8125rem/1 'Nunito',sans-serif;color:var(--muted);cursor:pointer}
+    .cm-act:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+    .cm-act.cm-icon{min-width:36px;justify-content:center;font-size:.95rem}
+    .dict-chip,.scenario-chip,.readtab-btn,.dict-dir-tab,.chat-mini-btn,.profile-edit-btn,.flow-routes .due-btn,.flow-go{min-height:40px}
+    .nav-tab{min-height:40px;border:none;font-family:'Nunito',sans-serif;cursor:pointer}
+    .icon-btn,.back-btn{min-width:42px;min-height:42px}
+    .section-heading .sh-link{min-height:36px;display:inline-flex;align-items:center}
+    .voice-select,.setting-row select{min-height:40px}
+    #screen-community .scenario-chip,#screen-community [onclick^="setCommunityFilter"]{min-height:40px}
+
+    /* Accessibility pass, round 2 */
+    .nav-tab:not(.active){background:transparent;color:var(--muted)}
+    .dict-dir-tab{border:none;background:transparent;font-family:'Nunito',sans-serif}
+    .badge-chip.earned .badge-desc{color:#FFFFFF}
+    /* Terracotta behind white text stays deep in dark mode too (the lighter terracotta is only for text) */
+    [data-theme="dark"] :is(.badge-chip.earned,.lab-continue.sun,.next-btn,.track-card-pt,.new-badge-pop){background:#B94A30}
+    /* Locked items stay readable (they can still be tapped to learn why they are locked); only the pictures fade */
+    .path-locked,.stage-item.locked{opacity:1}
+    .path-locked .path-name,.path-locked .path-sub,.stage-item.locked .stage-label{color:var(--muted)}
+    .path-locked .path-status,.stage-item.locked .stage-dot,.stage-item.locked .stage-icon{opacity:.6}
+    .challenge-btn,.tip-chip,.font-btn,.api-save-btn,.wotd-play{min-height:40px}
+    .chat-input{min-height:44px}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js" integrity="sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+" crossorigin="anonymous"></script>
 </head>
@@ -2091,7 +2136,7 @@
 </header>
 
 <!-- Sub-nav row: rebuilt by renderSubNav() to show only the active bottom tab's sub-screens -->
-<nav id="nav-tabs"></nav>
+<nav id="nav-tabs" aria-label="Sections"></nav>
 
 <nav id="bottom-nav">
   <button class="bottom-nav-btn active" data-tab="home" onclick="showMainTab('home')"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="bnav-label">Home</span></button>
@@ -2121,7 +2166,7 @@
       <h3 class="settings-group-title">Learning</h3>
     <div class="setting-row">
       <div><div class="setting-label">Language Course</div><div class="setting-sub" id="lang-subtitle">Switch course — progress is kept separately for each</div></div>
-      <select id="language-select" class="voice-select" onchange="switchLanguage(this.value)">
+      <select aria-label="Language Course" id="language-select" class="voice-select" onchange="switchLanguage(this.value)">
         <option value="kriolu">🇨🇻 Kriolu</option>
         <option value="portuguese">🇵🇹 Português</option>
       </select>
@@ -2132,14 +2177,14 @@
     </div>
     <div class="setting-row" id="dialect-row">
       <div><div class="setting-label">Dialect Focus</div><div class="setting-sub">Base content is Santiago; São Vicente adds variant tips</div></div>
-      <select id="dialect-select" class="voice-select" onchange="setDialect(this.value)">
+      <select aria-label="Dialect Focus" id="dialect-select" class="voice-select" onchange="setDialect(this.value)">
         <option value="santiago" selected>Santiago (Badiu)</option>
         <option value="saovicente">São Vicente</option>
       </select>
     </div>
     <div class="setting-row">
       <div><div class="setting-label">My Goal</div><div class="setting-sub">Tailors recommendations & the tutor</div></div>
-      <select id="goal-select" class="voice-select" onchange="state.learnerGoal=this.value;saveState();showToast('Goal updated ✓')">
+      <select aria-label="My Goal" id="goal-select" class="voice-select" onchange="state.learnerGoal=this.value;saveState();showToast('Goal updated ✓')">
         <option value="family">Talk with family</option>
         <option value="visit">Visit Cape Verde / Portugal</option>
         <option value="heritage">Heritage & culture</option>
@@ -2148,7 +2193,7 @@
     </div>
     <div class="setting-row">
       <div><div class="setting-label">Weekly XP Goal</div><div class="setting-sub">XP target per week</div></div>
-      <select id="weekly-goal-select" onchange="setWeeklyGoal(this.value)" style="padding:6px 10px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;background:var(--card);color:var(--text)">
+      <select aria-label="Weekly XP Goal" id="weekly-goal-select" onchange="setWeeklyGoal(this.value)" style="padding:6px 10px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;background:var(--card);color:var(--text)">
         <option value="50">50 XP</option>
         <option value="100" selected>100 XP</option>
         <option value="200">200 XP</option>
@@ -2157,7 +2202,7 @@
     </div>
     <div class="setting-row">
       <div><div class="setting-label">Daily Review Limit</div><div class="setting-sub">Most words due for review in one day; the rest wait for later days</div></div>
-      <select id="review-limit-select" class="voice-select" onchange="setDailyReviewLimit(this.value)">
+      <select aria-label="Daily Review Limit" id="review-limit-select" class="voice-select" onchange="setDailyReviewLimit(this.value)">
         <option value="15">15 words</option>
         <option value="30">30 words</option>
         <option value="50">50 words</option>
@@ -2170,11 +2215,11 @@
       <h3 class="settings-group-title">Reminders</h3>
     <div class="setting-row">
       <div><div class="setting-label">Daily Reminder</div><div class="setting-sub">Phone notification to keep your streak</div><div class="setting-sub" id="reminder-status" style="margin-top:4px;font-weight:600;color:var(--accent-text)"></div></div>
-      <label class="toggle-switch"><input type="checkbox" id="notif-toggle" onchange="toggleNotification()"><span class="toggle-slider"></span></label>
+      <label class="toggle-switch"><input aria-label="Daily Reminder" type="checkbox" id="notif-toggle" onchange="toggleNotification()"><span class="toggle-slider"></span></label>
     </div>
     <div class="setting-row" id="reminder-time-row">
       <div><div class="setting-label">Reminder Time</div><div class="setting-sub">When to remind you each day</div></div>
-      <select id="reminder-time-select" class="voice-select" onchange="setReminderTime(this.value)">
+      <select aria-label="Reminder Time" id="reminder-time-select" class="voice-select" onchange="setReminderTime(this.value)">
         <option value="7">7:00 AM</option>
         <option value="9">9:00 AM</option>
         <option value="12">12:00 PM</option>
@@ -2210,16 +2255,16 @@
     </div>
     <div class="setting-row">
       <div><div class="setting-label">Auto-speak</div><div class="setting-sub">Read the tutor's replies aloud automatically in Talk</div></div>
-      <label class="toggle-switch"><input type="checkbox" id="settings-autospeak-toggle" onchange="settingsToggleAutoSpeak()"><span class="toggle-slider"></span></label>
+      <label class="toggle-switch"><input aria-label="Auto-speak" type="checkbox" id="settings-autospeak-toggle" onchange="settingsToggleAutoSpeak()"><span class="toggle-slider"></span></label>
     </div>
     <div class="setting-row" data-kriolu-only>
       <div><div class="setting-label">Kriolu Pronunciation</div><div class="setting-sub">Helps the Portuguese voice sound Kriolu (behind the scenes — spelling on screen doesn't change)</div></div>
-      <label class="toggle-switch"><input type="checkbox" id="kr-phonetic-toggle" onchange="toggleKrPhonetic(this.checked)" checked><span class="toggle-slider"></span></label>
+      <label class="toggle-switch"><input aria-label="Kriolu Pronunciation" type="checkbox" id="kr-phonetic-toggle" onchange="toggleKrPhonetic(this.checked)" checked><span class="toggle-slider"></span></label>
     </div>
     <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px">
       <div><div class="setting-label">Premium Voice (ElevenLabs)</div><div class="setting-sub">Paste your Netlify TTS URL for natural voices. Leave blank for the free browser voice.</div></div>
       <div style="display:flex;gap:8px">
-        <input type="text" id="tts-endpoint-input" class="api-input" placeholder="https://your-site.netlify.app/api/tts" style="flex:1" />
+        <input aria-label="Premium Voice (ElevenLabs)" type="text" id="tts-endpoint-input" class="api-input" placeholder="https://your-site.netlify.app/api/tts" style="flex:1" />
         <button class="api-save-btn" onclick="saveTtsEndpoint()">Save</button>
       </div>
     </div>
@@ -2228,7 +2273,7 @@
       <h3 class="settings-group-title">Look &amp; sound</h3>
     <div class="setting-row">
       <div><div class="setting-label">Dark Mode</div><div class="setting-sub">Easier on the eyes at night</div></div>
-      <label class="toggle-switch"><input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()"><span class="toggle-slider"></span></label>
+      <label class="toggle-switch"><input aria-label="Dark Mode" type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()"><span class="toggle-slider"></span></label>
     </div>
     <div class="setting-row">
       <div><div class="setting-label">Font Size</div><div class="setting-sub">Adjust text size</div></div>
@@ -2246,7 +2291,7 @@
     </div>
     <div class="setting-row">
       <div><div class="setting-label">Sound Effects</div><div class="setting-sub">Feedback sounds on answers</div></div>
-      <label class="toggle-switch"><input type="checkbox" id="sfx-toggle" onchange="toggleSfx()" checked><span class="toggle-slider"></span></label>
+      <label class="toggle-switch"><input aria-label="Sound Effects" type="checkbox" id="sfx-toggle" onchange="toggleSfx()" checked><span class="toggle-slider"></span></label>
     </div>
     </section>
     <section class="settings-group">
@@ -2365,9 +2410,9 @@
       </div>
     </details>
     <h2 class="section-heading">Recent badges<span class="sh-link" role="button" tabindex="0" onclick="showScreen('achievements')" onkeydown="if(event.key==='Enter')showScreen('achievements')">See all</span></h2>
-    <div class="achievements-strip" id="home-badges" onclick="showScreen('achievements')" style="cursor:pointer"></div>
+    <div class="achievements-strip" id="home-badges" tabindex="0" role="region" aria-label="Recent badges" onclick="showScreen('achievements')" onkeydown="if(event.key==='Enter')showScreen('achievements')" style="cursor:pointer"></div>
     <h2 class="section-heading">More lessons<span class="sh-link" role="button" tabindex="0" onclick="showMainTab('learn')" onkeydown="if(event.key==='Enter')showMainTab('learn')">Your path</span></h2>
-    <div class="lessons-grid home-lessons-row" id="home-lessons-grid"></div>
+    <div class="lessons-grid home-lessons-row" id="home-lessons-grid" tabindex="0" role="region" aria-label="More lessons"></div>
   </div>
 
   <!-- PATH -->
@@ -2560,17 +2605,17 @@
       </div>
       <div style="display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin:11px 0;box-shadow:var(--shadow)">
         <div style="font-size:.85rem;opacity:.5">🔍</div>
-        <input type="text" id="dict-search" class="type-input" style="flex:1;min-width:0;border:none;outline:none;background:transparent;padding:0" placeholder="Search Kriolu or English…" oninput="onDictSearchInput()" />
+        <input type="search" id="dict-search" class="type-input" aria-label="Search the dictionary" style="flex:1;min-width:0;min-height:44px;border:none;outline:none;background:transparent;padding:0" placeholder="Search Kriolu or English…" oninput="onDictSearchInput()" />
       </div>
-      <div style="display:flex;background:rgba(255,255,255,.7);border:1px solid var(--border);border-radius:12px;padding:3px;margin-bottom:9px">
-        <div id="dict-dir-kr" class="dict-dir-tab active" onclick="setDictDirection(false)">Kriolu → English</div>
-        <div id="dict-dir-en" class="dict-dir-tab" onclick="setDictDirection(true)">English → Kriolu</div>
+      <div role="group" aria-label="Dictionary direction" style="display:flex;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:3px;margin-bottom:9px">
+        <button type="button" id="dict-dir-kr" class="dict-dir-tab active" onclick="setDictDirection(false)">Kriolu → English</button>
+        <button type="button" id="dict-dir-en" class="dict-dir-tab" onclick="setDictDirection(true)">English → Kriolu</button>
       </div>
       <div style="display:flex;gap:7px;overflow-x:auto;margin-bottom:13px;padding-bottom:2px" id="dict-filter-chips">
-        <div class="dict-chip active" onclick="setDictFilter('all',this)">All</div>
-        <div class="dict-chip" onclick="setDictFilter('santiago',this)">Santiago</div>
-        <div class="dict-chip" onclick="setDictFilter('saovicente',this)">S. Vicente</div>
-        <div class="dict-chip" onclick="setDictFilter('saved',this)">★ Saved</div>
+        <button type="button" class="dict-chip active" onclick="setDictFilter('all',this)">All</button>
+        <button type="button" class="dict-chip" onclick="setDictFilter('santiago',this)">Santiago</button>
+        <button type="button" class="dict-chip" onclick="setDictFilter('saovicente',this)">S. Vicente</button>
+        <button type="button" class="dict-chip" onclick="setDictFilter('saved',this)">★ Saved</button>
       </div>
       <div id="phrasebook-content"></div>
     </div>
@@ -4887,7 +4932,7 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v202';
+const APP_BUILD = 'v203';
 const APP_VERSION = '0.10.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
@@ -5714,7 +5759,7 @@ function renderSubNav(main, activeId) {
   if (main.screens.length <= 1) { nav.style.display = 'none'; nav.innerHTML = ''; return; }
   nav.style.display = 'flex';
   nav.innerHTML = main.screens.map(s =>
-    `<div class="nav-tab${s === activeId ? ' active' : ''}" onclick="showTab('${s}')">${SUB_NAV_LABELS[s] || s}</div>`).join('');
+    `<button type="button" class="nav-tab${s === activeId ? ' active' : ''}"${s === activeId ? ' aria-current="page"' : ''} onclick="showTab('${s}')">${SUB_NAV_LABELS[s] || s}</button>`).join('');
 }
 
 // Bottom-nav button handler: jumps to whichever sub-screen was last open in
@@ -6043,7 +6088,7 @@ function updateHomeStats() {
   // lessons that exist, which is a different and much more alarming number.
   const totalLessons = PATH_ORDER.length;
   document.getElementById('stat-lessons').innerHTML =
-    doneCount + `<span style="font-size:.55em;font-weight:700;color:var(--muted)"> / ${totalLessons}</span>`;
+    doneCount + `<span style="font-size:.85em;font-weight:700;color:var(--muted)"> / ${totalLessons}</span>`;
   document.getElementById('stat-words').textContent = state.masteredWords;
   try { const c = strengthCounts(), n = c.reduce((a, b) => a + b, 0) - c[STRENGTH_TOP]; const el = document.getElementById('strengthen-home-sub'); if (el) el.textContent = n ? `${n} word${n === 1 ? '' : 's'} still building · ${c[STRENGTH_TOP]} strong` : 'Make the words you have started learning stick'; } catch (e) {}
 
@@ -12014,8 +12059,8 @@ function showFavourites() {
   // two places favourites currently get saved from.
   const sources = [...new Set(state.favourites.map(f => f.source || 'Other'))];
   const chipsHTML = sources.length > 1 ? `<div id="fav-filter-chips" style="display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px">
-    <div class="dict-chip${favFilter === 'all' ? ' active' : ''}" onclick="setFavFilter('all',this)">All ${state.favourites.length}</div>
-    ${sources.map(s => `<div class="dict-chip${favFilter === s ? ' active' : ''}" onclick="setFavFilter('${escapeJS(s)}',this)">${escapeHTML(s)} ${state.favourites.filter(f => (f.source || 'Other') === s).length}</div>`).join('')}
+    <button type="button" class="dict-chip${favFilter === 'all' ? ' active' : ''}" onclick="setFavFilter('all',this)">All ${state.favourites.length}</button>
+    ${sources.map(s => `<button type="button" class="dict-chip${favFilter === s ? ' active' : ''}" onclick="setFavFilter('${escapeJS(s)}',this)">${escapeHTML(s)} ${state.favourites.filter(f => (f.source || 'Other') === s).length}</button>`).join('')}
   </div>` : '';
 
   const indexed = state.favourites.map((v, i) => ({ v, i }));
@@ -12981,14 +13026,14 @@ async function renderCommunity() {
 
   el.innerHTML = `
     <div style="display:flex;gap:7px;overflow-x:auto;margin-bottom:13px;padding-bottom:2px">
-      ${cats.map(([id, label]) => `<div onclick="setCommunityFilter('${id}')" style="flex:none;border-radius:99px;padding:7px 13px;font:800 .66rem/1 'Nunito',sans-serif;cursor:pointer;${filter === id ? 'background:var(--ocean-2);color:#fff' : 'background:var(--card);border:1px solid var(--border);color:var(--accent-text)'}">${label}</div>`).join('')}
+      ${cats.map(([id, label]) => `<button type="button" aria-pressed="${filter === id}" onclick="setCommunityFilter('${id}')" style="flex:none;border-radius:99px;padding:7px 14px;min-height:40px;font:800 .8125rem/1 'Nunito',sans-serif;cursor:pointer;${filter === id ? 'background:var(--ocean);border:1px solid var(--ocean);color:#fff' : 'background:var(--card);border:1px solid var(--border);color:var(--accent-text)'}">${label}</button>`).join('')}
     </div>
     ${filter === 'all' || filter === 'proverbs' ? `
     <div style="position:relative;overflow:hidden;border-radius:var(--radius);padding:18px;color:#fff;background:var(--grad-sun);box-shadow:var(--shadow-coral);margin-bottom:13px">
       <div style="font:800 .8125rem/1.2 'Nunito',sans-serif;opacity:.9">Proverb of the day</div>
       <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.15rem;line-height:1.3;margin-top:9px">${escapeHTML(pv.k)}</div>
       <div style="font-size:.75rem;opacity:.92;font-style:italic;margin-top:5px">${escapeHTML(pv.e)}</div>
-      <button style="margin-top:12px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:8px 13px;font:800 .68rem/1 'Nunito',sans-serif;color:#fff;cursor:pointer" onclick="userHasInteracted=true;speakText('${escapeJS(pv.k)}',this)">▶ Play</button>
+      <button style="margin-top:12px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:8px 16px;min-height:40px;font:800 .8125rem/1 'Nunito',sans-serif;color:#fff;cursor:pointer" onclick="userHasInteracted=true;speakText('${escapeJS(pv.k)}',this)">▶ Play</button>
     </div>` : ''}
     <div style="display:flex;flex-direction:column;gap:11px">
       ${shown.map(p => {
@@ -12997,14 +13042,14 @@ async function renderCommunity() {
         return `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)">
           <div style="display:flex;align-items:center;gap:10px">
             <div style="width:34px;height:34px;flex:none;border-radius:50%;background:${communityAvatarColor(p.author)};color:#fff;display:flex;align-items:center;justify-content:center;font:800 .72rem/1 'Nunito',sans-serif">${communityInitials(p.author)}</div>
-            <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.8rem">${escapeHTML(p.author)}</div><div style="font-size:.65rem;color:var(--muted);margin-top:1px">${communityTimeAgo(p.created_at)}</div></div>
+            <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.8rem">${escapeHTML(p.author)}</div><div style="font-size:.75rem;color:var(--muted);margin-top:1px">${communityTimeAgo(p.created_at)}</div></div>
           </div>
           <div style="font-size:.85rem;line-height:1.55;margin-top:10px">${escapeHTML(p.body)}</div>
           <div style="display:flex;align-items:center;gap:16px;margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
-            <div onclick="toggleCommunityLike('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:${liked ? '#EF4757' : 'var(--muted)'}">${liked ? '❤️' : '🤍'} ${likeCount}</div>
-            <div onclick="toggleCommunityThread('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:${communityOpenThreads.has(p.id) ? 'var(--ocean-2)' : 'var(--muted)'}">💬 ${(repliesBy[p.id] || []).length ? (repliesBy[p.id] || []).length + ((repliesBy[p.id] || []).length === 1 ? ' reply' : ' replies') : 'Reply'}</div>
-            <div onclick="reportCommunityPost('${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:var(--muted)">🚩 Report</div>
-            ${myHash && p.owner_hash === myHash ? `<div onclick="deleteCommunityItem('post','${p.id}')" style="font-weight:700;font-size:.72rem;cursor:pointer;color:var(--muted);margin-left:auto">🗑️ Delete</div>` : ''}
+            <button type="button" class="cm-act" aria-pressed="${liked}" aria-label="${liked ? 'Unlike' : 'Like'} (${likeCount})" onclick="toggleCommunityLike('${p.id}')" style="color:${liked ? '#C42F3B' : 'var(--muted)'}">${liked ? '❤️' : '🤍'} ${likeCount}</button>
+            <button type="button" class="cm-act" aria-expanded="${communityOpenThreads.has(p.id)}" onclick="toggleCommunityThread('${p.id}')" style="color:${communityOpenThreads.has(p.id) ? 'var(--ocean-2)' : 'var(--muted)'}">💬 ${(repliesBy[p.id] || []).length ? (repliesBy[p.id] || []).length + ((repliesBy[p.id] || []).length === 1 ? ' reply' : ' replies') : 'Reply'}</button>
+            <button type="button" class="cm-act" onclick="reportCommunityPost('${p.id}')">🚩 Report</button>
+            ${myHash && p.owner_hash === myHash ? `<button type="button" class="cm-act" onclick="deleteCommunityItem('post','${p.id}')" style="margin-left:auto">🗑️ Delete</button>` : ''}
           </div>
           ${communityOpenThreads.has(p.id) ? communityThreadHTML(p.id, repliesBy[p.id] || [], myHash) : ''}
         </div>`;
@@ -13013,7 +13058,7 @@ async function renderCommunity() {
     <div style="display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow);margin-top:13px;cursor:pointer" onclick="showTab('reading');showReadTab('music')">
       <div style="width:52px;height:52px;flex:none;border-radius:14px;background:repeating-linear-gradient(135deg,var(--bg) 0 7px,var(--card) 7px 14px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.3rem">🎵</div>
       <div style="flex:1;min-width:0">
-        <div style="font:800 .66rem/1 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">This week's playlist</div>
+        <div style="font:800 .8125rem/1.2 'Nunito',sans-serif;color:var(--muted)">This week's playlist</div>
         <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:.95rem;color:var(--accent-text);margin-top:3px">Learn songs & lyrics</div>
         <div style="font-size:.7rem;color:var(--muted);margin-top:1px">${MUSIC_VOCAB.length} key words from Cape Verdean music</div>
       </div>
@@ -13071,7 +13116,7 @@ function communityThreadHTML(postId, replies, myHash) {
   return `<div style="margin-top:11px;padding-left:12px;border-left:2px solid var(--border)">
     ${replies.map(r => `<div style="margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:8px"><div style="font-weight:800;font-size:.74rem">${escapeHTML(r.author)}</div><div style="font-size:.62rem;color:var(--muted)">${communityTimeAgo(r.created_at)}</div>
-        <div style="margin-left:auto;display:flex;gap:12px;font-size:.68rem;color:var(--muted)">${myHash && r.owner_hash === myHash ? `<span onclick="deleteCommunityItem('reply','${r.id}')" title="Delete your reply" style="cursor:pointer">🗑️</span>` : ''}<span onclick="reportCommunityReply('${r.id}')" title="Report" style="cursor:pointer">🚩</span></div></div>
+        <div style="margin-left:auto;display:flex;gap:12px;font-size:.68rem;color:var(--muted)">${myHash && r.owner_hash === myHash ? `<button type="button" class="cm-act cm-icon" aria-label="Delete your reply" title="Delete your reply" onclick="deleteCommunityItem('reply','${r.id}')">🗑️</button>` : ''}<button type="button" class="cm-act cm-icon" aria-label="Report this reply" title="Report" onclick="reportCommunityReply('${r.id}')">🚩</button></div></div>
       <div style="font-size:.8rem;line-height:1.5;margin-top:2px">${escapeHTML(r.body)}</div></div>`).join('') || '<div style="font-size:.75rem;color:var(--muted);margin-bottom:9px">No replies yet. Be the first.</div>'}
     <div style="display:flex;gap:8px;align-items:center">
       <input type="text" class="type-input" data-reply-input="1" data-post="${postId}" maxlength="300" placeholder="Write a reply…" autocomplete="off" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter'){event.preventDefault();postCommunityReply('${postId}')}" />
@@ -14668,7 +14713,7 @@ function renderDialogueLibrary() {
   list.innerHTML = `
     <div style="font-size:.78rem;color:var(--muted);margin-bottom:11px">${DIALOGUES.length} scenes · every line with audio</div>
     ${levels.length > 2 ? `<div id="dlg-lib-chips" style="display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px">
-        ${levels.map(l => `<div class="dict-chip${dlgLibLevelFilter === l ? ' active' : ''}" onclick="setDlgLibLevelFilter('${escapeJS(l)}',this)">${escapeHTML(l)}</div>`).join('')}
+        ${levels.map(l => `<button type="button" class="dict-chip${dlgLibLevelFilter === l ? ' active' : ''}" onclick="setDlgLibLevelFilter('${escapeJS(l)}',this)">${escapeHTML(l)}</button>`).join('')}
       </div>` : ''}
     ${shown.map(d => {
       const done = (state.dialoguesDone || []).includes(d.id);
@@ -15103,7 +15148,7 @@ function lfRenderReader(d, meta) {
     <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
       <div style="flex:1;height:5px;border-radius:99px;background:var(--border);overflow:hidden"><div style="height:100%;border-radius:99px;background:var(--grad-ocean);width:${pct}%"></div></div>
       <div style="font:800 .68rem/1 'Nunito',sans-serif;color:var(--muted);flex:none">${st.at + 1} / ${n}</div>
-      <div class="dict-chip${st.showEn ? ' active' : ''}" style="flex:none" onclick="lfToggleEn()">EN</div>
+      <button type="button" class="dict-chip${st.showEn ? ' active' : ''}" style="flex:none" onclick="lfToggleEn()">EN</button>
     </div>
     <div class="lab-card">
       ${d.lines.map((L, i) => {
@@ -15356,7 +15401,7 @@ function renderReadingList() {
   list.innerHTML = renderDialogueCards() + renderPassageCards()
     + `<div style="font-weight:800;color:var(--accent-text);margin:18px 0 10px">📚 Stories</div>`
     + (levels.length > 2 ? `<div id="story-level-chips" style="display:flex;gap:7px;overflow-x:auto;margin-bottom:11px;padding-bottom:2px">
-        ${levels.map(l => `<div class="dict-chip${storyLevelFilter === l ? ' active' : ''}" onclick="setStoryLevelFilter('${escapeJS(l)}',this)">${escapeHTML(l)}</div>`).join('')}
+        ${levels.map(l => `<button type="button" class="dict-chip${storyLevelFilter === l ? ' active' : ''}" onclick="setStoryLevelFilter('${escapeJS(l)}',this)">${escapeHTML(l)}</button>`).join('')}
       </div>` : '')
     + shownStories.map(s => {
     const read = (state.storiesRead || []).includes(s.id);
@@ -16279,6 +16324,29 @@ async function init() {
   probeTutorServer();     // does the site provide the tutor itself?
   probeSttServer().then(() => { if (typeof renderListenCard === 'function') renderListenCard(); });   // and Kriolu listening?
 
+// Keyboard and screen-reader access for the many cards and rows that are tapped (lesson cards, path lessons, stories,
+// grammar topics...). They are plain boxes with a tap handler, so a keyboard could not reach or press them, and a screen
+// reader did not say they can be pressed. Each one becomes focusable, is announced as a button, and Enter or Space presses
+// it. Real controls are left alone, and so is a box that holds its own buttons (those are reached one by one).
+(function tappableBoxesAsButtons() {
+  const NATIVE = 'a,button,input,select,textarea,summary,label,details';
+  const upgrade = root => {
+    (root.querySelectorAll ? root : document).querySelectorAll('[onclick]:not([tabindex]):not([role])').forEach(el => {
+      if (el.matches(NATIVE) || el.id === 'settings-panel' || el.querySelector(NATIVE + ',[role="button"]')) return;
+      el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
+    });
+  };
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; upgrade(document); }); };
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  upgrade(document);
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && el && el.getAttribute && el.getAttribute('role') === 'button' && !el.matches(NATIVE)) {
+      e.preventDefault(); el.click();
+    }
+  });
+})();
 // When the on-screen keyboard opens, the visible part of the page gets shorter. If the box being typed in ends up
 // behind the keyboard (or above the top), bring it back into view, so you can always see what you type.
 (function keepTypingVisible() {
