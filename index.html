@@ -2884,6 +2884,119 @@
     @keyframes kGrowX{from{transform:scaleX(0)}to{transform:none}}
     @keyframes kFocus{from{opacity:.2;filter:blur(8px)}to{opacity:1;filter:none}}
     @keyframes kShimmer{to{transform:translateX(100%)}}
+
+    /* ══════════════════════════════════════════════════════════════════
+       DARK MODE, EASY TO READ — cards clearly lighter than the page, near
+       white text, light secondary text (9:1), outlines you can see on
+       every control (over 3:1), and the selected menu item filled light.
+       ══════════════════════════════════════════════════════════════════ */
+    html[data-theme="dark"]{
+      --bg:#0A1418; --card:#1D3039; --cream:#1D3039; --white:#1D3039; --sand:#304954;
+      --text:#F7FBFC; --muted:#C9D8DE; --border:#4C6874; --line:#4C6874; --edge:#050C0F; --nav:#1D3039;
+      --ocean:#1C769B; --ocean-2:#A9DFF2; --sky:#A9DFF2; --accent-text:#A9DFF2; --lagoon:#58C6DE; --coral:#FFB09B; --gold:#F5BC4E;
+      --correct:#7FE0B4; --wrong:#FF9EA0; --ok-bg:#17402F; --ok-fg:#A9F0CE; --bad-bg:#532723; --bad-fg:#FFC4BE;
+      --ctl:#8FB0BD; --pick:#A9DFF2; --on-pick:#06222D; --grad-ocean:linear-gradient(#1C769B,#1C769B); --grad-sun:linear-gradient(#B94A30,#B94A30)}
+    html[data-lang="portuguese"][data-theme="dark"]{
+      --bg:#0B1120; --card:#1F2B45; --cream:#1F2B45; --white:#1F2B45; --sand:#34446A;
+      --text:#F8F9FD; --muted:#CBD4E6; --border:#51628C; --line:#51628C; --edge:#060A14; --nav:#1F2B45;
+      --ocean:#2F6DB3; --ocean-2:#B4D2F7; --sky:#B4D2F7; --accent-text:#B4D2F7; --lagoon:#7DB4F5; --coral:#FFB09B; --gold:#F0BE5E;
+      --ctl:#93A9D4; --pick:#B4D2F7; --on-pick:#0A1A36; --grad-ocean:linear-gradient(#2F6DB3,#2F6DB3); --grad-sun:linear-gradient(#B94A30,#B94A30)}
+    /* Menus: the item you are on is a light fill with dark letters; the others are bright enough to find */
+    html[data-theme="dark"] #bottom-nav{background:var(--card);border-color:var(--ctl)}
+    html[data-theme="dark"] #bottom-nav .bottom-nav-btn{color:#E6F0F3}
+    html[data-theme="dark"] #bottom-nav .bnav-pill{background:var(--pick)}
+    html[data-theme="dark"] #bottom-nav .bottom-nav-btn.active,html[data-theme="dark"] #bottom-nav .bottom-nav-btn.active .bnav-label{color:var(--on-pick)}
+    html[data-theme="dark"] #bottom-nav:not(.has-pill) .bottom-nav-btn.active{background:var(--pick)}
+    html[data-theme="dark"] #bottom-nav .bnav-icon{color:inherit}
+    html[data-theme="dark"] #bottom-nav .bottom-nav-btn.active .bnav-icon{background:none;color:var(--on-pick)}
+    html[data-theme="dark"] :is(.done-badge,.stage-item.done .stage-dot,.flow-step.done .flow-n){background:#1B7D57;color:#FFFFFF;border-color:#8FE8C2}
+    html[data-theme="dark"] .track-card-tick{color:#0A4D68}
+    html[data-theme="dark"] #nav-tabs{background:var(--card);box-shadow:inset 0 0 0 1px var(--border),0 8px 16px -10px #000}
+    html[data-theme="dark"] #nav-tabs .nav-tab:not(.active){color:#E6F0F3}
+    html[data-theme="dark"] :is(#nav-tabs .nav-tab,.readtab-btn,.dict-chip,.dict-dir-tab,.font-btn,.story-rate-chip,.level-chip,.verb-chip,.sf-chip).active,
+    html[data-theme="dark"] #screen-community [onclick^="setCommunityFilter"][aria-pressed="true"]{background:var(--pick) !important;border-color:var(--pick) !important;color:var(--on-pick) !important;box-shadow:none}
+    html[data-theme="dark"] :is(.readtab-btn,.dict-chip,.font-btn,.story-rate-chip,.level-chip,.verb-chip,.sf-chip,.scenario-chip,.tip-chip,.topic-chip,.cs-chip,.chat-mini-btn,.fav-filter):not(.active):not(.sc-daily),
+    html[data-theme="dark"] #screen-community [onclick^="setCommunityFilter"]:not([aria-pressed="true"]){background:var(--card) !important;border-color:var(--ctl) !important;color:var(--text) !important}
+    html[data-theme="dark"] .dict-dir-tab:not(.active){color:#E6F0F3}
+    /* Me and Settings rows */
+    html[data-theme="dark"] .set-card,html[data-theme="dark"] :is(.me-stats,.me-badges,.path-progress,.home-community,.daily-card.mix-card,.daily-card.path-card,.home-week .weekly-goal-bar,.qa-tile,.lesson-card,.phrase-category,.path-level > summary,.extra-unit,.story-card,.grammar-card,.chat-input-row,.dict-search-pill,.results-stat,.res-missed,.ach-card,.ladder-card,.hearts-note,.str-summary,.str-group){border-color:var(--border)}
+    html[data-theme="dark"] .set-card > * + *,html[data-theme="dark"] .set-card > .setting-row + .setting-row,html[data-theme="dark"] :is(.phrase-row,.extra-row,.pp-due,.res-missed div + div){border-top-color:var(--border)}
+    html[data-theme="dark"] .set-card :is(select,.set-val),html[data-theme="dark"] .set-btn{color:var(--sky)}
+    html[data-theme="dark"] .set-card select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9D8DE' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E")}
+    html[data-theme="dark"] select option{color:#F7FBFC;background:#1D3039}
+    html[data-theme="dark"] .set-chev{color:#E6F0F3;opacity:1}
+    html[data-theme="dark"] .set-ic,html[data-theme="dark"] .set-ic[class*="t-"],html[data-theme="dark"] .quick-actions .qa-tile .qa-icon{background:var(--sand);color:#CDEFFB}
+    html[data-theme="dark"] .toggle-switch .toggle-slider{background:#5E7884;box-shadow:inset 0 0 0 1.5px var(--ctl)}
+    html[data-theme="dark"] .toggle-switch input:checked + .toggle-slider,html[data-theme="dark"] .set-card .toggle-switch input:checked + .toggle-slider{background:#2FA878;box-shadow:inset 0 0 0 1.5px #8FE8C2}
+    /* Boxes you type in or tap */
+    html[data-theme="dark"] :is(.type-input,.chat-input-row,.dict-search-pill,.api-input,textarea,.blank-input){border-color:var(--ctl)}
+    html[data-theme="dark"] :is(.dict-search-pill,.chat-input-row) .type-input,html[data-theme="dark"] .chat-input-row .chat-input{border:none}
+    html[data-theme="dark"] :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+    html[data-theme="dark"] #screen-exercise .choice-btn:not(.selected-correct):not(.selected-wrong):not(.reveal-correct){border-color:var(--ctl);box-shadow:0 4px 0 #050C0F}
+    html[data-theme="dark"] #screen-exercise .choice-btn:disabled{opacity:1}
+    html[data-theme="dark"] #screen-exercise .choice-btn:disabled:not(.selected-correct):not(.selected-wrong):not(.reveal-correct){border-color:var(--border);color:var(--muted)}
+    html[data-theme="dark"] #screen-exercise .choice-btn:is(.selected-correct,.reveal-correct){border-color:#5FD3A0;box-shadow:0 4px 0 #2C8F66}
+    html[data-theme="dark"] #screen-exercise .choice-btn.selected-wrong{border-color:#FF9EA0;box-shadow:0 4px 0 #B45558}
+    html[data-theme="dark"] :is(.match-btn,.sb-chip,.fc-btn,.reveal-btn.reveal-ghost,.hear-btn,.speak-btn,.shadow-btn,.study-btn.ghost,.profile-edit-btn,.back-btn,.results-btn.secondary,.ws-row button){border-color:var(--ctl)}
+    html[data-theme="dark"] :is(#screen-exercise,#screen-study,#screen-sentencelab) .back-btn{background:var(--sand);color:var(--text)}
+    html[data-theme="dark"] .chat-input-row .mic-btn,html[data-theme="dark"] .say-btn{background:var(--sand);color:#CDEFFB}
+    /* Filled buttons stand off the card, with white or dark letters that read on them */
+    html[data-theme="dark"] :is(.start-btn,.submit-btn,.reveal-btn:not(.reveal-ghost),.due-btn,.results-btn:not(.secondary):not(.quiet):not(.primary),.api-save-btn,.lab-continue:not(.sun),.mix-card .d-btn,.ws-play,.lc-go,.hear-btn.primary){background:var(--ocean) !important;color:#FFFFFF !important;border-color:transparent;box-shadow:0 3px 0 #0B3F54,inset 0 0 0 1px rgba(255,255,255,.28)}
+    html[data-theme="dark"] :is(.study-btn.primary,.lab-continue.sun,.next-btn,.str-go,.challenge-btn,.speak-mic-btn,.dc-record-btn){background:#B94A30;color:#FFFFFF;box-shadow:0 3px 0 #6E2A19,inset 0 0 0 1px rgba(255,255,255,.28)}
+    /* Progress, days and rings */
+    html[data-theme="dark"] .home-week .wds-bar{background:var(--sand);box-shadow:inset 0 0 0 1.5px var(--ctl)}
+    html[data-theme="dark"] .home-week .wds-cell.today .wds-bar{background:var(--card);box-shadow:inset 0 0 0 3px var(--lagoon)}
+    html[data-theme="dark"] .home-week .wds-cell.active .wds-bar{background-color:#1C8FA9;box-shadow:none}
+    html[data-theme="dark"] :is(.pp-bar,.level-bar,.progress-track,.mastery-bar,.ladder-bar){background:var(--sand);box-shadow:inset 0 0 0 1px var(--ctl)}
+    html[data-theme="dark"] :is(.d-ring-bg,.res-ring circle:first-child){stroke:#4C6874}
+    html[data-theme="dark"] .d-ring-fg{stroke:var(--lagoon)}
+    /* The path: names on the paintings keep a light edge, locked rows a visible outline */
+    html[data-night] .ts-name{background:rgba(10,20,24,.95);color:#FFFFFF;box-shadow:0 0 0 1px rgba(255,255,255,.4),0 3px 6px rgba(0,0,0,.45)}
+    html[data-night] .path-locked .ts-name{color:#DCE7EB}
+    html[data-theme="dark"] .path-unit.path-unit-folded{border-color:var(--ctl)}
+    html[data-theme="dark"] .trail-unit{box-shadow:0 0 0 1px var(--border)}
+    html[data-theme="dark"] .word-tag.wt-n{background:var(--sand);color:var(--text)}
+    html[data-theme="dark"] .stage-item.locked :is(.stage-dot,.stage-icon){opacity:1;border-color:var(--ctl);color:var(--muted)}
+    /* Sheets sit on the card colour, so they stand off the dimmed page */
+    html[data-theme="dark"] .sheet-card{background:var(--card);box-shadow:0 0 0 1px var(--ctl)}
+    html[data-theme="dark"] .sheet-grab::before{background:var(--ctl)}
+    html[data-theme="dark"] .convo-header.talk-hero{background:#0F5A78;border:1px solid var(--ctl)}
+    html[data-theme="dark"][data-lang="portuguese"] .convo-header.talk-hero{background:#23508A}
+    html[data-theme="dark"] .convo-header.talk-hero #antonio-chat-status{color:#F7FBFC;opacity:1}
+    html[data-theme="dark"] .talk-settings-btn{border:1px solid rgba(255,255,255,.55)}
+    html[data-theme="dark"] .due-btn span{opacity:1 !important}
+    html[data-theme="dark"] .artist-sp{background:#157A3E;color:#FFFFFF}
+    html[data-theme="dark"] .dc-history-text{color:var(--text);opacity:1}
+    html[data-theme="dark"] :is(.start-btn,.submit-btn,.due-btn,.study-btn):disabled{opacity:1;background:var(--sand) !important;color:var(--muted) !important;box-shadow:inset 0 0 0 1.5px var(--ctl)}
+    html[data-theme="dark"] .rh svg:first-child{fill:#6F8B97}
+    html[data-theme="dark"] .fb-ok{background:#14402F;box-shadow:0 -1px 0 #5FD3A0,0 -14px 34px -18px #000}
+    html[data-theme="dark"] .fb-bad{background:#4C241F;box-shadow:0 -1px 0 #FFB09B,0 -14px 34px -18px #000}
+    html[data-theme="dark"] #feedback-area .fb-sheet .feedback-bar.correct,html[data-theme="dark"] .fb-ok .fb-link{color:#A9F0CE}
+    html[data-theme="dark"] #feedback-area .fb-sheet .feedback-bar.wrong,html[data-theme="dark"] .fb-bad .fb-link{color:#FFC9BB}
+    /* Fills that carry white letters stay deep, because the coral, red and green used for text are now light */
+    html[data-theme="dark"] :is(.mic-btn.listening,.chat-input-row .mic-btn.listening,.listen-play-btn.playing,.chat-msg.user .msg-avatar,.chat-msg.user .msg-bubble,.play-link.on,.due-badge-count,.badge-toast,.new-badge-pop,.badge-chip.earned,.track-card-pt){background:#B94A30;color:#FFFFFF}
+    html[data-theme="dark"] button[onclick="startReviewSession()"][style]{background:#B94A30 !important}
+    html[data-theme="dark"] :is(.speak-mic-btn.listening,.shadow-btn.listening,.dc-record-btn.listening){background:#B3363F;color:#FFFFFF;border-color:#FF9EA0}
+    html[data-theme="dark"] :is(.checkpoint-topic-check:not(.grammar),.dc-history-row.done .dc-history-status){background:#1B7D57;border-color:#8FE8C2;color:#FFFFFF}
+    html[data-theme="dark"] .story-opt.picked{opacity:1}
+    html[data-theme="dark"] .story-opt.picked .story-badge{background:var(--pick);border-color:var(--pick);color:var(--on-pick)}
+    html[data-theme="dark"] :is(.hear-btn:not(.primary),.send-btn,.swap-btn,.trans-btn,.scenario-chip,.tip-chip,.story-word,.listen-play-btn:not(.playing)):hover{background:var(--pick) !important;color:var(--on-pick) !important}
+    html[data-theme="dark"]{--on-tone:#06222D}
+    html[data-theme="dark"] .artist-sp,html[data-theme="dark"] .sp-link{background:#157A3E;color:#FFFFFF}
+    html[data-theme="dark"] .yt-link{background:#CC1111;color:#FFFFFF}
+    html[data-theme="dark"] .word-popup .wp-speak{background:#0F5A78;color:#FFFFFF}
+    html[data-theme="dark"] .badge-toast .badge-text span{color:#FFFFFF}
+    html[data-theme="dark"] .wotd-play{color:#0A4D68;background:#FFFFFF}
+    /* Faded words brought back to full strength */
+    html[data-theme="dark"] .track-card{opacity:1}
+    html[data-theme="dark"] .track-card:not(.active){filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+    html[data-theme="dark"] .track-card.active{box-shadow:0 0 0 3px var(--pick)}
+    html[data-theme="dark"] .dc-history-row.locked{opacity:1}
+    html[data-theme="dark"] .dc-history-row.locked .dc-history-text{color:var(--muted)}
+    html[data-theme="dark"] .study-speak.small{opacity:1 !important;border-color:var(--ctl);color:var(--text)}
+    html[data-theme="dark"] .level-A1{background:#1E5A42;color:#C6F7DF}
+    html[data-theme="dark"] #screen-community [style*="--grad-sun"] div{opacity:1 !important}
+    html[data-theme="dark"] #screen-community [style*="--grad-sun"] button{background:#FFFFFF !important;color:#7E2C18 !important}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js" integrity="sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+" crossorigin="anonymous"></script>
 </head>
@@ -5736,8 +5849,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v206';
-const APP_VERSION = '0.13.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v207';
+const APP_VERSION = '0.13.1';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -5968,7 +6081,7 @@ function applyTheme() {
   document.documentElement.toggleAttribute('data-night', night);
   const sel = document.getElementById('theme-select');
   if (sel) sel.value = mode;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0F1A1F' : '#FBF4EA');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0A1418' : '#FBF4EA');
 }
 
 function toggleSfx() { state.sfx = document.getElementById('sfx-toggle').checked; saveState(); }
@@ -16298,7 +16411,7 @@ function lfRenderBrief(d, meta) {
       <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
       <div class="checkpoint-topics-label">Who is speaking</div>
       ${b.speakers.map(sp => `<div style="display:flex;gap:11px;align-items:center;margin-top:10px">
-        <div style="width:34px;height:34px;flex:none;border-radius:50%;background:${sp.tone};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">${escapeHTML(sp.name[0])}</div>
+        <div style="width:34px;height:34px;flex:none;border-radius:50%;background:${sp.tone};color:${sp.tone === 'var(--ocean)' ? '#fff' : 'var(--on-tone,#fff)'};display:flex;align-items:center;justify-content:center;font-weight:800">${escapeHTML(sp.name[0])}</div>
         <div style="min-width:0"><div style="font-weight:800;font-size:.85rem">${escapeHTML(sp.name)}</div><div style="font-size:.72rem;color:var(--muted)">${escapeHTML(sp.blurb)}</div></div>
       </div>`).join('')}
       <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
@@ -16363,7 +16476,7 @@ function lfRenderRecap(d, meta) {
       ${r.beats.map(b => `<div style="display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--border)">
         <div style="width:10px;height:10px;flex:none;border-radius:50%;margin-top:5px;background:${b.tone}"></div>
         <div style="min-width:0">
-          <div style="font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${b.tone}">${escapeHTML(b.sp)}</div>
+          <div style="font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${b.tone === 'var(--ocean)' ? 'var(--accent-text)' : b.tone}">${escapeHTML(b.sp)}</div>
           <div style="font-size:.85rem;margin-top:3px">${escapeHTML(b.t)}</div>
           <div style="font-size:.72rem;color:var(--muted);font-style:italic;margin-top:3px">${escapeHTML(b.move)}</div>
         </div>
