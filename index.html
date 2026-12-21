@@ -2188,6 +2188,165 @@
     @media (min-width:900px){
       #bottom-nav,[data-theme="dark"] #bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100vw - 32px))}
     }
+
+    /* ══════════════════════════════════════════════════════════════════
+       CANVAS LAYOUT (0.12) — the screens laid out as on the Island Modern
+       canvas: a dark header that flows into the painted Home hero, an
+       overlapping Continue card with a progress ring, day circles, tinted
+       practice icons, a segmented section switch, the winding path, the
+       lesson question and feedback sheet, Talk, Words and Settings.
+       ══════════════════════════════════════════════════════════════════ */
+    /* Home: the header turns ocean and runs into the painting */
+    body:has(#screen-home.active) #app-header{background:var(--ocean);color:#FFFFFF;border-bottom-color:transparent;box-shadow:none}
+    html[data-lang="portuguese"] body:has(#screen-home.active) #app-header{background:#1B3A6B}
+    body:has(#screen-home.active) .logo{color:#FFFFFF}
+    body:has(#screen-home.active) .logo-mark{background:rgba(255,255,255,.16)}
+    body:has(#screen-home.active) .stat-chip,body:has(#screen-home.active) .icon-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:#FFFFFF}
+    .home-hero{padding:16px 22px 84px;min-height:214px;
+      background:linear-gradient(180deg,rgba(var(--shade),1) 0%,rgba(var(--shade),.35) 34%,rgba(var(--shade),0) 60%),
+        linear-gradient(100deg,rgba(var(--shade),.95) 0%,rgba(var(--shade),.8) 52%,rgba(var(--shade),.12) 88%),
+        var(--hero-img,none) right 62%/cover no-repeat,rgb(var(--shade))}
+    .home-hero .hero-hi,[data-theme="dark"] .home-hero .hero-hi{font-size:.9375rem;font-weight:800;color:#FFFFFF;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+    .home-hero .hero-title,[data-theme="dark"] .home-hero .hero-title{margin:8px 0 0;font-size:1.875rem;line-height:1.12;max-width:9.5em}
+    .home-hero .hero-sub{display:none}
+    .home-hero + #daily-card-slot{position:relative;z-index:1;margin-top:-64px}
+    .home-stats{margin-top:14px}
+
+    /* Continue card: scene, title, mastery ring, full-width island-sun button */
+    .daily-card.path-card .d-top{align-items:center}
+    .daily-card.path-card .d-text{flex:1;min-width:0}
+    .daily-card.path-card .d-title{font-size:1.25rem}
+    .d-ring{flex:none;width:56px;height:56px}
+    .d-ring-bg{fill:none;stroke:var(--sand);stroke-width:6}
+    .d-ring-fg{fill:none;stroke:var(--lagoon,#1C93AD);stroke-width:6;stroke-linecap:round}
+    .d-ring text{font:700 13px 'Outfit','Nunito',sans-serif;fill:var(--text)}
+    .daily-card.path-card .d-btn{align-self:stretch;width:100%;min-height:52px;font-size:1.0625rem;border-radius:16px}
+    [data-theme="dark"] .d-ring-fg{stroke:var(--sky)}
+
+    /* This week: day circles, ticked when you practised */
+    .home-week .weekly-goal-wrap{display:none}
+    .home-week .weekly-day-strip{gap:6px;margin-top:12px}
+    .home-week .wds-cell{gap:6px}
+    .home-week .wds-bar{width:34px;height:34px;max-width:100%;border-radius:50%;background:var(--sand)}
+    .home-week .wds-cell.today .wds-bar{background:var(--card);box-shadow:inset 0 0 0 2px var(--lagoon,#1C93AD)}
+    .home-week .wds-cell.active .wds-bar{background:var(--lagoon,#1C93AD) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:none}
+    .home-week .wds-label{font:800 .75rem/1 'Nunito',sans-serif;color:var(--muted)}
+    .home-week .wds-cell.today .wds-label{color:var(--text)}
+
+    /* Practice: each tile's icon on its own tint */
+    .quick-actions .qa-tile:nth-child(1) .qa-icon{background:#E4EEF2;color:#0A4D68}
+    .quick-actions .qa-tile:nth-child(3) .qa-icon{background:#E2F3F6;color:#2C6E88}
+    .quick-actions .qa-tile:nth-child(4) .qa-icon{background:#FDF1D8;color:#8A5D0B}
+    .quick-actions .qa-tile:nth-child(5) .qa-icon{background:#FBEAE5;color:#B94A30}
+    .quick-actions .qa-tile:nth-child(6) .qa-icon{background:#E3F1E8;color:#1E7A55}
+    [data-theme="dark"] .quick-actions .qa-tile .qa-icon{background:color-mix(in srgb,var(--sky) 16%,var(--card));color:var(--sky)}
+
+    /* Section switch: a segmented control on a sand track */
+    #nav-tabs{width:calc(100% - 28px);max-width:752px;margin:10px 14px 4px;padding:4px;gap:2px;border:none;border-radius:16px;
+      background:var(--sand);justify-content:flex-start;box-shadow:0 0 0 10px var(--bg)}
+    #nav-tabs:empty,body:has(#screen-home.active) #nav-tabs{display:none}
+    #nav-tabs .nav-tab{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:12px;box-shadow:none}
+    #nav-tabs .nav-tab:not(.active){background:transparent;color:var(--muted)}
+    #nav-tabs .nav-tab.active,html[data-lang="portuguese"] #nav-tabs .nav-tab.active{background:var(--card);color:var(--ocean);box-shadow:0 2px 8px -2px rgba(6,47,66,.22)}
+    html[data-lang="portuguese"] #nav-tabs .nav-tab.active{color:#1B3A6B}
+    [data-theme="dark"] #nav-tabs .nav-tab.active,html[data-lang="portuguese"][data-theme="dark"] #nav-tabs .nav-tab.active{background:var(--card);color:var(--sky);box-shadow:0 2px 8px -2px rgba(0,0,0,.6)}
+
+    /* The path: each open unit is an ocean banner over a winding trail of round lesson nodes */
+    .path-unit:not(.path-unit-folded){background:transparent;border:none;box-shadow:none;overflow:visible;padding-bottom:10px}
+    .path-unit:not(.path-unit-folded) > .path-unit-head{background:var(--ocean);color:#FFFFFF;border:none;border-radius:22px;padding:16px 18px;margin:4px 0 16px;
+      box-shadow:0 4px 0 #06344A}
+    html[data-lang="portuguese"] .path-unit:not(.path-unit-folded) > .path-unit-head{background:#1B3A6B;box-shadow:0 4px 0 #10264A}
+    .path-unit:not(.path-unit-folded) > .path-unit-head .path-unit-icon{display:none}
+    .path-unit:not(.path-unit-folded) > .path-unit-head .path-unit-title,[data-theme="dark"] .path-unit:not(.path-unit-folded) > .path-unit-head .path-unit-title{color:#FFFFFF;font:700 1.25rem/1.2 'Outfit','Nunito',sans-serif}
+    .path-unit:not(.path-unit-folded) > .path-unit-head .path-unit-desc{color:#D6E8EE}
+    .path-unit:not(.path-unit-folded) > .path-unit-head .path-unit-count{background:none;color:#FFFFFF;font:700 1.375rem/1 'Outfit','Nunito',sans-serif;box-shadow:none}
+    .path-unit .path-lesson{position:relative;flex-direction:column;justify-content:flex-start;gap:6px;width:148px;margin:0 auto 6px;padding:6px 0 4px;
+      border:none;background:none;text-align:center}
+    .path-unit .path-lesson:hover{background:none}
+    .path-unit .path-lesson .path-status,.path-unit .path-lesson .path-sub{display:none}
+    .path-unit .path-lesson .path-icon{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;
+      background:var(--card);box-shadow:0 5px 0 var(--edge),inset 0 0 0 2px var(--border);font-size:2.6rem}
+    .path-unit .path-lesson .path-icon .art{width:46px;height:46px}
+    .path-unit .path-done .path-icon{background:#F2B33D;box-shadow:0 5px 0 #B9832A}
+    .path-unit .path-next .path-icon{width:84px;height:84px;background:#1C93AD;box-shadow:0 5px 0 #0E6B80,0 0 0 6px color-mix(in srgb,#1C93AD 22%,transparent)}
+    .path-unit .path-locked .path-icon{background:#EFE6D8;box-shadow:0 5px 0 #D9CBB6}
+    [data-theme="dark"] .path-unit .path-locked .path-icon{background:#26363C;box-shadow:0 5px 0 #172429}
+    .path-unit .path-lesson .path-name{font:700 .875rem/1.25 'Nunito',sans-serif;color:var(--text);max-width:148px}
+    .path-unit .path-locked .path-name{color:var(--muted)}
+    .path-unit .path-lesson .path-next-tag{position:absolute;top:0;left:50%;transform:translate(-50%,-60%);background:#1E2A33;color:#FFFFFF;
+      font:800 .75rem/1 'Nunito',sans-serif;padding:6px 10px;border-radius:10px;white-space:nowrap;box-shadow:none;z-index:1}
+    .path-unit .path-lesson:has(.path-next-tag){margin-top:22px}
+    [data-theme="dark"] .path-unit .path-lesson .path-next-tag{background:#ECF3F4;color:#0F1A1F}
+    .path-unit .path-lesson:nth-child(8n+3){transform:translateX(56px)}
+    .path-unit .path-lesson:nth-child(8n+4){transform:translateX(84px)}
+    .path-unit .path-lesson:nth-child(8n+5){transform:translateX(56px)}
+    .path-unit .path-lesson:nth-child(8n+7){transform:translateX(-56px)}
+    .path-unit .path-lesson:nth-child(8n+8){transform:translateX(-84px)}
+    .path-unit .path-lesson:nth-child(8n+9){transform:translateX(-56px)}
+    @media (prefers-reduced-motion:no-preference){.path-unit .path-next .path-icon{transition:transform .2s}.path-unit .path-next:active .path-icon{transform:scale(.96)}}
+
+    /* Lesson questions: close, progress and hearts on top; big answer cards; a green or coral result panel */
+    #screen-exercise .exercise-header,#screen-study .exercise-header{gap:12px;margin-bottom:18px}
+    #screen-exercise .back-btn,#screen-study .back-btn,#screen-sentencelab .back-btn{width:44px;height:44px;border-radius:14px;background:var(--sand);border:none;box-shadow:none;color:var(--muted)}
+    #screen-exercise .progress-track,#screen-study .progress-track{height:14px;background:var(--sand)}
+    #screen-exercise .progress-fill,#screen-study .progress-fill{background:var(--lagoon,#1C93AD);border-radius:99px}
+    #screen-exercise .q-counter,#screen-study .q-counter{font-weight:800;color:var(--muted)}
+    #screen-exercise .exercise-card{background:transparent;border:none;box-shadow:none;padding:6px 2px 10px;text-align:left}
+    #screen-exercise .exercise-type-badge{background:none;padding:0;color:var(--coral);font:800 .875rem/1.2 'Nunito',sans-serif;letter-spacing:0;text-transform:none}
+    [data-theme="dark"] #screen-exercise .exercise-type-badge{color:#F0A08A}
+    #screen-exercise .exercise-word{font-family:'Outfit','Nunito',sans-serif;font-weight:700}
+    #screen-exercise .choices-grid{gap:12px}
+    #screen-exercise .choices-grid.two-up{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #screen-exercise .choice-btn{min-height:68px;border:2px solid var(--border);border-radius:20px;background:var(--card);box-shadow:0 4px 0 var(--border);
+      font:700 1.0625rem/1.25 'Outfit','Nunito',sans-serif;color:var(--text)}
+    #screen-exercise .choice-btn.selected-correct{background:var(--ok-bg);border-color:#237A57;box-shadow:0 4px 0 #237A57;color:var(--ok-fg)}
+    #screen-exercise .choice-btn.selected-wrong{background:var(--bad-bg);border-color:var(--wrong);box-shadow:0 4px 0 var(--wrong);color:var(--bad-fg)}
+    #feedback-area:has(.feedback-bar){margin-top:16px;padding:16px;border-radius:24px}
+    #feedback-area:has(.feedback-bar.correct){background:var(--ok-bg)}
+    #feedback-area:has(.feedback-bar.wrong){background:var(--bad-bg)}
+    #feedback-area .feedback-bar{background:none;padding:0 0 12px;margin:0;font:700 1.25rem/1.25 'Outfit','Nunito',sans-serif;flex-wrap:wrap}
+    #feedback-area .feedback-bar span + span{flex-basis:100%;font:700 .9375rem/1.4 'Nunito',sans-serif}
+    #feedback-area .next-btn{min-height:54px;border-radius:16px;font-size:1.0625rem}
+    #feedback-area .feedback-bar.correct ~ .next-btn{background:#237A57;box-shadow:0 4px 0 #145238;color:#FFFFFF}
+    #feedback-area .feedback-bar.wrong ~ .next-btn{background:var(--ocean);box-shadow:0 4px 0 #06344A;color:#FFFFFF}
+
+    /* Talk: a compact ocean tutor header, canvas bubbles, pill chips and a rounded input */
+    .convo-header.talk-hero{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"av name" "av status" "wave wave";column-gap:14px;row-gap:2px;
+      align-items:center;text-align:left;padding:16px 18px;border-radius:24px}
+    .convo-header.talk-hero .antonio-hero-avatar{grid-area:av}
+    .convo-header.talk-hero .antonio{width:64px;height:64px;margin:0}
+    .convo-header.talk-hero h3{grid-area:name;align-self:end;margin:0;font:700 1.25rem/1.2 'Outfit','Nunito',sans-serif}
+    .convo-header.talk-hero #antonio-chat-status{grid-area:status;align-self:start;margin:0}
+    .convo-header.talk-hero .antonio-wave{grid-area:wave}
+    .convo-header.talk-hero .antonio-hero-hint{display:none}
+    .chat-msg .msg-bubble{font-size:1rem;line-height:1.4;padding:12px 14px;border-radius:20px}
+    .chat-msg.bot .msg-bubble,[data-theme="dark"] .chat-msg.bot .msg-bubble{background:var(--card);border:1px solid var(--border);border-bottom-left-radius:6px;box-shadow:0 2px 0 var(--edge)}
+    .chat-msg.user .msg-bubble{background:var(--ocean);color:#FFFFFF;border-bottom-right-radius:6px;box-shadow:0 2px 0 #06344A}
+    .scenario-chip,.tip-chip,.chat-starters button{border-radius:99px;border:2px solid var(--border);background:var(--card);box-shadow:none}
+    .chat-input-row{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:8px 8px 8px 10px;gap:8px;align-items:center;
+      box-shadow:0 10px 30px -14px rgba(6,47,66,.35)}
+    .chat-input-row .chat-input{border:none;background:transparent;box-shadow:none;min-height:44px}
+    .chat-input-row .mic-btn{width:48px;height:48px;border-radius:16px;background:color-mix(in srgb,var(--ocean) 10%,var(--card));color:var(--ocean);border:none;box-shadow:none}
+    .chat-input-row .send-btn{width:48px;height:48px;border-radius:16px;background:#F2B33D;color:#1E2A33;border:none;box-shadow:0 3px 0 #B9832A}
+    [data-theme="dark"] .chat-input-row .mic-btn{color:var(--sky)}
+
+    /* Words: the search pill, a direction switch on a sand track, pill filters and roomy word rows */
+    .dict-dir-tab:not(.active){background:transparent;color:var(--muted)}
+    .dict-dir-tab.active{background:var(--ocean);color:#FFFFFF}
+    [data-theme="dark"] .dict-dir-tab.active{background:var(--sky);color:#0F1A1F}
+    .dict-chip{min-height:40px;padding:0 16px;border:2px solid var(--border);font-size:.875rem}
+    .dict-chip.active{background:var(--ocean);border-color:var(--ocean);color:#FFFFFF}
+    .phrase-row{padding:12px 14px;gap:12px}
+    .phrase-row .phrase-kriolu{font:700 1.0625rem/1.25 'Outfit','Nunito',sans-serif}
+
+    /* Settings: an ocean profile header and bold group titles */
+    .settings-sheet .profile-header{background:var(--ocean);color:#FFFFFF;border:none;border-radius:24px;padding:18px;box-shadow:0 4px 0 #06344A}
+    html[data-lang="portuguese"] .settings-sheet .profile-header{background:#1B3A6B;box-shadow:0 4px 0 #10264A}
+    .settings-sheet .profile-avatar{background:#F2B33D;color:#1E2A33;border:3px solid #FFFFFF;font-family:'Outfit','Nunito',sans-serif}
+    .settings-sheet .profile-name,[data-theme="dark"] .settings-sheet .profile-name{color:#FFFFFF;font-family:'Outfit','Nunito',sans-serif}
+    .settings-sheet .profile-sub,[data-theme="dark"] .settings-sheet .profile-sub{color:#D6E8EE}
+    .settings-sheet .profile-edit-btn,[data-theme="dark"] .settings-sheet .profile-edit-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#FFFFFF}
+    .settings-group-title{font:700 1rem/1.2 'Outfit','Nunito',sans-serif;color:var(--text)}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js" integrity="sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+" crossorigin="anonymous"></script>
 </head>
@@ -2414,8 +2573,17 @@
   <!-- HOME -->
   <div id="screen-home" class="screen active">
     <div class="home-hello home-hero" id="home-hero">
-      <h2 id="greeting-text">Bon dia! 👋</h2>
-      <p id="hero-sub">Continue your Cape Verdean Creole journey</p>
+      <p class="hero-hi" id="greeting-text">Bon dia! 👋</p>
+      <h2 class="hero-title">Ready for today's lesson?</h2>
+      <p id="hero-sub" class="hero-sub">Continue your Cape Verdean Creole journey</p>
+    </div>
+    <div id="daily-card-slot"></div>
+    <div class="home-week">
+      <div class="weekly-goal-bar">
+        <div class="hw-head"><span class="weekly-goal-label">This week <span id="weekly-progress-label">0 / 100 XP</span></span><span class="hw-lessons">Lessons <span id="stat-lessons">0</span></span></div>
+        <div class="weekly-goal-wrap"><div class="weekly-goal-fill" id="weekly-goal-fill" style="width:0%"></div></div>
+        <div class="weekly-day-strip" id="weekly-day-strip"></div>
+      </div>
     </div>
     <div class="home-stats">
       <div class="hs-chip hs-streak" id="bento-streak">
@@ -2429,14 +2597,6 @@
       </div>
       <div class="hs-chip hs-words tile-link" id="tile-mastered" role="button" tabindex="0" onclick="showMasteredWords()" onkeydown="if(event.key==='Enter')showMasteredWords()">
         <span class="hs-body"><span class="hs-val" id="stat-words">0</span><span class="hs-label">words mastered</span><span class="hs-sub hs-link">See the list</span></span>
-      </div>
-    </div>
-    <div id="daily-card-slot"></div>
-    <div class="home-week">
-      <div class="weekly-goal-bar">
-        <div class="hw-head"><span class="weekly-goal-label">This week <span id="weekly-progress-label">0 / 100 XP</span></span><span class="hw-lessons">Lessons <span id="stat-lessons">0</span></span></div>
-        <div class="weekly-goal-wrap"><div class="weekly-goal-fill" id="weekly-goal-fill" style="width:0%"></div></div>
-        <div class="weekly-day-strip" id="weekly-day-strip"></div>
       </div>
     </div>
     <h2 class="section-heading">Practice</h2>
@@ -2670,11 +2830,11 @@
         <h2 class="section-heading" style="margin-bottom:4px">Dictionary</h2>
         <div style="font-size:.72rem;color:var(--muted);font-weight:700;padding-bottom:6px" id="dict-word-count"></div>
       </div>
-      <div style="display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin:11px 0;box-shadow:var(--shadow)">
+      <div class="dict-search-pill" style="display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:4px 14px;margin:11px 0;box-shadow:0 3px 0 var(--edge)">
         <div style="font-size:.85rem;opacity:.5">🔍</div>
         <input type="search" id="dict-search" class="type-input" aria-label="Search the dictionary" style="flex:1;min-width:0;min-height:44px;border:none;outline:none;background:transparent;padding:0" placeholder="Search Kriolu or English…" oninput="onDictSearchInput()" />
       </div>
-      <div role="group" aria-label="Dictionary direction" style="display:flex;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:3px;margin-bottom:9px">
+      <div role="group" aria-label="Dictionary direction" style="display:flex;background:var(--sand);border:none;border-radius:14px;padding:4px;margin-bottom:9px">
         <button type="button" id="dict-dir-kr" class="dict-dir-tab active" onclick="setDictDirection(false)">Kriolu → English</button>
         <button type="button" id="dict-dir-en" class="dict-dir-tab" onclick="setDictDirection(true)">English → Kriolu</button>
       </div>
@@ -4171,6 +4331,19 @@ function scene(icon, cls) {
   const s = ART[icon] ? icon : subjectOf(icon);
   return `<img class="scene-img${cls ? ' ' + cls : ''}" src="img/scenes/lessons/${s}.webp" alt="" width="640" height="427" loading="lazy" decoding="async">`;
 }
+// Answer choices sit two per row when every one is short, one per row otherwise
+(function shortChoicesTwoUp() {
+  const mark = (root) => root.querySelectorAll('.choices-grid:not([style])').forEach(g => {
+    const opts = [...g.querySelectorAll('.choice-btn')];
+    g.classList.toggle('two-up', opts.length >= 2 && opts.length % 2 === 0 && opts.every(b => b.textContent.trim().length <= 16));
+  });
+  const start = () => {
+    const box = document.getElementById('exercise-content');
+    if (!box) return;
+    new MutationObserver(() => mark(box)).observe(box, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 // ── HOME HEADER SCENE ── a different painted place each time the app opens, from the
 // course's own set: Cape Verde islands for Kriolu, Lisbon for Portuguese. Never the same
 // scene twice in a row; the stored value only says what to skip, the pick is always from the list.
@@ -5043,8 +5216,8 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v204';
-const APP_VERSION = '0.11.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v205';
+const APP_VERSION = '0.12.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -6211,7 +6384,8 @@ function updateHomeStats() {
   const wPct = Math.min(100, Math.round((state.weeklyXP / state.weeklyGoal) * 100));
   document.getElementById('weekly-goal-fill').style.width = wPct + '%';
   document.getElementById('weekly-progress-label').textContent = `${state.weeklyXP} / ${state.weeklyGoal} XP`;
-  document.getElementById('greeting-text').textContent = getGreeting();
+  const hiName = String(state.userName || '').trim().slice(0, 40);
+  document.getElementById('greeting-text').textContent = hiName ? getGreeting().replace(/!\s*👋$/, `, ${hiName}! 👋`) : getGreeting();
   const strip = document.getElementById('weekly-day-strip');
   if (strip) strip.innerHTML = renderWeeklyDayStrip();
   renderHomeExtras();
@@ -6270,11 +6444,14 @@ function renderHomeExtras() {
     if (nextId) {
       const lesson = LESSONS.find(l => l.id === nextId);
       const idx = PATH_ORDER.indexOf(nextId) + 1;
+      const words = lesson.vocab.length;
+      const known = lesson.vocab.filter(v => scoreIsMastered(state.wordScores[v.k])).length;
+      const pct = words ? Math.round(known / words * 100) : 0;
       cards += `<div class="daily-card path-card">
         <div class="d-top"><div class="d-art d-scene" aria-hidden="true">${scene(lesson.icon)}</div>
-          <div><div class="d-eyebrow">Up next on your path</div><div class="d-title">${escapeHTML(lesson.title)}</div>
-          <div class="d-sub">${lesson.titleKriolu ? escapeHTML(lesson.titleKriolu) + ' · ' : ''}lesson ${idx} of ${PATH_ORDER.length}</div></div></div>
-        <div class="d-track" aria-hidden="true"><div class="d-fill" style="width:${Math.max(3, Math.round(idx / PATH_ORDER.length * 100))}%"></div></div>
+          <div class="d-text"><div class="d-eyebrow">Up next · lesson ${idx} of ${PATH_ORDER.length}</div><div class="d-title">${escapeHTML(lesson.title)}</div>
+          <div class="d-sub">${lesson.titleKriolu ? escapeHTML(lesson.titleKriolu) + ' · ' : ''}${words} words</div></div>
+          <svg class="d-ring" viewBox="0 0 54 54" role="img" aria-label="${pct} percent of this lesson's words mastered"><circle class="d-ring-bg" cx="27" cy="27" r="22"/><circle class="d-ring-fg" cx="27" cy="27" r="22" stroke-dasharray="${(pct * 1.382).toFixed(1)} 138.2" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle">${pct}%</text></svg></div>
         <button class="d-btn" onclick="startLesson('${nextId}')">Continue lesson</button>
       </div>`;
     } else {
