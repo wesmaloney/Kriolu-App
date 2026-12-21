@@ -40,7 +40,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet" />
   <style>
     /* ── THEME VARIABLES ── */
     :root {
@@ -141,7 +141,7 @@
     [data-theme="dark"] #app-header::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q 15 0 30 6 T 60 6 T 90 6 T 120 6 L 120 10 Z' fill='%230A1119'/%3E%3C/svg%3E")}
     @keyframes wave-drift{from{background-position-x:0}to{background-position-x:240px}}
     @media (prefers-reduced-motion: reduce){#app-header::after{animation:none}}
-    .logo{font-family:'Baloo 2','Nunito',sans-serif;font-size:clamp(.95rem,4.5vw,1.5rem);font-weight:600;display:flex;align-items:center;gap:7px;cursor:pointer;letter-spacing:-.01em;
+    .logo{font-family:'Outfit','Nunito',sans-serif;font-size:clamp(.95rem,4.5vw,1.5rem);font-weight:600;display:flex;align-items:center;gap:7px;cursor:pointer;letter-spacing:-.01em;
       min-width:0;flex:0 1 auto;overflow:hidden;white-space:nowrap}
     .logo .logo-text{flex:0 0 auto;overflow:hidden;text-overflow:ellipsis}
     .logo .logo-mark{flex-shrink:0}
@@ -185,11 +185,11 @@
     #settings-panel.open{display:flex;align-items:flex-end}
     .settings-sheet{background:var(--card);border-radius:24px 24px 0 0;padding:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom));width:100%;max-width:780px;margin:0 auto;animation:slideUp .25s ease;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
     @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
-    .settings-title{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;color:var(--ocean);margin-bottom:20px}
+    .settings-title{font-family:'Outfit','Nunito',sans-serif;font-size:1.3rem;color:var(--ocean);margin-bottom:20px}
     .profile-header{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
     .profile-avatar{width:50px;height:50px;flex:none;border-radius:50%;background:var(--grad-ocean);color:#fff;display:flex;align-items:center;justify-content:center;font:800 1.1rem/1 'Nunito',sans-serif}
     .profile-info{flex:1;min-width:0}
-    .profile-name{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.05rem;color:var(--text)}
+    .profile-name{font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.05rem;color:var(--text)}
     .profile-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
     .profile-edit-btn{flex:none;background:var(--bg);border:1px solid var(--border);color:var(--ocean);border-radius:99px;padding:7px 13px;font:800 .7rem/1 'Nunito',sans-serif;cursor:pointer}
     .setting-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
@@ -211,7 +211,7 @@
     .welcome-banner{background:var(--grad-ocean);border-radius:var(--radius);padding:24px 26px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
     .welcome-banner::before{content:'';position:absolute;top:-40%;right:-10%;width:60%;height:160%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);pointer-events:none}
     .welcome-banner::after{content:'🌊';position:absolute;right:18px;bottom:-8px;font-size:4.4rem;opacity:.16}
-    .welcome-banner h2{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.55rem;margin-bottom:3px;font-weight:600;letter-spacing:-.01em;position:relative}
+    .welcome-banner h2{font-family:'Outfit','Nunito',sans-serif;font-size:1.55rem;margin-bottom:3px;font-weight:600;letter-spacing:-.01em;position:relative}
     .welcome-banner p{opacity:.88;font-size:.9rem;margin-bottom:16px;position:relative}
     .xp-bar-wrap{background:rgba(255,255,255,.2);border-radius:99px;height:9px;overflow:hidden}
     .xp-bar{height:100%;background:var(--gold);border-radius:99px;transition:width .6s ease}
@@ -229,7 +229,7 @@
     [data-theme="dark"] .wotd-card{background:var(--card)}
     .wotd-info{flex:1;min-width:0}
     .wotd-label{font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-    .wotd-word{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.3rem;color:var(--ocean);margin-top:4px}
+    .wotd-word{font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.3rem;color:var(--ocean);margin-top:4px}
     [data-theme="dark"] .wotd-word{color:var(--sky)}
     .wotd-gloss{font-size:.78rem;color:var(--muted);line-height:1.4;margin-top:2px}
     .wotd-play{width:38px;height:38px;flex:none;border-radius:50%;background:var(--bg);border:1.5px solid var(--sky);color:var(--ocean);display:flex;align-items:center;justify-content:center;font-size:.8rem;cursor:pointer}
@@ -240,13 +240,13 @@
     .bento-hero{grid-row:span 2;background:var(--grad-ocean);border-radius:var(--radius);padding:20px;color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;box-shadow:var(--shadow-lg);min-height:188px}
     .bento-hero::before{content:'🔥';position:absolute;right:-12px;bottom:-18px;font-size:6rem;opacity:.12}
     .bento-hero-icon{font-size:2rem;margin-bottom:6px}
-    .bento-hero-val{font-family:'Baloo 2','Nunito',sans-serif;font-size:3.2rem;font-weight:600;line-height:1;letter-spacing:-.03em}
+    .bento-hero-val{font-family:'Outfit','Nunito',sans-serif;font-size:3.2rem;font-weight:600;line-height:1;letter-spacing:-.03em}
     .bento-hero-label{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.92;margin-top:2px}
     .bento-hero-sub{font-size:.74rem;opacity:.78;margin-top:8px;position:relative}
     .bento-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
     .bento-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
     .bento-tile .bt-icon{font-size:1.3rem;margin-bottom:3px}
-    .bento-tile .bt-val{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.7rem;font-weight:600;color:var(--ocean);line-height:1}
+    .bento-tile .bt-val{font-family:'Outfit','Nunito',sans-serif;font-size:1.7rem;font-weight:600;color:var(--ocean);line-height:1}
     .bento-tile .bt-label{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
     [data-theme="dark"] .bento-tile .bt-val{color:var(--sky)}
     .bento-wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:14px}
@@ -256,10 +256,10 @@
     .stat-card{background:var(--card);border-radius:var(--radius-sm);padding:16px 8px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--border);transition:transform .2s,box-shadow .2s}
     .stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
     .stat-card .icon{font-size:1.6rem;margin-bottom:5px}
-    .stat-card .value{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.5rem;font-weight:600;color:var(--ocean);line-height:1}
+    .stat-card .value{font-family:'Outfit','Nunito',sans-serif;font-size:1.5rem;font-weight:600;color:var(--ocean);line-height:1}
     .stat-card .label{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
 
-    .section-heading{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.35rem;color:var(--ocean);margin-bottom:14px;margin-top:4px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+    .section-heading{font-family:'Outfit','Nunito',sans-serif;font-size:1.35rem;color:var(--ocean);margin-bottom:14px;margin-top:4px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
     .section-heading::before{content:'';width:4px;height:1.1em;background:var(--grad-sun);border-radius:99px;flex-shrink:0}
     [data-theme="dark"] .section-heading{color:var(--sky)}
     /* Tasteful entrance for the home bento + cards */
@@ -308,7 +308,7 @@
 
     .exercise-card{background:var(--card);border-radius:var(--radius);padding:30px 24px;box-shadow:var(--shadow);margin-bottom:16px;text-align:center;border:1px solid var(--border)}
     /* ── IN-LESSON WRITING CHALLENGE ── */
-    .wc-task{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;font-weight:600;color:var(--ocean);line-height:1.3;margin-bottom:8px}
+    .wc-task{font-family:'Outfit','Nunito',sans-serif;font-size:1.3rem;font-weight:600;color:var(--ocean);line-height:1.3;margin-bottom:8px}
     [data-theme="dark"] .wc-task{color:var(--sky)}
     .wc-hint{font-size:.82rem;color:var(--muted);margin-bottom:10px}
     .wc-words{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -347,7 +347,7 @@
     .track-card-pt{background:linear-gradient(135deg,var(--coral),var(--gold))}
     .track-card-pt.active{box-shadow:0 0 0 3px var(--coral),0 8px 24px rgba(200,85,61,.22)}
     .track-card-eyebrow{font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
-    .track-card-title{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.6rem;margin-top:8px}
+    .track-card-title{font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.6rem;margin-top:8px}
     .track-card-sub{font-size:.78rem;opacity:.9;margin-top:3px}
     .track-card-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
     .track-card-chips span{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 11px;font:800 .66rem/1 'Nunito',sans-serif}
@@ -375,7 +375,7 @@
     #study-content{padding:8px 2px 30px}
     .study-intro{font-size:.9rem;line-height:1.55;color:var(--text);margin-bottom:16px;min-height:1px}
     .study-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px 22px;box-shadow:var(--shadow-lg);text-align:center;animation:pop-in .3s ease}
-    .study-k{font-family:'Baloo 2','Nunito',sans-serif;font-size:2.3rem;font-weight:600;color:var(--ocean);letter-spacing:-.02em;line-height:1.15}
+    .study-k{font-family:'Outfit','Nunito',sans-serif;font-size:2.3rem;font-weight:600;color:var(--ocean);letter-spacing:-.02em;line-height:1.15}
     [data-theme="dark"] .study-k{color:var(--sky)}
     .study-pron{font-size:.95rem;color:var(--coral);font-weight:700;margin-top:6px}
     .study-speak{margin-top:14px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:10px 22px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;box-shadow:0 3px 12px rgba(10,77,104,.25);transition:transform .15s}
@@ -399,14 +399,14 @@
     .lab-intro{background:var(--grad-glass);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;font-size:.92rem;line-height:1.55;color:var(--text);margin-bottom:16px}
     .lab-cards{display:flex;flex-direction:column;gap:12px}
     .lab-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);animation:riseIn .5s cubic-bezier(.2,.8,.2,1) both}
-    .lab-pattern{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.25rem;font-weight:600;color:var(--ocean);margin-bottom:5px;letter-spacing:-.01em}
+    .lab-pattern{font-family:'Outfit','Nunito',sans-serif;font-size:1.25rem;font-weight:600;color:var(--ocean);margin-bottom:5px;letter-spacing:-.01em}
     [data-theme="dark"] .lab-pattern{color:var(--sky)}
     .lab-explain{font-size:.85rem;color:var(--muted);margin-bottom:12px;line-height:1.45}
     select.ai-dialect-select{max-width:min(240px,100%)}
     .ai-dialect-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px;font-size:.78rem;font-weight:700;color:var(--muted)}
     .story-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
     .story-icon{font-size:2.2rem}
-    .story-title{font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;font-size:1.15rem;color:var(--ocean)}
+    .story-title{font-family:'Outfit','Nunito',sans-serif;font-weight:800;font-size:1.15rem;color:var(--ocean)}
     [data-theme="dark"] .story-title{color:var(--sky)}
     .story-sub{font-size:.8rem;color:var(--muted)}
     .story-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:10px;cursor:pointer}
@@ -502,7 +502,7 @@
     .lab-continue{width:100%;background:var(--grad-ocean);color:#fff;border:none;border-radius:14px;padding:15px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:0 4px 14px rgba(10,77,104,.28);transition:transform .2s,box-shadow .2s}
     /* ── STAGE ROADMAP ── */
     .roadmap-head{text-align:center;margin-bottom:18px}
-    .roadmap-title{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.6rem;font-weight:600;color:var(--ocean);letter-spacing:-.01em}
+    .roadmap-title{font-family:'Outfit','Nunito',sans-serif;font-size:1.6rem;font-weight:600;color:var(--ocean);letter-spacing:-.01em}
     [data-theme="dark"] .roadmap-title{color:var(--sky)}
     .roadmap-sub{font-size:.86rem;color:var(--muted);margin-top:4px}
     .stage-list{display:flex;flex-direction:column;gap:2px;margin-bottom:18px;position:relative}
@@ -527,14 +527,14 @@
     .hearts-note{display:flex;align-items:center;gap:11px;background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:13px 15px;margin-bottom:14px;font-size:.86rem;line-height:1.5}
     .hearts-note-icon{font-size:1.1rem;flex-shrink:0}
     .exercise-type-badge{display:inline-block;background:var(--bg);color:var(--muted);border-radius:99px;padding:4px 13px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:18px}
-    .exercise-word{font-family:'Baloo 2','Nunito',sans-serif;font-size:2.4rem;color:var(--ocean);font-weight:600;margin-bottom:6px;line-height:1.15;letter-spacing:-.02em}
+    .exercise-word{font-family:'Outfit','Nunito',sans-serif;font-size:2.4rem;color:var(--ocean);font-weight:600;margin-bottom:6px;line-height:1.15;letter-spacing:-.02em}
     .exercise-example{font-size:.85rem;color:var(--muted);font-style:italic;margin-bottom:20px}
     .pronunciation-guide{font-size:1rem;font-weight:800;color:var(--coral);letter-spacing:.04em;margin-bottom:10px}
     .hear-btn{background:var(--bg);border:2px solid var(--sky);color:var(--ocean);border-radius:99px;padding:7px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;margin-bottom:14px;transition:all .15s}
     .hear-btn:hover{background:var(--sky);color:#fff}
     .g-point-pron{font-size:.82rem;font-weight:800;color:var(--coral);letter-spacing:.03em;margin-bottom:3px}
     .wp-pron{font-size:.78rem;color:var(--sky);font-weight:700;letter-spacing:.03em;margin:1px 0}
-    .translation-reveal{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.8rem;color:var(--correct);font-weight:700;margin-bottom:10px}
+    .translation-reveal{font-family:'Outfit','Nunito',sans-serif;font-size:1.8rem;color:var(--correct);font-weight:700;margin-bottom:10px}
     .reveal-btn{margin-top:14px;padding:11px 28px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 14px rgba(10,77,104,.28)}
     .reveal-btn:hover{background:var(--sky)}
     .fc-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
@@ -587,8 +587,8 @@
     @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
     /* Fill in the blank */
-    .blank-sentence{font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:16px;line-height:1.6;font-family:'Baloo 2','Nunito',sans-serif}
-    .blank-input{border-bottom:3px solid var(--ocean);border-top:none;border-left:none;border-right:none;border-radius:0;background:transparent;font-family:'Baloo 2','Nunito',sans-serif;font-size:1.2rem;color:var(--ocean);font-weight:700;width:120px;text-align:center;outline:none;padding:4px 6px}
+    .blank-sentence{font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:16px;line-height:1.6;font-family:'Outfit','Nunito',sans-serif}
+    .blank-input{border-bottom:3px solid var(--ocean);border-top:none;border-left:none;border-right:none;border-radius:0;background:transparent;font-family:'Outfit','Nunito',sans-serif;font-size:1.2rem;color:var(--ocean);font-weight:700;width:120px;text-align:center;outline:none;padding:4px 6px}
 
     /* Speaking exercise */
     .speak-mic-btn{background:var(--coral);color:#fff;border:none;border-radius:50%;width:80px;height:80px;font-size:2rem;cursor:pointer;margin:14px auto;display:block;transition:all .2s;box-shadow:var(--shadow)}
@@ -635,7 +635,7 @@
     .checkpoint-review-link{display:block;width:100%;text-align:center;margin-top:10px;background:none;border:none;font-weight:700;font-size:.78rem;color:var(--muted);text-decoration:underline;cursor:pointer}
     .dc-hero{position:relative;overflow:hidden;border-radius:var(--radius);padding:22px 20px;color:#fff;background:var(--grad-sun);box-shadow:var(--shadow-coral)}
     .dc-hero-date{font-weight:800;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;opacity:.92}
-    .dc-hero-prompt{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.35rem;line-height:1.3;margin-top:10px}
+    .dc-hero-prompt{font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.35rem;line-height:1.3;margin-top:10px}
     .dc-hero-sub{font-size:.75rem;opacity:.92;margin-top:8px}
     .dc-record-btn{width:78px;height:78px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;color:#fff;background:var(--coral);box-shadow:0 8px 22px rgba(194,69,26,.34);transition:transform .15s}
     .dc-record-btn:hover{transform:scale(1.05)}
@@ -654,7 +654,7 @@
     /* ── RESULTS ── */
     .results-card{background:var(--card);border-radius:var(--radius);padding:32px 24px;box-shadow:var(--shadow);text-align:center}
     .results-emoji{font-size:3.5rem;margin-bottom:12px}
-    .results-title{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.8rem;color:var(--ocean);margin-bottom:6px}
+    .results-title{font-family:'Outfit','Nunito',sans-serif;font-size:1.8rem;color:var(--ocean);margin-bottom:6px}
     .results-sub{color:var(--muted);font-size:.9rem;margin-bottom:20px}
     .results-stats{display:flex;justify-content:center;gap:24px;margin-bottom:20px}
     .results-stat .val{font-size:2rem;font-weight:900;color:var(--ocean)}
@@ -733,7 +733,7 @@
     /* ── CONVERSATION ── */
     .convo-header{background:var(--ocean);border-radius:var(--radius);padding:16px 20px;color:#fff;display:flex;align-items:center;gap:12px;margin-bottom:12px}
     .avatar{width:46px;height:46px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
-    .convo-header h3{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.1rem;margin-bottom:1px}
+    .convo-header h3{font-family:'Outfit','Nunito',sans-serif;font-size:1.1rem;margin-bottom:1px}
     .convo-header p{font-size:.75rem;opacity:.8}
     .api-key-panel{background:var(--card);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow);margin-bottom:10px;display:flex;gap:8px;align-items:center}
     .api-key-panel label{font-size:.78rem;font-weight:700;color:var(--muted);white-space:nowrap}
@@ -869,7 +869,7 @@
     .choice-btn.wrong{animation:shake-x .4s ease}
 
     /* Floating +XP indicator */
-    .xp-float{position:fixed;left:50%;top:50%;transform:translateX(-50%);font-family:'Baloo 2','Nunito',sans-serif;font-weight:700;font-size:1.6rem;color:var(--gold);pointer-events:none;z-index:9999;animation:xp-float 1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+    .xp-float{position:fixed;left:50%;top:50%;transform:translateX(-50%);font-family:'Outfit','Nunito',sans-serif;font-weight:700;font-size:1.6rem;color:var(--gold);pointer-events:none;z-index:9999;animation:xp-float 1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 2px 8px rgba(0,0,0,.2)}
 
     /* Confetti pieces */
     .confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
@@ -916,7 +916,7 @@
     .trans-btn{flex:1;padding:11px;background:var(--ocean);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:background .2s}
     .trans-btn:hover{background:var(--sky)}
     .trans-btn:disabled{background:var(--border);color:var(--muted);cursor:default}
-    .translate-output{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;font-weight:700;color:var(--ocean);line-height:1.5;min-height:36px}
+    .translate-output{font-family:'Outfit','Nunito',sans-serif;font-size:1.3rem;font-weight:700;color:var(--ocean);line-height:1.5;min-height:36px}
     .translate-note{font-size:.78rem;color:var(--muted);font-style:italic;margin-top:8px}
 
     /* ── READING ── */
@@ -964,7 +964,7 @@
     .g-intro{font-size:.95rem;line-height:1.6;color:var(--text);margin-bottom:18px;background:var(--bg);padding:14px;border-radius:12px;border-left:3px solid var(--sky)}
     .g-point{padding:12px 0;border-bottom:1px solid var(--border)}
     .g-point-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
-    .g-point-k{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.2rem;font-weight:700;color:var(--ocean)}
+    .g-point-k{font-family:'Outfit','Nunito',sans-serif;font-size:1.2rem;font-weight:700;color:var(--ocean)}
     .g-point-e{font-size:.82rem;color:var(--muted);font-weight:700}
     .g-point-ex{font-size:.9rem;color:var(--text);font-weight:600}
     .g-point-exE{font-size:.8rem;color:var(--muted);font-style:italic}
@@ -991,7 +991,7 @@
     .story-detail-card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
     .story-line{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)}
     .story-line:last-child{border-bottom:none}
-    .story-k{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.15rem;line-height:1.7;color:var(--text);margin-bottom:6px}
+    .story-k{font-family:'Outfit','Nunito',sans-serif;font-size:1.15rem;line-height:1.7;color:var(--text);margin-bottom:6px}
     .story-word{cursor:pointer;border-radius:4px;padding:1px 2px;transition:background .15s;border-bottom:1.5px dotted var(--sky)}
     .story-word:hover,.story-word:active{background:var(--sky);color:#fff}
     .story-e{font-size:.82rem;color:var(--muted);font-style:italic;display:none}
@@ -1091,7 +1091,7 @@
 
     /* ── SHADOWING ── */
     .shadow-card{background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px;border-left:4px solid var(--coral)}
-    .shadow-k{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.2rem;font-weight:700;color:var(--ocean);margin-bottom:4px}
+    .shadow-k{font-family:'Outfit','Nunito',sans-serif;font-size:1.2rem;font-weight:700;color:var(--ocean);margin-bottom:4px}
     .shadow-e{font-size:.82rem;color:var(--muted);font-style:italic;margin-bottom:12px}
     .shadow-controls{display:flex;gap:8px;flex-wrap:wrap}
     .shadow-btn{padding:8px 14px;border:2px solid var(--border);border-radius:99px;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;transition:all .15s}
@@ -1103,7 +1103,7 @@
     /* ── VERB CONJUGATION ── */
     .verb-card{background:var(--card);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:8px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-left:4px solid var(--sky);transition:transform .15s}
     .verb-card:hover{transform:translateX(3px)}
-    .verb-inf{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.1rem;font-weight:700;color:var(--ocean)}
+    .verb-inf{font-family:'Outfit','Nunito',sans-serif;font-size:1.1rem;font-weight:700;color:var(--ocean)}
     .verb-meaning{font-size:.85rem;color:var(--muted);margin-left:6px}
     .conj-block{margin-bottom:16px}
     .conj-tense{font-weight:800;font-size:.82rem;color:var(--coral);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;padding-bottom:4px;border-bottom:2px solid var(--border)}
@@ -1276,7 +1276,7 @@
     /* Display type: Fraunces is characterful, so give it tighter tracking
        and let size do the work rather than weight alone. */
     h1,h2,h3,.hb-title,.s-title,.path-name,.lesson-title{
-      font-family:'Baloo 2','Nunito',sans-serif;
+      font-family:'Outfit','Nunito',sans-serif;
       letter-spacing:-.021em;
       font-optical-sizing:auto;
     }
@@ -1313,7 +1313,7 @@
     @keyframes tide-swell{0%{background-position:-70% 0}100%{background-position:170% 0}}
 
     /* Level badge: squarer than the cards so it reads as a marker, not a button. */
-    .level-mark{border-radius:14px;font-family:'Baloo 2','Nunito',sans-serif;
+    .level-mark{border-radius:14px;font-family:'Outfit','Nunito',sans-serif;
       letter-spacing:-.03em;box-shadow:0 4px 14px color-mix(in srgb, var(--ocean) 22%, transparent)}
 
     /* Anyone who has asked their system to calm down gets a calm interface. */
@@ -1372,7 +1372,7 @@
     #app-header,html[data-lang="portuguese"] #app-header{background:var(--bg);background-image:none;color:var(--text);box-shadow:none;border-bottom:1px solid var(--border)}
     #app-header::after,html[data-lang="portuguese"] #app-header::after,
     html[data-lang="portuguese"][data-theme="dark"] #app-header::after{display:none}
-    .logo{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;color:var(--text);letter-spacing:-.01em}
+    .logo{font-family:'Outfit','Nunito',sans-serif;font-weight:600;color:var(--text);letter-spacing:-.01em}
     .stat-chip{background:var(--card);border:1px solid var(--border);color:var(--text);backdrop-filter:none;-webkit-backdrop-filter:none}
     .icon-btn{background:var(--card);border:1px solid var(--border);color:var(--text)}
     .icon-btn:hover{background:var(--sand)}
@@ -1395,7 +1395,7 @@
     .bottom-nav-btn.active .bnav-label{font-weight:700}
 
     /* Type: Fraunces for headings and big numbers */
-    h1,h2,h3,.hb-title,.s-title,.path-name,.lesson-title,.section-heading{font-family:'Baloo 2','Nunito',sans-serif;letter-spacing:-.01em;font-weight:600}
+    h1,h2,h3,.hb-title,.s-title,.path-name,.lesson-title,.section-heading{font-family:'Outfit','Nunito',sans-serif;letter-spacing:-.01em;font-weight:600}
     .section-heading{color:var(--text)}
     .section-heading::before{display:none}
     [data-theme="dark"] .section-heading{color:var(--text)}
@@ -1427,12 +1427,12 @@
     .bento-hero{background:color-mix(in srgb,var(--coral) 13%,var(--card));color:var(--text);
       border:1px solid color-mix(in srgb,var(--coral) 26%,var(--border));box-shadow:none}
     .bento-hero::before{opacity:.07}
-    .bento-hero-val{font-family:'Baloo 2','Nunito',sans-serif;font-weight:700;color:var(--coral)}
+    .bento-hero-val{font-family:'Outfit','Nunito',sans-serif;font-weight:700;color:var(--coral)}
     .bento-hero-label{color:var(--text);opacity:1}
     .bento-hero-sub{color:var(--muted);opacity:1}
     .bento-tile{box-shadow:none}
     .bento-tile:hover{box-shadow:var(--shadow)}
-    .bento-tile .bt-val{font-family:'Baloo 2','Nunito',sans-serif;font-weight:700}
+    .bento-tile .bt-val{font-family:'Outfit','Nunito',sans-serif;font-weight:700}
     [data-theme="dark"] .bento-tile .bt-val{color:var(--sky)}
 
     /* Continue card: ocean, with the asymmetric island corner */
@@ -1442,7 +1442,7 @@
     .daily-card.path-card{background:var(--ocean);color:#FFFFFF;border:none;border-radius:28px 28px 28px 8px;padding:20px;
       flex-direction:column;align-items:stretch;gap:14px}
     .daily-card.path-card .d-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
-    .daily-card.path-card .d-title{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.4rem;font-weight:600;line-height:1.2}
+    .daily-card.path-card .d-title{font-family:'Outfit','Nunito',sans-serif;font-size:1.4rem;font-weight:600;line-height:1.2}
     .daily-card.path-card .d-sub{color:rgba(255,255,255,.78);margin-top:2px}
     .daily-card.path-card .d-track{height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:14px}
     .daily-card.path-card .d-fill{height:8px;border-radius:4px;background:var(--gold)}
@@ -1469,7 +1469,7 @@
     /* Word of the day */
     .wotd-card{background:var(--card)}
     .wotd-label{color:var(--coral)}
-    .wotd-word{font-family:'Baloo 2','Nunito',sans-serif;color:var(--text);font-size:1.35rem}
+    .wotd-word{font-family:'Outfit','Nunito',sans-serif;color:var(--text);font-size:1.35rem}
     .wotd-play{background:var(--ocean);border:none;color:#FFFFFF}
 
     /* Buttons: solid ocean for action, terracotta for "next" */
@@ -1532,7 +1532,7 @@
     .phrase-cat-header::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--cat,var(--ocean));flex:none}
     .phrase-cat-header:hover{background:var(--sand)}
     .lesson-card::before{height:3px;opacity:.9}
-    .settings-title{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600}
+    .settings-title{font-family:'Outfit','Nunito',sans-serif;font-weight:600}
 
     /* ── CONTROLS: one system across every screen ──
        primary   = solid ocean, white text, 14px corners
@@ -1630,7 +1630,7 @@
     .flow-count.all{color:var(--ok-fg,var(--correct));background:var(--ok-bg,transparent)}
     .flow-step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:9px;padding:11px 0;border-top:1px solid var(--border)}
     .flow-step:first-of-type{border-top:none}
-    .flow-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 .82rem/1 'Baloo 2','Nunito',sans-serif;
+    .flow-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 .82rem/1 'Outfit','Nunito',sans-serif;
       background:color-mix(in srgb,var(--ocean) 10%,var(--card));color:var(--accent-text,var(--ocean))}
     .flow-step.done .flow-n{background:var(--ok-bg,#DDF3E4);color:var(--ok-fg,#1B7A3E)}
     .flow-n .ic{width:15px;height:15px;stroke-width:2.6}
@@ -1675,7 +1675,7 @@
     .ts-body .chat-tools-row{gap:12px}
     .ts-body .difficulty-dial{flex:1;min-width:140px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
     .ts-body .difficulty-dial .voice-select{width:100%}
-    .talk-main .chat-label{font:600 1.02rem/1.2 'Baloo 2','Nunito',sans-serif;color:var(--text)}
+    .talk-main .chat-label{font:600 1.02rem/1.2 'Outfit','Nunito',sans-serif;color:var(--text)}
     [data-theme="dark"] .talk-main .chat-label{color:var(--text)}
     .talk-main .challenge-btn{margin-left:auto}
     .talk-main .scenario-chips{padding-bottom:2px;scroll-snap-type:x proximity}
@@ -1853,7 +1853,7 @@
       --edge:#D3DEE2; --ground:rgba(19,48,61,.22);
       --shadow:0 1px 2px rgba(19,48,61,.05),0 6px 18px -10px rgba(19,48,61,.22);
       --shadow-lg:0 2px 6px rgba(19,48,61,.06),0 18px 40px -16px rgba(19,48,61,.30);
-      --display:'Baloo 2','Nunito',sans-serif;
+      --display:'Outfit','Nunito',sans-serif;
       --r-lg:22px; --r-md:16px; --r-sm:12px;
     }
     html[data-lang="portuguese"]{--bg:#F2F5F8;--card:#FFFFFF;--cream:#FFFFFF;--white:#FFFFFF;--border:#DCE3EC;--line:#DCE3EC;--edge:#D2DBE6;--nav:rgba(255,255,255,.96)}
@@ -2121,6 +2121,73 @@
     .path-locked .path-status,.stage-item.locked .stage-dot,.stage-item.locked .stage-icon{opacity:.6}
     .challenge-btn,.tip-chip,.font-btn,.api-save-btn,.wotd-play{min-height:40px}
     .chat-input{min-height:44px}
+
+    /* ══════════════════════════════════════════════════════════════════
+       ISLAND MODERN (0.11) — the warm island palette back (sand ground,
+       cream cards, ocean, island sun, terracotta), Outfit headings, a Home
+       header painted with a different island each time the app opens,
+       lesson cards led by painted scenes, and a floating tab bar.
+       ══════════════════════════════════════════════════════════════════ */
+    html:not([data-theme="dark"]){
+      --bg:#FBF4EA; --card:#FFFDF8; --cream:#FFFDF8; --white:#FFFDF8; --sand:#F3EADD;
+      --border:#EADFCF; --line:#EADFCF; --edge:#E3D4BD; --text:#1E2A33; --muted:#6A5F55;
+      --nav:rgba(255,253,248,.96);
+    }
+    html:not([data-theme="dark"]):not([data-lang="portuguese"]) body::before{
+      background:
+        radial-gradient(ellipse 70% 40% at 10% 0%, rgba(242,179,61,.22), transparent 55%),
+        radial-gradient(ellipse 100% 55% at 100% 100%, rgba(200,85,61,.12), transparent 60%),
+        radial-gradient(ellipse 95% 55% at 0% 96%, rgba(10,77,104,.10), transparent 62%),
+        linear-gradient(180deg, #FBF4EA 0%, #F8F0E4 55%, #EEF3F1 100%)}
+    html:not([data-theme="dark"]),html:not([data-theme="dark"]) body{background:var(--bg)}
+    html:not([data-theme="dark"]) body{background:transparent}
+
+    /* Home header: the painted place, darkened on the left so the greeting reads */
+    .home-hero{--shade:10,77,104;position:relative;margin:-20px -14px 0;padding:28px 22px 72px;min-height:206px;box-sizing:border-box;
+      border-radius:0 0 32px 32px;color:#FFFFFF;overflow:hidden;
+      background:linear-gradient(100deg,rgba(var(--shade),.95) 0%,rgba(var(--shade),.82) 55%,rgba(var(--shade),.15) 90%),
+        linear-gradient(180deg,rgba(var(--shade),.4) 0%,rgba(var(--shade),0) 42%),
+        var(--hero-img,none) right 62%/cover no-repeat,rgb(var(--shade))}
+    html[data-lang="portuguese"] .home-hero{--shade:27,58,107}
+    .home-hero h2,[data-theme="dark"] .home-hero h2{color:#FFFFFF;font-family:'Outfit','Nunito',sans-serif;font-weight:700;font-size:2rem;max-width:12em;text-shadow:0 1px 10px rgba(0,0,0,.25)}
+    .home-hero p,[data-theme="dark"] .home-hero p{color:#FFFFFF;max-width:15em;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+    .home-hero + .home-stats{position:relative;z-index:1;margin-top:-50px}
+    .home-stats .hs-chip{box-shadow:0 14px 30px -16px rgba(6,47,66,.45),0 3px 0 var(--edge)}
+
+    /* Continue card: white, with the lesson's painted scene and the island-sun button */
+    .daily-card.path-card{--edge:#E3D4BD}
+    [data-theme="dark"] .daily-card.path-card{--edge:#0B1418}
+    .daily-card.path-card,[data-theme="dark"] .daily-card.path-card{background:var(--card);color:var(--text);border:1px solid var(--border);
+      box-shadow:0 3px 0 var(--edge),0 16px 32px -20px rgba(6,47,66,.45)}
+    .daily-card.path-card .d-eyebrow{color:var(--coral)}
+    .daily-card.path-card .d-sub{color:var(--muted)}
+    .daily-card.path-card .d-track{background:color-mix(in srgb,var(--ocean) 14%,var(--border))}
+    .daily-card.path-card .d-fill{background:var(--lagoon,var(--ocean))}
+    .daily-card.path-card .d-scene{width:72px;height:72px;border-radius:20px;overflow:hidden;background:var(--sand);box-shadow:0 3px 0 var(--edge)}
+    .d-scene .scene-img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
+    [data-theme="dark"] .daily-card.path-card .d-eyebrow{color:#F0A08A}
+    [data-theme="dark"] .daily-card.path-card .d-fill{background:var(--sky)}
+
+    /* Lesson cards lead with their painted scene */
+    .lesson-card{border-radius:22px}
+    .lesson-card .lesson-banner{display:block;margin:-16px -15px 12px;width:calc(100% + 30px);aspect-ratio:3/2;
+      border-radius:21px 21px 0 0;overflow:hidden;background:var(--sand)}
+    .lesson-banner .scene-img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+    .lesson-card .done-badge{z-index:2}
+
+    /* Floating tab bar */
+    #bottom-nav,[data-theme="dark"] #bottom-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;width:auto;
+      border:1px solid var(--border);border-radius:24px;padding:6px;gap:2px;background:var(--nav);
+      box-shadow:0 14px 32px -12px rgba(6,47,66,.38)}
+    #main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+    body.nav-collapsed #main{padding-bottom:20px}
+    .bottom-nav-btn{border-radius:18px;padding:7px 2px 6px;min-height:52px}
+    .bottom-nav-btn.active,[data-theme="dark"] .bottom-nav-btn.active{background:var(--ocean);color:#FFFFFF}
+    .bottom-nav-btn.active .bnav-icon,[data-theme="dark"] .bottom-nav-btn.active .bnav-icon{background:transparent;color:#FFFFFF}
+    [data-theme="dark"] .bottom-nav-btn.active{background:#0E5878}
+    @media (min-width:900px){
+      #bottom-nav,[data-theme="dark"] #bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100vw - 32px))}
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js" integrity="sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+" crossorigin="anonymous"></script>
 </head>
@@ -2284,7 +2351,7 @@
       </div>
     </div>
     <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;text-align:center">
-      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;color:var(--accent-text);font-size:calc(var(--fs, 1rem) * 1.7)">sodadi</div>
+      <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;color:var(--accent-text);font-size:calc(var(--fs, 1rem) * 1.7)">sodadi</div>
       <div style="font-weight:800;letter-spacing:.05em;color:var(--coral);margin-top:6px;font-size:calc(var(--fs, 1rem) * .68)">/so·DA·di/</div>
       <div style="font-weight:700;margin-top:12px;font-size:calc(var(--fs, 1rem) * .9)">a deep longing for someone absent</div>
       <div style="font-style:italic;color:var(--muted);margin-top:8px;font-size:calc(var(--fs, 1rem) * .78)">N ten sodadi di nha mãi.</div>
@@ -2346,7 +2413,7 @@
 
   <!-- HOME -->
   <div id="screen-home" class="screen active">
-    <div class="home-hello">
+    <div class="home-hello home-hero" id="home-hero">
       <h2 id="greeting-text">Bon dia! 👋</h2>
       <p id="hero-sub">Continue your Cape Verdean Creole journey</p>
     </div>
@@ -2444,7 +2511,7 @@
   <div id="screen-sentencelab" class="screen">
     <div class="exercise-header">
       <button class="back-btn" onclick="exitExercise()">←</button>
-      <div style="font-weight:800;color:var(--accent-text);font-family:'Baloo 2','Nunito',sans-serif" id="lab-title">Sentence Lab</div>
+      <div style="font-weight:800;color:var(--accent-text);font-family:'Outfit','Nunito',sans-serif" id="lab-title">Sentence Lab</div>
     </div>
     <div id="sentencelab-content"></div>
   </div>
@@ -3893,7 +3960,7 @@ function renderLanguageTrack() {
   if (preview) {
     preview.innerHTML = `
       <div class="checkpoint-topics-label">Preview</div>
-      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.4rem;color:var(--accent-text);margin-top:8px">sodadi</div>
+      <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.4rem;color:var(--accent-text);margin-top:8px">sodadi</div>
       <div style="font-size:.85rem;margin-top:6px">a deep longing for someone absent</div>
       ${both ? `<div style="font-size:.85rem;color:var(--ocean-2);margin-top:3px">saudade · <span style="color:var(--muted)">substantivo feminino</span></div>` : ''}
     `;
@@ -3938,6 +4005,7 @@ function applyLanguageChrome() {
   // Drives the whole visual theme — Kriolu keeps the Atlantic island palette,
   // Portuguese switches to azulejo blue, terracotta and limestone light.
   document.documentElement.setAttribute('data-lang', currentLang());
+  applyHeroScene();
   const mark = document.querySelector('.logo-mark');
   if (mark) mark.innerHTML = LOGO_MARK[currentLang()] || LOGO_MARK.kriolu;
   const logo = document.querySelector('.logo-text');
@@ -4097,6 +4165,49 @@ function art(icon, cls) {
   const s = ART[icon] ? icon : subjectOf(icon);
   return `<span class="art${cls ? ' ' + cls : ''}" aria-hidden="true"><img src="img/art/${s}.webp" alt="" width="176" height="176" loading="lazy" decoding="async"></span>`;
 }
+// scene('🍲'): the painted lesson scene for a subject (img/scenes/lessons/<subject>.webp),
+// wide, for lesson-card banners and the Continue card; art() stays for small icons
+function scene(icon, cls) {
+  const s = ART[icon] ? icon : subjectOf(icon);
+  return `<img class="scene-img${cls ? ' ' + cls : ''}" src="img/scenes/lessons/${s}.webp" alt="" width="640" height="427" loading="lazy" decoding="async">`;
+}
+// ── HOME HEADER SCENE ── a different painted place each time the app opens, from the
+// course's own set: Cape Verde islands for Kriolu, Lisbon for Portuguese. Never the same
+// scene twice in a row; the stored value only says what to skip, the pick is always from the list.
+const HERO_SCENES = {
+  kriolu: ['santoantao', 'saovicente', 'santaluzia', 'saonicolau', 'sal', 'boavista', 'maio', 'santiago', 'fogo', 'brava', 'beach'],
+  portuguese: ['lisboa'],
+};
+const heroSceneNow = {};
+function heroScene(lang) {
+  if (heroSceneNow[lang]) return heroSceneNow[lang];
+  const pool = HERO_SCENES[lang] || HERO_SCENES.kriolu;
+  const key = 'kriolu_hero_last_' + lang;
+  let last = null;
+  try { last = localStorage.getItem(key); } catch (e) {}
+  const choices = pool.length > 1 ? pool.filter(s => s !== last) : pool;
+  const pick = choices[Math.floor(Math.random() * choices.length)];
+  try { localStorage.setItem(key, pick); } catch (e) {}
+  return (heroSceneNow[lang] = pick);
+}
+function applyHeroScene() {
+  const el = document.getElementById('home-hero');
+  if (!el) return;
+  const lang = currentLang();
+  el.dataset.scene = heroScene(lang);
+  el.style.setProperty('--hero-img', `url("img/scenes/places/${heroScene(lang)}.webp")`);
+}
+// The Android app (and an installed web app) usually resumes rather than reloads, so
+// coming back after five minutes or more counts as opening the app again: next scene.
+let heroHiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { heroHiddenAt = Date.now(); return; }
+  if (heroHiddenAt && Date.now() - heroHiddenAt >= 5 * 60 * 1000) {
+    delete heroSceneNow[currentLang()];
+    applyHeroScene();
+  }
+  heroHiddenAt = 0;
+});
 // Marks on the learning path: done, next, open, locked
 const PATH_MARK = {
   done: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" style="fill:currentColor;stroke:none"/><path d="m7.8 12.3 2.9 2.9 5.5-5.7" style="stroke:#FFFDF8;stroke-width:2.2"/></svg>',
@@ -4932,8 +5043,8 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v203';
-const APP_VERSION = '0.10.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v204';
+const APP_VERSION = '0.11.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -5941,7 +6052,7 @@ function renderLessonCard(lesson) {
   const badge = bestPct >= 80 ? `<div class="done-badge">✓</div>` : '';
   return `<div class="lesson-card" onclick="startLesson('${lesson.id}')">
     ${badge}
-    <div class="lesson-icon">${art(lesson.icon)}</div>
+    <div class="lesson-banner" aria-hidden="true">${scene(lesson.icon)}</div>
     <div class="lesson-title">${lesson.title}</div>
     <div class="lesson-sub">${lesson.titleKriolu}</div>
     <div class="lc-foot">
@@ -6088,7 +6199,7 @@ function updateHomeStats() {
   // lessons that exist, which is a different and much more alarming number.
   const totalLessons = PATH_ORDER.length;
   document.getElementById('stat-lessons').innerHTML =
-    doneCount + `<span style="font-size:.85em;font-weight:700;color:var(--muted)"> / ${totalLessons}</span>`;
+    doneCount + `<span style="font-size:max(12px,.85em);font-weight:700;color:var(--muted)"> / ${totalLessons}</span>`;
   document.getElementById('stat-words').textContent = state.masteredWords;
   try { const c = strengthCounts(), n = c.reduce((a, b) => a + b, 0) - c[STRENGTH_TOP]; const el = document.getElementById('strengthen-home-sub'); if (el) el.textContent = n ? `${n} word${n === 1 ? '' : 's'} still building · ${c[STRENGTH_TOP]} strong` : 'Make the words you have started learning stick'; } catch (e) {}
 
@@ -6160,7 +6271,7 @@ function renderHomeExtras() {
       const lesson = LESSONS.find(l => l.id === nextId);
       const idx = PATH_ORDER.indexOf(nextId) + 1;
       cards += `<div class="daily-card path-card">
-        <div class="d-top"><div class="d-art" aria-hidden="true">${art(lesson.icon)}</div>
+        <div class="d-top"><div class="d-art d-scene" aria-hidden="true">${scene(lesson.icon)}</div>
           <div><div class="d-eyebrow">Up next on your path</div><div class="d-title">${escapeHTML(lesson.title)}</div>
           <div class="d-sub">${lesson.titleKriolu ? escapeHTML(lesson.titleKriolu) + ' · ' : ''}lesson ${idx} of ${PATH_ORDER.length}</div></div></div>
         <div class="d-track" aria-hidden="true"><div class="d-fill" style="width:${Math.max(3, Math.round(idx / PATH_ORDER.length * 100))}%"></div></div>
@@ -11980,7 +12091,7 @@ function openDictWord(k) {
   detail.innerHTML = `
     <button class="back-btn" style="margin-bottom:14px" onclick="closeDictWord()">←</button>
     <div class="grammar-detail-card" style="text-align:center">
-      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:2.2rem;color:var(--accent-text)">${escapeHTML(v.k)}</div>
+      <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:2.2rem;color:var(--accent-text)">${escapeHTML(v.k)}</div>
       <div style="font-size:.95rem;color:var(--muted);margin-top:6px">${escapeHTML(v.e)}</div>
       <button style="display:inline-flex;align-items:center;gap:8px;margin-top:15px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:12px 22px;font:800 .8rem/1 'Nunito',sans-serif;box-shadow:0 4px 14px rgba(10,77,104,.28);cursor:pointer" onclick="userHasInteracted=true;speakText('${escapeJS(v.k)}',this)">🔊 Play</button>
       ${v.ex ? `<div style="background:var(--bg);border-radius:14px;padding:14px;margin-top:18px;text-align:left">
@@ -12871,7 +12982,7 @@ function showSyncConflictDialog(cloudStateJson, updatedAt) {
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px';
   overlay.innerHTML = `
     <div style="background:var(--card);border-radius:var(--radius);padding:22px;max-width:360px;width:100%;box-shadow:var(--shadow-lg)">
-      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.1rem;color:var(--accent-text)">Two versions of your progress</div>
+      <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.1rem;color:var(--accent-text)">Two versions of your progress</div>
       <div style="font-size:.82rem;color:var(--muted);margin-top:8px;line-height:1.5">This device has progress, and your account already has different progress (last synced ${escapeHTML(new Date(updatedAt).toLocaleDateString())}). Pick which one to keep — the other will be replaced.</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
         <button class="due-btn" onclick="resolveSyncConflict('device')">Keep this device — ${state.xp || 0} XP · ${state.streak || 0} day streak</button>
@@ -13031,7 +13142,7 @@ async function renderCommunity() {
     ${filter === 'all' || filter === 'proverbs' ? `
     <div style="position:relative;overflow:hidden;border-radius:var(--radius);padding:18px;color:#fff;background:var(--grad-sun);box-shadow:var(--shadow-coral);margin-bottom:13px">
       <div style="font:800 .8125rem/1.2 'Nunito',sans-serif;opacity:.9">Proverb of the day</div>
-      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.15rem;line-height:1.3;margin-top:9px">${escapeHTML(pv.k)}</div>
+      <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.15rem;line-height:1.3;margin-top:9px">${escapeHTML(pv.k)}</div>
       <div style="font-size:.75rem;opacity:.92;font-style:italic;margin-top:5px">${escapeHTML(pv.e)}</div>
       <button style="margin-top:12px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:8px 16px;min-height:40px;font:800 .8125rem/1 'Nunito',sans-serif;color:#fff;cursor:pointer" onclick="userHasInteracted=true;speakText('${escapeJS(pv.k)}',this)">▶ Play</button>
     </div>` : ''}
@@ -13059,7 +13170,7 @@ async function renderCommunity() {
       <div style="width:52px;height:52px;flex:none;border-radius:14px;background:repeating-linear-gradient(135deg,var(--bg) 0 7px,var(--card) 7px 14px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.3rem">🎵</div>
       <div style="flex:1;min-width:0">
         <div style="font:800 .8125rem/1.2 'Nunito',sans-serif;color:var(--muted)">This week's playlist</div>
-        <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:.95rem;color:var(--accent-text);margin-top:3px">Learn songs & lyrics</div>
+        <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:.95rem;color:var(--accent-text);margin-top:3px">Learn songs & lyrics</div>
         <div style="font-size:.7rem;color:var(--muted);margin-top:1px">${MUSIC_VOCAB.length} key words from Cape Verdean music</div>
       </div>
       <div style="font-size:1rem;color:var(--ocean-2)">›</div>
@@ -14490,7 +14601,7 @@ function openVerb(inf) {
     <button class="back-btn" style="margin-bottom:14px" onclick="renderVerbList()">←</button>
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-        <div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.6rem;color:var(--accent-text);font-weight:700">${escapeHTML(verb.inf)}</div>
+        <div style="font-family:'Outfit','Nunito',sans-serif;font-size:1.6rem;color:var(--accent-text);font-weight:700">${escapeHTML(verb.inf)}</div>
         <button class="speak-btn" style="margin:0;font-size:1.1rem" onclick="userHasInteracted=true;speakText('${escapeJS(verb.inf)}',this)">🔊</button>
       </div>
       <div style="font-size:.9rem;color:var(--muted);font-style:italic;margin-bottom:18px">${escapeHTML(verb.e)}</div>
@@ -14531,7 +14642,7 @@ function openWritingPrompt(i) {
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
         <div style="font-size:2rem">${art(p.icon)}</div>
-        <div><div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${p.title}</div>
+        <div><div style="font-family:'Outfit','Nunito',sans-serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${p.title}</div>
         <span class="s-level level-${p.level}">${p.level}</span></div>
       </div>
       <div class="g-intro">📝 ${escapeHTML(p.task)}</div>
@@ -14638,7 +14749,7 @@ function openGrammar(id) {
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <div style="font-size:2.2rem">${art(g.icon)}</div>
-        <div><div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.4rem;color:var(--accent-text);font-weight:700">${g.title}</div>
+        <div><div style="font-family:'Outfit','Nunito',sans-serif;font-size:1.4rem;color:var(--accent-text);font-weight:700">${g.title}</div>
         <div style="font-size:.82rem;color:var(--muted)">${g.sub}</div></div>
       </div>
       <div class="g-intro">${escapeHTML(g.intro)}</div>
@@ -14678,7 +14789,7 @@ function openGrammar(id) {
 
 let dlgPlaying = false;
 function renderDialogueCards() {
-  return `<div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.1rem;color:var(--text);margin:4px 0 10px">Dialogues — listen and answer</div>`
+  return `<div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.1rem;color:var(--text);margin:4px 0 10px">Dialogues — listen and answer</div>`
     + DIALOGUES.map(d => {
       const done = (state.dialoguesDone || []).includes(d.id);
       const opener = DLG_LONGFORM_IDS.includes(d.id) ? `openLongform('${d.id}')` : `openDialogue('${d.id}')`;
@@ -15465,7 +15576,7 @@ function openListening(id) {
   det.style.display = 'block';
   det.innerHTML = `
     <button class="back-btn" style="margin-bottom:14px" onclick="stopListeningExercise();renderListeningList()">←</button>
-    <h2 style="font-family:'Baloo 2','Nunito',sans-serif;margin:0 0 4px">${art(l.icon || '🎧')} ${l.title}</h2>
+    <h2 style="font-family:'Outfit','Nunito',sans-serif;margin:0 0 4px">${art(l.icon || '🎧')} ${l.title}</h2>
     <div style="font-size:.82rem;color:var(--muted);margin-bottom:4px">${l.titleE} · ${l.level}</div>
     <div style="font-size:.85rem;margin-bottom:14px">${l.intro || ''}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
@@ -15596,7 +15707,7 @@ function openShadow(id) {
     <button class="back-btn" style="margin-bottom:14px" onclick="renderShadowList()">←</button>
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
       <div style="font-size:2rem">${art(set.icon)}</div>
-      <div><div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${set.title}</div>
+      <div><div style="font-family:'Outfit','Nunito',sans-serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${set.title}</div>
       <span class="s-level level-${set.level}">${set.level}</span></div>
     </div>
     <div style="font-size:.78rem;color:var(--muted);margin-bottom:16px">For each phrase: tap ▶ to listen, then tap 🎤 and repeat it out loud. Match the rhythm and speed you hear.</div>
@@ -15832,7 +15943,7 @@ function openStory(id) {
     <div class="story-detail-card">
       <div class="story-cover">${art(story.icon)}</div>
       <div style="text-align:center;margin-top:10px">
-        <div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.4rem;color:var(--accent-text);font-weight:700">${story.title}</div>
+        <div style="font-family:'Outfit','Nunito',sans-serif;font-size:1.4rem;color:var(--accent-text);font-weight:700">${story.title}</div>
         <div style="font-size:.82rem;color:var(--muted);font-style:italic">${story.titleE}</div>
       </div>
       <div class="story-player">
@@ -16466,7 +16577,7 @@ function setupAppBackButton() {
 function bootFailed(e) {
   const main = document.getElementById('main') || document.body;
   main.innerHTML = `<div style="text-align:center;padding:56px 24px;color:var(--muted)">
-    <div style="font:600 1.25rem 'Baloo 2','Nunito',sans-serif;color:var(--text);margin-bottom:8px">Couldn't load your course</div>
+    <div style="font:600 1.25rem 'Outfit','Nunito',sans-serif;color:var(--text);margin-bottom:8px">Couldn't load your course</div>
     <div style="font-size:.9rem;line-height:1.5;margin-bottom:20px">Check your connection and try again. A course you have opened before works offline.</div>
     <button class="due-btn" onclick="location.reload()">Try again</button></div>`;
 }
