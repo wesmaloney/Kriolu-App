@@ -40,7 +40,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet" />
   <style>
     /* ── THEME VARIABLES ── */
     :root {
@@ -101,7 +101,7 @@
     .exercise-word,.blank-sentence,.study-word,.choice-btn,.path-name,.lesson-title,
     .phrase-kriolu,.phrase-english,.s-title,.hb-title{overflow-wrap:anywhere}
     html{font-size:var(--fs)}
-    body{font-family:'DM Sans',sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;transition:color .3s;-webkit-font-smoothing:antialiased}
+    body{font-family:'Nunito',sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;transition:color .3s;-webkit-font-smoothing:antialiased}
     /* Page background — the original island glow artwork, painted on a FIXED
        pseudo-element so body never needs background-attachment:fixed (which
        breaks composited scrolling on Android Chrome). */
@@ -141,7 +141,7 @@
     [data-theme="dark"] #app-header::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q 15 0 30 6 T 60 6 T 90 6 T 120 6 L 120 10 Z' fill='%230A1119'/%3E%3C/svg%3E")}
     @keyframes wave-drift{from{background-position-x:0}to{background-position-x:240px}}
     @media (prefers-reduced-motion: reduce){#app-header::after{animation:none}}
-    .logo{font-family:'Fraunces',Georgia,serif;font-size:clamp(.95rem,4.5vw,1.5rem);font-weight:600;display:flex;align-items:center;gap:7px;cursor:pointer;letter-spacing:-.01em;
+    .logo{font-family:'Baloo 2','Nunito',sans-serif;font-size:clamp(.95rem,4.5vw,1.5rem);font-weight:600;display:flex;align-items:center;gap:7px;cursor:pointer;letter-spacing:-.01em;
       min-width:0;flex:0 1 auto;overflow:hidden;white-space:nowrap}
     .logo .logo-text{flex:0 0 auto;overflow:hidden;text-overflow:ellipsis}
     .logo .logo-mark{flex-shrink:0}
@@ -165,9 +165,9 @@
     /* ── BOTTOM NAV ── */
     #bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:150;display:flex;background:rgba(255,255,255,.92);border-top:1px solid var(--border);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);padding-bottom:env(safe-area-inset-bottom)}
     [data-theme="dark"] #bottom-nav{background:rgba(20,30,38,.92)}
-    .bottom-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;background:none;border:none;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif}
+    .bottom-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;background:none;border:none;cursor:pointer;color:var(--muted);font-family:'Nunito',sans-serif}
     .bnav-icon{font-size:1.15rem;line-height:1;opacity:.5}
-    .bnav-label{font:800 .62rem/1 'DM Sans',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+    .bnav-label{font:800 .62rem/1 'Nunito',sans-serif;letter-spacing:.05em;text-transform:uppercase}
     .bottom-nav-btn.active{color:var(--ocean)}
     .bottom-nav-btn.active .bnav-icon{opacity:1}
     [data-theme="dark"] .bottom-nav-btn.active{color:var(--sky)}
@@ -185,13 +185,13 @@
     #settings-panel.open{display:flex;align-items:flex-end}
     .settings-sheet{background:var(--card);border-radius:24px 24px 0 0;padding:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom));width:100%;max-width:780px;margin:0 auto;animation:slideUp .25s ease;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
     @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
-    .settings-title{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;color:var(--ocean);margin-bottom:20px}
+    .settings-title{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;color:var(--ocean);margin-bottom:20px}
     .profile-header{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
-    .profile-avatar{width:50px;height:50px;flex:none;border-radius:50%;background:var(--grad-ocean);color:#fff;display:flex;align-items:center;justify-content:center;font:800 1.1rem/1 'DM Sans',sans-serif}
+    .profile-avatar{width:50px;height:50px;flex:none;border-radius:50%;background:var(--grad-ocean);color:#fff;display:flex;align-items:center;justify-content:center;font:800 1.1rem/1 'Nunito',sans-serif}
     .profile-info{flex:1;min-width:0}
-    .profile-name{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.05rem;color:var(--text)}
+    .profile-name{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.05rem;color:var(--text)}
     .profile-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
-    .profile-edit-btn{flex:none;background:var(--bg);border:1px solid var(--border);color:var(--ocean);border-radius:99px;padding:7px 13px;font:800 .7rem/1 'DM Sans',sans-serif;cursor:pointer}
+    .profile-edit-btn{flex:none;background:var(--bg);border:1px solid var(--border);color:var(--ocean);border-radius:99px;padding:7px 13px;font:800 .7rem/1 'Nunito',sans-serif;cursor:pointer}
     .setting-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
     .setting-row:last-child{border-bottom:none}
     .setting-label{font-weight:700;font-size:.9rem}
@@ -203,15 +203,15 @@
     .toggle-switch input:checked+.toggle-slider{background:var(--ocean)}
     .toggle-switch input:checked+.toggle-slider::before{transform:translateX(18px)}
     .font-btns{display:flex;gap:8px}
-    .font-btn{padding:6px 14px;border:2px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer;transition:all .15s}
+    .font-btn{padding:6px 14px;border:2px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;transition:all .15s}
     .font-btn.active,.font-btn:hover{border-color:var(--ocean);color:var(--ocean)}
-    .close-settings{width:100%;padding:12px;margin-top:16px;background:var(--ocean);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:1rem;cursor:pointer}
+    .close-settings{width:100%;padding:12px;margin-top:16px;background:var(--ocean);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer}
 
     /* ── HOME ── */
     .welcome-banner{background:var(--grad-ocean);border-radius:var(--radius);padding:24px 26px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
     .welcome-banner::before{content:'';position:absolute;top:-40%;right:-10%;width:60%;height:160%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);pointer-events:none}
     .welcome-banner::after{content:'🌊';position:absolute;right:18px;bottom:-8px;font-size:4.4rem;opacity:.16}
-    .welcome-banner h2{font-family:'Fraunces',Georgia,serif;font-size:1.55rem;margin-bottom:3px;font-weight:600;letter-spacing:-.01em;position:relative}
+    .welcome-banner h2{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.55rem;margin-bottom:3px;font-weight:600;letter-spacing:-.01em;position:relative}
     .welcome-banner p{opacity:.88;font-size:.9rem;margin-bottom:16px;position:relative}
     .xp-bar-wrap{background:rgba(255,255,255,.2);border-radius:99px;height:9px;overflow:hidden}
     .xp-bar{height:100%;background:var(--gold);border-radius:99px;transition:width .6s ease}
@@ -223,13 +223,13 @@
     .wds-cell{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
     .wds-bar{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.22)}
     .wds-cell.active .wds-bar{background:var(--gold)}
-    .wds-label{font:800 .56rem/1 'DM Sans',sans-serif;opacity:.7}
+    .wds-label{font:800 .56rem/1 'Nunito',sans-serif;opacity:.7}
     .wds-cell.today .wds-label{opacity:1}
     .wotd-card{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.72);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 15px;margin-bottom:16px}
     [data-theme="dark"] .wotd-card{background:var(--card)}
     .wotd-info{flex:1;min-width:0}
-    .wotd-label{font:800 .68rem/1 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-    .wotd-word{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.3rem;color:var(--ocean);margin-top:4px}
+    .wotd-label{font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+    .wotd-word{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.3rem;color:var(--ocean);margin-top:4px}
     [data-theme="dark"] .wotd-word{color:var(--sky)}
     .wotd-gloss{font-size:.78rem;color:var(--muted);line-height:1.4;margin-top:2px}
     .wotd-play{width:38px;height:38px;flex:none;border-radius:50%;background:var(--bg);border:1.5px solid var(--sky);color:var(--ocean);display:flex;align-items:center;justify-content:center;font-size:.8rem;cursor:pointer}
@@ -240,13 +240,13 @@
     .bento-hero{grid-row:span 2;background:var(--grad-ocean);border-radius:var(--radius);padding:20px;color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;box-shadow:var(--shadow-lg);min-height:188px}
     .bento-hero::before{content:'🔥';position:absolute;right:-12px;bottom:-18px;font-size:6rem;opacity:.12}
     .bento-hero-icon{font-size:2rem;margin-bottom:6px}
-    .bento-hero-val{font-family:'Fraunces',Georgia,serif;font-size:3.2rem;font-weight:600;line-height:1;letter-spacing:-.03em}
+    .bento-hero-val{font-family:'Baloo 2','Nunito',sans-serif;font-size:3.2rem;font-weight:600;line-height:1;letter-spacing:-.03em}
     .bento-hero-label{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.92;margin-top:2px}
     .bento-hero-sub{font-size:.74rem;opacity:.78;margin-top:8px;position:relative}
     .bento-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
     .bento-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
     .bento-tile .bt-icon{font-size:1.3rem;margin-bottom:3px}
-    .bento-tile .bt-val{font-family:'Fraunces',Georgia,serif;font-size:1.7rem;font-weight:600;color:var(--ocean);line-height:1}
+    .bento-tile .bt-val{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.7rem;font-weight:600;color:var(--ocean);line-height:1}
     .bento-tile .bt-label{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
     [data-theme="dark"] .bento-tile .bt-val{color:var(--sky)}
     .bento-wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:14px}
@@ -256,10 +256,10 @@
     .stat-card{background:var(--card);border-radius:var(--radius-sm);padding:16px 8px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--border);transition:transform .2s,box-shadow .2s}
     .stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
     .stat-card .icon{font-size:1.6rem;margin-bottom:5px}
-    .stat-card .value{font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:600;color:var(--ocean);line-height:1}
+    .stat-card .value{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.5rem;font-weight:600;color:var(--ocean);line-height:1}
     .stat-card .label{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
 
-    .section-heading{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;color:var(--ocean);margin-bottom:14px;margin-top:4px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+    .section-heading{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.35rem;color:var(--ocean);margin-bottom:14px;margin-top:4px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
     .section-heading::before{content:'';width:4px;height:1.1em;background:var(--grad-sun);border-radius:99px;flex-shrink:0}
     [data-theme="dark"] .section-heading{color:var(--sky)}
     /* Tasteful entrance for the home bento + cards */
@@ -295,7 +295,7 @@
     .done-badge{position:absolute;top:12px;right:12px;background:var(--correct);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.75rem}
     .mastery-bar{height:4px;background:var(--border);border-radius:99px;margin-top:8px;overflow:hidden}
     .mastery-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sky),var(--ocean));transition:width .4s}
-    .start-btn{display:inline-flex;align-items:center;gap:4px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:7px 16px;font-size:.78rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:'DM Sans',sans-serif;margin-top:8px;box-shadow:0 2px 8px rgba(10,77,104,.25)}
+    .start-btn{display:inline-flex;align-items:center;gap:4px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:7px 16px;font-size:.78rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:'Nunito',sans-serif;margin-top:8px;box-shadow:0 2px 8px rgba(10,77,104,.25)}
     .start-btn:hover{background:var(--sky)}
 
     /* ── EXERCISE ── */
@@ -308,16 +308,16 @@
 
     .exercise-card{background:var(--card);border-radius:var(--radius);padding:30px 24px;box-shadow:var(--shadow);margin-bottom:16px;text-align:center;border:1px solid var(--border)}
     /* ── IN-LESSON WRITING CHALLENGE ── */
-    .wc-task{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:600;color:var(--ocean);line-height:1.3;margin-bottom:8px}
+    .wc-task{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;font-weight:600;color:var(--ocean);line-height:1.3;margin-bottom:8px}
     [data-theme="dark"] .wc-task{color:var(--sky)}
     .wc-hint{font-size:.82rem;color:var(--muted);margin-bottom:10px}
     .wc-words{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
     .wc-word{background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:5px 11px;font-size:.82rem;font-weight:700;color:var(--ocean);cursor:pointer;transition:all .15s}
     .wc-word:hover{background:var(--ocean);color:#fff}
     [data-theme="dark"] .wc-word{color:var(--sky)}
-    .dict-dir-tab{flex:1;text-align:center;padding:9px 4px;border-radius:9px;font:800 .72rem/1 'DM Sans',sans-serif;color:var(--muted);cursor:pointer}
+    .dict-dir-tab{flex:1;text-align:center;padding:9px 4px;border-radius:9px;font:800 .72rem/1 'Nunito',sans-serif;color:var(--muted);cursor:pointer}
     .dict-dir-tab.active{background:var(--ocean);color:#fff}
-    .dict-chip{flex-shrink:0;background:var(--card);border:1px solid var(--border);color:var(--ocean);border-radius:99px;padding:7px 13px;font:800 .68rem/1 'DM Sans',sans-serif;cursor:pointer}
+    .dict-chip{flex-shrink:0;background:var(--card);border:1px solid var(--border);color:var(--ocean);border-radius:99px;padding:7px 13px;font:800 .68rem/1 'Nunito',sans-serif;cursor:pointer}
     .dict-chip.active{background:var(--ocean-2);color:#fff;border-color:transparent}
     .verb-chips{display:flex;gap:7px;overflow-x:auto;margin-bottom:11px;padding-bottom:2px}
     .verb-chip{flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:99px;padding:8px 14px;font-weight:800;font-size:.72rem;color:var(--ocean);cursor:pointer;transition:all .15s}
@@ -328,11 +328,11 @@
     .dlg-row.dlg-role-active .dlg-bubble{background:var(--bg);border-color:var(--ocean-2)}
     .lf-line{padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
     .lf-line:last-child{border-bottom:none}
-    .lf-speaker{font:800 .68rem/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+    .lf-speaker{font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
     .lf-text{font-size:.9rem;line-height:1.6;color:var(--muted);font-weight:500}
     .lf-text-current{font-weight:700;font-size:1rem;color:var(--text)}
     .lf-en{font-size:.78rem;color:var(--muted);font-style:italic;margin-top:5px;line-height:1.5}
-    .lf-turn-badge{display:flex;align-items:center;gap:7px;margin-top:9px;background:#FFF4E0;border-radius:9px;padding:8px 11px;font:800 .68rem/1.4 'DM Sans',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#8A5A0B}
+    .lf-turn-badge{display:flex;align-items:center;gap:7px;margin-top:9px;background:#FFF4E0;border-radius:9px;padding:8px 11px;font:800 .68rem/1.4 'Nunito',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#8A5A0B}
     [data-theme="dark"] .lf-turn-badge{background:rgba(242,179,61,.12);color:var(--gold)}
     .lf-insight{background:#E2EDDC;color:#33552F}
     [data-theme="dark"] .lf-insight{background:rgba(47,143,107,.12);color:var(--sky)}
@@ -346,11 +346,11 @@
     .track-card-kr.active{box-shadow:0 0 0 3px var(--sky),0 8px 24px rgba(10,77,104,.2)}
     .track-card-pt{background:linear-gradient(135deg,var(--coral),var(--gold))}
     .track-card-pt.active{box-shadow:0 0 0 3px var(--coral),0 8px 24px rgba(200,85,61,.22)}
-    .track-card-eyebrow{font:800 .68rem/1 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
-    .track-card-title{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.6rem;margin-top:8px}
+    .track-card-eyebrow{font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+    .track-card-title{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.6rem;margin-top:8px}
     .track-card-sub{font-size:.78rem;opacity:.9;margin-top:3px}
     .track-card-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-    .track-card-chips span{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 11px;font:800 .66rem/1 'DM Sans',sans-serif}
+    .track-card-chips span{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 11px;font:800 .66rem/1 'Nunito',sans-serif}
     .track-card-tick{position:absolute;top:20px;right:20px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--ocean);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800}
     .storage-card{display:flex;flex-direction:column}
     .storage-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
@@ -368,17 +368,17 @@
     .update-banner-sub{font-size:.68rem;opacity:.85;margin-top:1px}
     .update-banner-btn{background:#fff;color:var(--ocean);border:none;border-radius:99px;padding:8px 13px;font-weight:800;font-size:.7rem;cursor:pointer;flex-shrink:0}
     @keyframes slideDownBanner{0%{transform:translateY(-100%)}100%{transform:none}}
-    .wc-textarea{width:100%;border:1.5px solid var(--border);border-radius:14px;padding:13px;font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--text);background:var(--card);resize:vertical;margin-bottom:10px}
+    .wc-textarea{width:100%;border:1.5px solid var(--border);border-radius:14px;padding:13px;font-family:'Nunito',sans-serif;font-size:1rem;color:var(--text);background:var(--card);resize:vertical;margin-bottom:10px}
     .wc-textarea:focus{outline:none;border-color:var(--ocean-2)}
     .wc-result{background:var(--bg);border-radius:12px;padding:15px;border-left:3px solid var(--gold);font-size:.88rem;line-height:1.6;margin-top:12px;text-align:left}
     /* ── WORD STUDY ── */
     #study-content{padding:8px 2px 30px}
     .study-intro{font-size:.9rem;line-height:1.55;color:var(--text);margin-bottom:16px;min-height:1px}
     .study-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px 22px;box-shadow:var(--shadow-lg);text-align:center;animation:pop-in .3s ease}
-    .study-k{font-family:'Fraunces',Georgia,serif;font-size:2.3rem;font-weight:600;color:var(--ocean);letter-spacing:-.02em;line-height:1.15}
+    .study-k{font-family:'Baloo 2','Nunito',sans-serif;font-size:2.3rem;font-weight:600;color:var(--ocean);letter-spacing:-.02em;line-height:1.15}
     [data-theme="dark"] .study-k{color:var(--sky)}
     .study-pron{font-size:.95rem;color:var(--coral);font-weight:700;margin-top:6px}
-    .study-speak{margin-top:14px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:10px 22px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;box-shadow:0 3px 12px rgba(10,77,104,.25);transition:transform .15s}
+    .study-speak{margin-top:14px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:10px 22px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;box-shadow:0 3px 12px rgba(10,77,104,.25);transition:transform .15s}
     .study-speak:hover{transform:translateY(-2px)}
     .study-speak.small{padding:7px 16px;font-size:.78rem;background:var(--card);color:var(--ocean);border:1.5px solid var(--ocean-2);box-shadow:none;margin-top:8px}
     [data-theme="dark"] .study-speak.small{color:var(--sky)}
@@ -387,7 +387,7 @@
     .study-ex-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800;margin-top:18px}
     .study-ex{font-size:1.05rem;color:var(--text);font-style:italic;margin-top:5px;line-height:1.45}
     .study-nav{display:flex;gap:10px;margin-top:18px}
-    .study-btn{flex:1;padding:14px;border-radius:14px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer;border:none;transition:transform .15s,box-shadow .2s}
+    .study-btn{flex:1;padding:14px;border-radius:14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer;border:none;transition:transform .15s,box-shadow .2s}
     .study-btn.ghost{background:var(--card);border:1.5px solid var(--border);color:var(--muted)}
     .study-btn.ghost:disabled{opacity:.4;cursor:default}
     .study-btn.primary{background:var(--grad-sun);color:#fff;box-shadow:var(--shadow-coral)}
@@ -399,14 +399,14 @@
     .lab-intro{background:var(--grad-glass);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;font-size:.92rem;line-height:1.55;color:var(--text);margin-bottom:16px}
     .lab-cards{display:flex;flex-direction:column;gap:12px}
     .lab-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);animation:riseIn .5s cubic-bezier(.2,.8,.2,1) both}
-    .lab-pattern{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600;color:var(--ocean);margin-bottom:5px;letter-spacing:-.01em}
+    .lab-pattern{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.25rem;font-weight:600;color:var(--ocean);margin-bottom:5px;letter-spacing:-.01em}
     [data-theme="dark"] .lab-pattern{color:var(--sky)}
     .lab-explain{font-size:.85rem;color:var(--muted);margin-bottom:12px;line-height:1.45}
     select.ai-dialect-select{max-width:min(240px,100%)}
     .ai-dialect-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px;font-size:.78rem;font-weight:700;color:var(--muted)}
     .story-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
     .story-icon{font-size:2.2rem}
-    .story-title{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:1.15rem;color:var(--ocean)}
+    .story-title{font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;font-size:1.15rem;color:var(--ocean)}
     [data-theme="dark"] .story-title{color:var(--sky)}
     .story-sub{font-size:.8rem;color:var(--muted)}
     .story-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:10px;cursor:pointer}
@@ -499,10 +499,10 @@
     .lab-ex-k{font-weight:700;color:var(--text);font-size:.95rem}
     .lab-ex-e{font-size:.8rem;color:var(--muted);font-style:italic;margin-top:1px}
     .lab-tip{font-size:.8rem;color:var(--muted);text-align:center;margin:16px 0;line-height:1.5}
-    .lab-continue{width:100%;background:var(--grad-ocean);color:#fff;border:none;border-radius:14px;padding:15px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:0 4px 14px rgba(10,77,104,.28);transition:transform .2s,box-shadow .2s}
+    .lab-continue{width:100%;background:var(--grad-ocean);color:#fff;border:none;border-radius:14px;padding:15px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:0 4px 14px rgba(10,77,104,.28);transition:transform .2s,box-shadow .2s}
     /* ── STAGE ROADMAP ── */
     .roadmap-head{text-align:center;margin-bottom:18px}
-    .roadmap-title{font-family:'Fraunces',Georgia,serif;font-size:1.6rem;font-weight:600;color:var(--ocean);letter-spacing:-.01em}
+    .roadmap-title{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.6rem;font-weight:600;color:var(--ocean);letter-spacing:-.01em}
     [data-theme="dark"] .roadmap-title{color:var(--sky)}
     .roadmap-sub{font-size:.86rem;color:var(--muted);margin-top:4px}
     .stage-list{display:flex;flex-direction:column;gap:2px;margin-bottom:18px;position:relative}
@@ -527,25 +527,25 @@
     .hearts-note{display:flex;align-items:center;gap:11px;background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:13px 15px;margin-bottom:14px;font-size:.86rem;line-height:1.5}
     .hearts-note-icon{font-size:1.1rem;flex-shrink:0}
     .exercise-type-badge{display:inline-block;background:var(--bg);color:var(--muted);border-radius:99px;padding:4px 13px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:18px}
-    .exercise-word{font-family:'Fraunces',Georgia,serif;font-size:2.4rem;color:var(--ocean);font-weight:600;margin-bottom:6px;line-height:1.15;letter-spacing:-.02em}
+    .exercise-word{font-family:'Baloo 2','Nunito',sans-serif;font-size:2.4rem;color:var(--ocean);font-weight:600;margin-bottom:6px;line-height:1.15;letter-spacing:-.02em}
     .exercise-example{font-size:.85rem;color:var(--muted);font-style:italic;margin-bottom:20px}
     .pronunciation-guide{font-size:1rem;font-weight:800;color:var(--coral);letter-spacing:.04em;margin-bottom:10px}
-    .hear-btn{background:var(--bg);border:2px solid var(--sky);color:var(--ocean);border-radius:99px;padding:7px 16px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;margin-bottom:14px;transition:all .15s}
+    .hear-btn{background:var(--bg);border:2px solid var(--sky);color:var(--ocean);border-radius:99px;padding:7px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;margin-bottom:14px;transition:all .15s}
     .hear-btn:hover{background:var(--sky);color:#fff}
     .g-point-pron{font-size:.82rem;font-weight:800;color:var(--coral);letter-spacing:.03em;margin-bottom:3px}
     .wp-pron{font-size:.78rem;color:var(--sky);font-weight:700;letter-spacing:.03em;margin:1px 0}
-    .translation-reveal{font-family:'Fraunces',Georgia,serif;font-size:1.8rem;color:var(--correct);font-weight:700;margin-bottom:10px}
-    .reveal-btn{margin-top:14px;padding:11px 28px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 14px rgba(10,77,104,.28)}
+    .translation-reveal{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.8rem;color:var(--correct);font-weight:700;margin-bottom:10px}
+    .reveal-btn{margin-top:14px;padding:11px 28px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 14px rgba(10,77,104,.28)}
     .reveal-btn:hover{background:var(--sky)}
     .fc-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
-    .fc-btn{flex:1;max-width:160px;padding:12px;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;transition:transform .15s}
+    .fc-btn{flex:1;max-width:160px;padding:12px;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;transition:transform .15s}
     .fc-btn:hover{transform:scale(1.04)}
     .fc-btn.wrong{background:var(--bad-bg);color:var(--wrong)}
     .fc-btn.correct{background:var(--ok-bg);color:var(--correct)}
 
     /* Multiple choice */
     .choices-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .choice-btn{padding:15px 10px;background:var(--card);border:1.5px solid var(--border);border-radius:16px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:center;color:var(--text)}
+    .choice-btn{padding:15px 10px;background:var(--card);border:1.5px solid var(--border);border-radius:16px;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:center;color:var(--text)}
     .choice-btn:not(:disabled):active{transform:scale(.97);border-color:var(--ocean-2)}
     .choice-btn:hover:not(:disabled){border-color:var(--ocean-2);background:color-mix(in srgb,var(--ocean) 6%,var(--card))}
     .choice-btn.selected-correct{background:var(--ok-bg);border-color:var(--correct);color:var(--correct);animation:pop-in .35s ease}
@@ -563,18 +563,18 @@
     .choice-btn:disabled.reveal-correct{opacity:1;font-weight:800}
 
     /* Type answer */
-    .type-input{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;outline:none;transition:border-color .2s;background:var(--bg);color:var(--text)}
+    .type-input{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:600;outline:none;transition:border-color .2s;background:var(--bg);color:var(--text)}
     .type-input:focus{border-color:var(--sky)}
     .type-input.correct-ans{border-color:var(--correct);background:var(--ok-bg)}
     .type-input.wrong-ans{border-color:var(--wrong);background:var(--bad-bg)}
-    .submit-btn{margin-top:10px;width:100%;padding:14px;background:var(--grad-ocean);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 14px rgba(10,77,104,.28)}
+    .submit-btn{margin-top:10px;width:100%;padding:14px;background:var(--grad-ocean);color:#fff;border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 14px rgba(10,77,104,.28)}
     .submit-btn:hover{background:var(--sky)}
     .submit-btn:disabled{background:var(--border);color:var(--muted);cursor:default}
 
     /* Word matching */
     .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .match-col{display:flex;flex-direction:column;gap:8px}
-    .match-btn{padding:12px 10px;border:2px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;text-align:center;background:var(--bg);color:var(--text);transition:all .15s}
+    .match-btn{padding:12px 10px;border:2px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;text-align:center;background:var(--bg);color:var(--text);transition:all .15s}
     .match-btn.selected{border-color:var(--ocean);background:color-mix(in srgb,var(--ocean) 7%,var(--card));color:var(--ocean)}
     .match-btn.matched-correct{border-color:var(--correct);background:var(--ok-bg);color:var(--correct);cursor:default}
     .match-btn.matched-wrong{border-color:var(--wrong);background:var(--bad-bg);color:var(--wrong)}
@@ -587,15 +587,15 @@
     @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
     /* Fill in the blank */
-    .blank-sentence{font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:16px;line-height:1.6;font-family:'Fraunces',Georgia,serif}
-    .blank-input{border-bottom:3px solid var(--ocean);border-top:none;border-left:none;border-right:none;border-radius:0;background:transparent;font-family:'Fraunces',Georgia,serif;font-size:1.2rem;color:var(--ocean);font-weight:700;width:120px;text-align:center;outline:none;padding:4px 6px}
+    .blank-sentence{font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:16px;line-height:1.6;font-family:'Baloo 2','Nunito',sans-serif}
+    .blank-input{border-bottom:3px solid var(--ocean);border-top:none;border-left:none;border-right:none;border-radius:0;background:transparent;font-family:'Baloo 2','Nunito',sans-serif;font-size:1.2rem;color:var(--ocean);font-weight:700;width:120px;text-align:center;outline:none;padding:4px 6px}
 
     /* Speaking exercise */
     .speak-mic-btn{background:var(--coral);color:#fff;border:none;border-radius:50%;width:80px;height:80px;font-size:2rem;cursor:pointer;margin:14px auto;display:block;transition:all .2s;box-shadow:var(--shadow)}
     .speak-mic-btn:hover{transform:scale(1.05)}
     .speak-mic-btn.listening{background:var(--wrong);animation:pulse .8s infinite}
     .speak-transcript{min-height:32px;font-size:1rem;font-weight:700;color:var(--ocean);font-style:italic;margin:10px 0}
-    .skip-btn{display:block;margin:14px auto 0;background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;text-decoration:underline;padding:6px 12px}
+    .skip-btn{display:block;margin:14px auto 0;background:none;border:none;color:var(--muted);font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;text-decoration:underline;padding:6px 12px}
     .skip-btn:hover{color:var(--ocean)}
     .speak-result{padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;margin-top:8px}
     .speak-result.good{background:var(--ok-bg);color:var(--ok-fg)}
@@ -606,7 +606,7 @@
     .sb-target-area{min-height:54px;background:var(--bg);border:2px dashed var(--border);border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:16px;transition:border-color .2s}
     .sb-target-area.has-words{border-style:solid;border-color:var(--sky)}
     .sb-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
-    .sb-chip{padding:9px 16px;background:var(--card);border:2px solid var(--border);border-radius:99px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;color:var(--text);cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+    .sb-chip{padding:9px 16px;background:var(--card);border:2px solid var(--border);border-radius:99px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;color:var(--text);cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
     .sb-chip:hover{border-color:var(--sky);transform:translateY(-2px)}
     .sb-chip.in-answer{background:var(--ocean);color:#fff;border-color:var(--ocean)}
     .sb-chip.used{opacity:.25;pointer-events:none}
@@ -635,7 +635,7 @@
     .checkpoint-review-link{display:block;width:100%;text-align:center;margin-top:10px;background:none;border:none;font-weight:700;font-size:.78rem;color:var(--muted);text-decoration:underline;cursor:pointer}
     .dc-hero{position:relative;overflow:hidden;border-radius:var(--radius);padding:22px 20px;color:#fff;background:var(--grad-sun);box-shadow:var(--shadow-coral)}
     .dc-hero-date{font-weight:800;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;opacity:.92}
-    .dc-hero-prompt{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.35rem;line-height:1.3;margin-top:10px}
+    .dc-hero-prompt{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.35rem;line-height:1.3;margin-top:10px}
     .dc-hero-sub{font-size:.75rem;opacity:.92;margin-top:8px}
     .dc-record-btn{width:78px;height:78px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;color:#fff;background:var(--coral);box-shadow:0 8px 22px rgba(194,69,26,.34);transition:transform .15s}
     .dc-record-btn:hover{transform:scale(1.05)}
@@ -647,20 +647,20 @@
     .dc-history-status{width:26px;height:26px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;background:var(--bg);border:1.5px solid var(--border);color:var(--muted)}
     .dc-history-row.done .dc-history-status{background:var(--green);border-color:var(--green);color:#fff}
     .dc-history-text{flex:1;font-size:.8rem;font-weight:700}
-    .next-btn{width:100%;padding:15px;background:var(--grad-sun);color:#fff;border:none;border-radius:999px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:var(--shadow-coral)}
+    .next-btn{width:100%;padding:15px;background:var(--grad-sun);color:#fff;border:none;border-radius:999px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:var(--shadow-coral)}
     .next-btn:active{transform:scale(.97)}
     .next-btn:hover{background:#B44A34}
 
     /* ── RESULTS ── */
     .results-card{background:var(--card);border-radius:var(--radius);padding:32px 24px;box-shadow:var(--shadow);text-align:center}
     .results-emoji{font-size:3.5rem;margin-bottom:12px}
-    .results-title{font-family:'Fraunces',Georgia,serif;font-size:1.8rem;color:var(--ocean);margin-bottom:6px}
+    .results-title{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.8rem;color:var(--ocean);margin-bottom:6px}
     .results-sub{color:var(--muted);font-size:.9rem;margin-bottom:20px}
     .results-stats{display:flex;justify-content:center;gap:24px;margin-bottom:20px}
     .results-stat .val{font-size:2rem;font-weight:900;color:var(--ocean)}
     .results-stat .lbl{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase}
     .results-xp{background:linear-gradient(135deg,var(--ocean),var(--sky));color:#fff;border-radius:12px;padding:14px;font-size:1rem;font-weight:800;margin-bottom:18px}
-    .results-btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;margin-bottom:8px;transition:transform .15s,box-shadow .2s}
+    .results-btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;margin-bottom:8px;transition:transform .15s,box-shadow .2s}
     .results-btn:active{transform:scale(.97)}
     .results-btn.primary{background:var(--grad-sun);color:#fff;box-shadow:var(--shadow-coral)}
     .results-btn.primary:hover{background:#B44A34}
@@ -699,7 +699,7 @@
     .str-bar span{display:block;height:100%}
     .str-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.72rem;color:var(--muted);font-weight:700}
     .str-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
-    .str-go{width:100%;padding:14px;background:var(--coral);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.97rem;font-weight:800;cursor:pointer;margin-bottom:14px}
+    .str-go{width:100%;padding:14px;background:var(--coral);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.97rem;font-weight:800;cursor:pointer;margin-bottom:14px}
     .str-group{background:var(--card);border-radius:12px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
     .str-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px}
     .str-group>summary::-webkit-details-marker{display:none}
@@ -733,15 +733,15 @@
     /* ── CONVERSATION ── */
     .convo-header{background:var(--ocean);border-radius:var(--radius);padding:16px 20px;color:#fff;display:flex;align-items:center;gap:12px;margin-bottom:12px}
     .avatar{width:46px;height:46px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
-    .convo-header h3{font-family:'Fraunces',Georgia,serif;font-size:1.1rem;margin-bottom:1px}
+    .convo-header h3{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.1rem;margin-bottom:1px}
     .convo-header p{font-size:.75rem;opacity:.8}
     .api-key-panel{background:var(--card);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow);margin-bottom:10px;display:flex;gap:8px;align-items:center}
     .api-key-panel label{font-size:.78rem;font-weight:700;color:var(--muted);white-space:nowrap}
-    .api-input{flex:1 1 120px;min-width:0;padding:7px 10px;border:2px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none;background:var(--bg);color:var(--text)}
+    .api-input{flex:1 1 120px;min-width:0;padding:7px 10px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-size:.82rem;outline:none;background:var(--bg);color:var(--text)}
     .api-input:focus{border-color:var(--sky)}
-    .api-save-btn{padding:7px 14px;background:var(--ocean);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap}
+    .api-save-btn{padding:7px 14px;background:var(--ocean);color:#fff;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap}
     .autospeak-row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--radius);padding:10px 16px;box-shadow:var(--shadow);margin-bottom:10px;font-size:.85rem;font-weight:700;color:var(--ocean);flex-wrap:wrap}
-    .voice-select{padding:5px 8px;border:2px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;color:var(--ocean);background:var(--card);cursor:pointer;outline:none;max-width:160px}
+    .voice-select{padding:5px 8px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:600;color:var(--ocean);background:var(--card);cursor:pointer;outline:none;max-width:160px}
     /* Styling a <select> doesn't reach its native <option> popup in most
        browsers unless the options are styled directly — without this the
        dropdown list renders with a light system background while still
@@ -751,7 +751,7 @@
     select option{background-color:var(--card) !important;color:var(--text) !important}
     .scenario-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
     .scenario-chips::-webkit-scrollbar{display:none}
-    .scenario-chip{flex-shrink:0;padding:7px 14px;background:var(--ocean);color:#fff;border:none;border-radius:99px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:background .2s}
+    .scenario-chip{flex-shrink:0;padding:7px 14px;background:var(--ocean);color:#fff;border:none;border-radius:99px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:background .2s}
     .scenario-chip:hover{background:var(--sky)}
     .chat-window{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);height:380px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:10px;scroll-behavior:smooth}
     .chat-msg{display:flex;gap:8px;align-items:flex-start;animation:fadeIn .2s ease}
@@ -772,13 +772,13 @@
     [data-theme="dark"] .msg-note{background:rgba(255,255,255,.04)}
     .chat-tools-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
     .difficulty-dial{display:flex;align-items:center;gap:6px}
-    .challenge-btn{margin-left:auto;background:var(--grad-sun);color:#fff;border:none;border-radius:99px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.76rem;cursor:pointer;box-shadow:var(--shadow-coral);transition:transform .15s}
+    .challenge-btn{margin-left:auto;background:var(--grad-sun);color:#fff;border:none;border-radius:99px;padding:7px 14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.76rem;cursor:pointer;box-shadow:var(--shadow-coral);transition:transform .15s}
     .challenge-btn:hover{transform:translateY(-1px)}
     .topic-chips{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-    .topic-chip{text-align:left;background:var(--card);border:1.5px solid var(--ocean-2);color:var(--ocean);border-radius:12px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .15s}
+    .topic-chip{text-align:left;background:var(--card);border:1.5px solid var(--ocean-2);color:var(--ocean);border-radius:12px;padding:8px 12px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .15s}
     .topic-chip:hover{background:var(--ocean);color:#fff}
     [data-theme="dark"] .topic-chip{color:var(--sky)}
-    .recap-btn{width:100%;margin-top:8px;background:var(--card);border:1.5px dashed var(--ocean-2);color:var(--ocean);border-radius:12px;padding:10px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;transition:all .15s}
+    .recap-btn{width:100%;margin-top:8px;background:var(--card);border:1.5px dashed var(--ocean-2);color:var(--ocean);border-radius:12px;padding:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;transition:all .15s}
     .recap-btn:hover{background:var(--ocean);color:#fff;border-style:solid}
     [data-theme="dark"] .recap-btn{color:var(--sky)}
     .recap-card{background:var(--grad-glass);border:1px solid var(--border);border-radius:14px;padding:13px 15px;font-size:.84rem;line-height:1.55;color:var(--text)}
@@ -857,7 +857,7 @@
     .wave-bar:nth-child(3n){animation-delay:.3s}
     @keyframes wave-bounce{0%,100%{height:4px}50%{height:20px}}
     @keyframes wave-think{0%,100%{opacity:.35}50%{opacity:1}}
-    .antonio-hero-hint{font:600 .72rem/1.3 'DM Sans',sans-serif;color:rgba(255,255,255,.7)}
+    .antonio-hero-hint{font:600 .72rem/1.3 'Nunito',sans-serif;color:rgba(255,255,255,.7)}
     [data-theme="dark"] .antonio-hero-hint{color:var(--sky)}
 
     /* Apply to feedback */
@@ -869,7 +869,7 @@
     .choice-btn.wrong{animation:shake-x .4s ease}
 
     /* Floating +XP indicator */
-    .xp-float{position:fixed;left:50%;top:50%;transform:translateX(-50%);font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.6rem;color:var(--gold);pointer-events:none;z-index:9999;animation:xp-float 1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+    .xp-float{position:fixed;left:50%;top:50%;transform:translateX(-50%);font-family:'Baloo 2','Nunito',sans-serif;font-weight:700;font-size:1.6rem;color:var(--gold);pointer-events:none;z-index:9999;animation:xp-float 1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 2px 8px rgba(0,0,0,.2)}
 
     /* Confetti pieces */
     .confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
@@ -889,7 +889,7 @@
     .chat-input-row{display:flex;gap:8px;align-items:center;min-width:0}
     .mic-btn{width:44px;height:44px;background:var(--bg);border:2px solid var(--border);border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;color:var(--text)}
     .mic-btn.listening{background:var(--bad-bg);border-color:var(--wrong);animation:pulse 0.8s infinite}
-    .chat-input{flex:1 1 0;min-width:0;padding:11px 16px;border:2px solid var(--border);border-radius:99px;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s;background:var(--bg);color:var(--text)}
+    .chat-input{flex:1 1 0;min-width:0;padding:11px 16px;border:2px solid var(--border);border-radius:99px;font-family:'Nunito',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s;background:var(--bg);color:var(--text)}
     .chat-input:focus{border-color:var(--sky)}
     .send-btn{width:44px;height:44px;background:var(--ocean);color:#fff;border:none;border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s}
     .send-btn:hover{background:var(--sky)}
@@ -910,21 +910,21 @@
     .swap-btn:hover{background:var(--sky);transform:rotate(180deg)}
     .translate-card{background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px}
     .translate-label{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
-    .translate-input{width:100%;border:2px solid var(--border);border-radius:12px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;color:var(--text);background:var(--bg);outline:none;resize:vertical;transition:border-color .2s}
+    .translate-input{width:100%;border:2px solid var(--border);border-radius:12px;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:600;color:var(--text);background:var(--bg);outline:none;resize:vertical;transition:border-color .2s}
     .translate-input:focus{border-color:var(--sky)}
     .translate-controls{display:flex;gap:10px;align-items:center;margin-top:10px}
-    .trans-btn{flex:1;padding:11px;background:var(--ocean);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:background .2s}
+    .trans-btn{flex:1;padding:11px;background:var(--ocean);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:background .2s}
     .trans-btn:hover{background:var(--sky)}
     .trans-btn:disabled{background:var(--border);color:var(--muted);cursor:default}
-    .translate-output{font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:700;color:var(--ocean);line-height:1.5;min-height:36px}
+    .translate-output{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;font-weight:700;color:var(--ocean);line-height:1.5;min-height:36px}
     .translate-note{font-size:.78rem;color:var(--muted);font-style:italic;margin-top:8px}
 
     /* ── READING ── */
-    .readtab-btn{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 6px;border:2px solid var(--border);border-radius:12px;background:var(--card);color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;transition:all .15s}
+    .readtab-btn{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 6px;border:2px solid var(--border);border-radius:12px;background:var(--card);color:var(--muted);font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;transition:all .15s}
     .readtab-btn.active{border-color:var(--ocean);color:var(--ocean);background:var(--bg)}
     .music-card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px;border-left:4px solid var(--coral)}
     .music-lesson-cta{background:linear-gradient(135deg,var(--ocean),var(--sky));color:#fff;border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
-    .music-lesson-cta .ml-btn{background:#fff;color:var(--ocean);border:none;border-radius:99px;padding:9px 16px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
+    .music-lesson-cta .ml-btn{background:#fff;color:var(--ocean);border:none;border-radius:99px;padding:9px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
     .music-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
     .music-icon{font-size:2rem}
     .music-name{font-weight:800;font-size:1.1rem;color:var(--text)}
@@ -941,7 +941,7 @@
     .song-embed-note{font-size:.68rem;color:var(--muted);margin-top:4px}
     .play-link{background:var(--ocean);color:#fff;border:none;cursor:pointer;font-family:inherit}
     .play-link.on{background:var(--coral)}
-    .artist-sp{flex-shrink:0;background:#1DB954;color:#fff;text-decoration:none;font:800 .68rem/1 'DM Sans',sans-serif;padding:7px 10px;border-radius:99px;white-space:nowrap}
+    .artist-sp{flex-shrink:0;background:#1DB954;color:#fff;text-decoration:none;font:800 .68rem/1 'Nunito',sans-serif;padding:7px 10px;border-radius:99px;white-space:nowrap}
     .sl-line{display:flex;gap:6px;align-items:flex-start}
     .sl-say{flex:none;background:none;border:none;cursor:pointer;font-size:.8rem;padding:1px 0;line-height:1.2;opacity:.75}
     .sl-say:hover{opacity:1}
@@ -964,7 +964,7 @@
     .g-intro{font-size:.95rem;line-height:1.6;color:var(--text);margin-bottom:18px;background:var(--bg);padding:14px;border-radius:12px;border-left:3px solid var(--sky)}
     .g-point{padding:12px 0;border-bottom:1px solid var(--border)}
     .g-point-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
-    .g-point-k{font-family:'Fraunces',Georgia,serif;font-size:1.2rem;font-weight:700;color:var(--ocean)}
+    .g-point-k{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.2rem;font-weight:700;color:var(--ocean)}
     .g-point-e{font-size:.82rem;color:var(--muted);font-weight:700}
     .g-point-ex{font-size:.9rem;color:var(--text);font-weight:600}
     .g-point-exE{font-size:.8rem;color:var(--muted);font-style:italic}
@@ -991,7 +991,7 @@
     .story-detail-card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
     .story-line{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)}
     .story-line:last-child{border-bottom:none}
-    .story-k{font-family:'Fraunces',Georgia,serif;font-size:1.15rem;line-height:1.7;color:var(--text);margin-bottom:6px}
+    .story-k{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.15rem;line-height:1.7;color:var(--text);margin-bottom:6px}
     .story-word{cursor:pointer;border-radius:4px;padding:1px 2px;transition:background .15s;border-bottom:1.5px dotted var(--sky)}
     .story-word:hover,.story-word:active{background:var(--sky);color:#fff}
     .story-e{font-size:.82rem;color:var(--muted);font-style:italic;display:none}
@@ -1003,7 +1003,7 @@
     .story-progress-fill{height:100%;background:linear-gradient(90deg,var(--sky),var(--ocean));border-radius:99px;transition:width .3s}
     .story-player-btn{background:none;border:none;font-size:.85rem;font-weight:800;color:var(--muted);cursor:pointer}
     .story-play-btn{width:52px;height:52px;border-radius:50%;background:var(--grad-ocean);color:#fff;font-size:1.1rem;box-shadow:0 6px 18px rgba(10,77,104,.3)}
-    .story-rate-chip{background:var(--card);border:1px solid var(--border);color:var(--ocean);border-radius:99px;padding:6px 12px;font:800 .68rem/1 'DM Sans',sans-serif;cursor:pointer}
+    .story-rate-chip{background:var(--card);border:1px solid var(--border);color:var(--ocean);border-radius:99px;padding:6px 12px;font:800 .68rem/1 'Nunito',sans-serif;cursor:pointer}
     .story-rate-chip.active{background:var(--ocean);color:#fff;border-color:transparent}
     .word-popup{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ocean);color:#fff;border-radius:14px;padding:12px 20px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,.3);display:flex;align-items:center;gap:12px;max-width:90vw;animation:fadeIn .2s}
     .word-popup .wp-k{font-weight:800;font-size:1rem}
@@ -1015,7 +1015,7 @@
     .ex-meaning{font-size:.82rem;color:var(--muted);font-style:italic;margin-top:6px;line-height:1.45}
     .song-focus{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
     .song-focus .sf-label{font-size:.7rem;font-weight:800;color:var(--muted)}
-    .sf-chip{background:rgba(10,77,104,.10);border:1px solid var(--border);color:var(--ocean);font-family:'DM Sans',sans-serif;
+    .sf-chip{background:rgba(10,77,104,.10);border:1px solid var(--border);color:var(--ocean);font-family:'Nunito',sans-serif;
       font-size:.7rem;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:transform .15s}
     .sf-chip:active{transform:scale(.95)}
     [data-theme="dark"] .sf-chip{color:var(--sky);background:rgba(140,195,214,.12);border-color:rgba(140,195,214,.22)}
@@ -1034,14 +1034,14 @@
     /* ── DAILY / DUE CARDS ── */
     .due-today-card{background:linear-gradient(135deg,var(--ocean),var(--sky));color:#fff;border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
     /* Base themed button — gradient sea pill used across plans, toolkit & settings */
-    .due-btn{background:var(--grad-ocean);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 4px 14px rgba(10,77,104,.26);transition:transform .15s,box-shadow .2s,filter .2s}
+    .due-btn{background:var(--grad-ocean);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 4px 14px rgba(10,77,104,.26);transition:transform .15s,box-shadow .2s,filter .2s}
     .due-btn:not(:disabled):active{transform:scale(.97)}
     .due-btn:not(:disabled):hover{filter:brightness(1.07)}
-    .due-today-card .due-btn{background:#fff;color:var(--ocean);border:none;border-radius:99px;padding:9px 18px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;white-space:nowrap;box-shadow:none}
+    .due-today-card .due-btn{background:#fff;color:var(--ocean);border:none;border-radius:99px;padding:9px 18px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;white-space:nowrap;box-shadow:none}
     .daily-card{background:linear-gradient(135deg,var(--coral),var(--coral));color:#fff;border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow)}
     .daily-card .d-title{font-weight:800;font-size:1.05rem;margin-bottom:2px}
     .daily-card .d-sub{font-size:.82rem;opacity:.9}
-    .daily-card .d-btn{background:#fff;color:var(--coral);border:none;border-radius:99px;padding:9px 18px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;white-space:nowrap}
+    .daily-card .d-btn{background:#fff;color:var(--coral);border:none;border-radius:99px;padding:9px 18px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;white-space:nowrap}
     .due-badge-count{background:var(--coral);color:#fff;border-radius:99px;padding:1px 7px;font-size:.7rem;font-weight:800;margin-left:4px}
 
     /* ── PLACEMENT TEST ── */
@@ -1091,10 +1091,10 @@
 
     /* ── SHADOWING ── */
     .shadow-card{background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px;border-left:4px solid var(--coral)}
-    .shadow-k{font-family:'Fraunces',Georgia,serif;font-size:1.2rem;font-weight:700;color:var(--ocean);margin-bottom:4px}
+    .shadow-k{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.2rem;font-weight:700;color:var(--ocean);margin-bottom:4px}
     .shadow-e{font-size:.82rem;color:var(--muted);font-style:italic;margin-bottom:12px}
     .shadow-controls{display:flex;gap:8px;flex-wrap:wrap}
-    .shadow-btn{padding:8px 14px;border:2px solid var(--border);border-radius:99px;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;transition:all .15s}
+    .shadow-btn{padding:8px 14px;border:2px solid var(--border);border-radius:99px;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;transition:all .15s}
     .shadow-btn.listen{border-color:var(--sky);color:var(--ocean)}
     .shadow-btn.rec{border-color:var(--coral);color:var(--coral)}
     .shadow-btn.listening{background:var(--wrong);color:#fff;border-color:var(--wrong);animation:pulse .8s infinite}
@@ -1103,7 +1103,7 @@
     /* ── VERB CONJUGATION ── */
     .verb-card{background:var(--card);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:8px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-left:4px solid var(--sky);transition:transform .15s}
     .verb-card:hover{transform:translateX(3px)}
-    .verb-inf{font-family:'Fraunces',Georgia,serif;font-size:1.1rem;font-weight:700;color:var(--ocean)}
+    .verb-inf{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.1rem;font-weight:700;color:var(--ocean)}
     .verb-meaning{font-size:.85rem;color:var(--muted);margin-left:6px}
     .conj-block{margin-bottom:16px}
     .conj-tense{font-weight:800;font-size:.82rem;color:var(--coral);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;padding-bottom:4px;border-bottom:2px solid var(--border)}
@@ -1142,7 +1142,7 @@
     .chat-label{font-size:.78rem;font-weight:800;color:var(--ocean)}
     [data-theme="dark"] .chat-label{color:var(--sky)}
     .chat-mini-row{display:flex;gap:6px;flex-wrap:wrap}
-    .chat-mini-btn{background:var(--card);border:1px solid var(--border);color:var(--ocean-2);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:800;cursor:pointer;padding:6px 11px;border-radius:999px;white-space:nowrap;transition:transform .15s,filter .2s}
+    .chat-mini-btn{background:var(--card);border:1px solid var(--border);color:var(--ocean-2);font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:800;cursor:pointer;padding:6px 11px;border-radius:999px;white-space:nowrap;transition:transform .15s,filter .2s}
     .chat-mini-btn:active{transform:scale(.95)}
     .chat-mini-btn:hover{filter:brightness(1.05)}
     [data-theme="dark"] .chat-mini-btn{color:var(--sky);background:rgba(140,195,214,.10);border-color:rgba(140,195,214,.22)}
@@ -1276,7 +1276,7 @@
     /* Display type: Fraunces is characterful, so give it tighter tracking
        and let size do the work rather than weight alone. */
     h1,h2,h3,.hb-title,.s-title,.path-name,.lesson-title{
-      font-family:'Fraunces',Georgia,serif;
+      font-family:'Baloo 2','Nunito',sans-serif;
       letter-spacing:-.021em;
       font-optical-sizing:auto;
     }
@@ -1313,7 +1313,7 @@
     @keyframes tide-swell{0%{background-position:-70% 0}100%{background-position:170% 0}}
 
     /* Level badge: squarer than the cards so it reads as a marker, not a button. */
-    .level-mark{border-radius:14px;font-family:'Fraunces',Georgia,serif;
+    .level-mark{border-radius:14px;font-family:'Baloo 2','Nunito',sans-serif;
       letter-spacing:-.03em;box-shadow:0 4px 14px color-mix(in srgb, var(--ocean) 22%, transparent)}
 
     /* Anyone who has asked their system to calm down gets a calm interface. */
@@ -1372,7 +1372,7 @@
     #app-header,html[data-lang="portuguese"] #app-header{background:var(--bg);background-image:none;color:var(--text);box-shadow:none;border-bottom:1px solid var(--border)}
     #app-header::after,html[data-lang="portuguese"] #app-header::after,
     html[data-lang="portuguese"][data-theme="dark"] #app-header::after{display:none}
-    .logo{font-family:'Fraunces',Georgia,serif;font-weight:600;color:var(--text);letter-spacing:-.01em}
+    .logo{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;color:var(--text);letter-spacing:-.01em}
     .stat-chip{background:var(--card);border:1px solid var(--border);color:var(--text);backdrop-filter:none;-webkit-backdrop-filter:none}
     .icon-btn{background:var(--card);border:1px solid var(--border);color:var(--text)}
     .icon-btn:hover{background:var(--sand)}
@@ -1391,11 +1391,11 @@
       box-shadow:0 -6px 24px rgba(60,40,20,.06);backdrop-filter:none;-webkit-backdrop-filter:none}
     .bnav-icon{opacity:1;display:flex}
     .bnav-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-    .bnav-label{font:600 .68rem/1 'DM Sans',sans-serif;letter-spacing:0;text-transform:none}
+    .bnav-label{font:600 .68rem/1 'Nunito',sans-serif;letter-spacing:0;text-transform:none}
     .bottom-nav-btn.active .bnav-label{font-weight:700}
 
     /* Type: Fraunces for headings and big numbers */
-    h1,h2,h3,.hb-title,.s-title,.path-name,.lesson-title,.section-heading{font-family:'Fraunces',Georgia,serif;letter-spacing:-.01em;font-weight:600}
+    h1,h2,h3,.hb-title,.s-title,.path-name,.lesson-title,.section-heading{font-family:'Baloo 2','Nunito',sans-serif;letter-spacing:-.01em;font-weight:600}
     .section-heading{color:var(--text)}
     .section-heading::before{display:none}
     [data-theme="dark"] .section-heading{color:var(--text)}
@@ -1427,12 +1427,12 @@
     .bento-hero{background:color-mix(in srgb,var(--coral) 13%,var(--card));color:var(--text);
       border:1px solid color-mix(in srgb,var(--coral) 26%,var(--border));box-shadow:none}
     .bento-hero::before{opacity:.07}
-    .bento-hero-val{font-family:'Fraunces',Georgia,serif;font-weight:700;color:var(--coral)}
+    .bento-hero-val{font-family:'Baloo 2','Nunito',sans-serif;font-weight:700;color:var(--coral)}
     .bento-hero-label{color:var(--text);opacity:1}
     .bento-hero-sub{color:var(--muted);opacity:1}
     .bento-tile{box-shadow:none}
     .bento-tile:hover{box-shadow:var(--shadow)}
-    .bento-tile .bt-val{font-family:'Fraunces',Georgia,serif;font-weight:700}
+    .bento-tile .bt-val{font-family:'Baloo 2','Nunito',sans-serif;font-weight:700}
     [data-theme="dark"] .bento-tile .bt-val{color:var(--sky)}
 
     /* Continue card: ocean, with the asymmetric island corner */
@@ -1442,7 +1442,7 @@
     .daily-card.path-card{background:var(--ocean);color:#FFFFFF;border:none;border-radius:28px 28px 28px 8px;padding:20px;
       flex-direction:column;align-items:stretch;gap:14px}
     .daily-card.path-card .d-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
-    .daily-card.path-card .d-title{font-family:'Fraunces',Georgia,serif;font-size:1.4rem;font-weight:600;line-height:1.2}
+    .daily-card.path-card .d-title{font-family:'Baloo 2','Nunito',sans-serif;font-size:1.4rem;font-weight:600;line-height:1.2}
     .daily-card.path-card .d-sub{color:rgba(255,255,255,.78);margin-top:2px}
     .daily-card.path-card .d-track{height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:14px}
     .daily-card.path-card .d-fill{height:8px;border-radius:4px;background:var(--gold)}
@@ -1451,7 +1451,7 @@
     /* Quick actions (Review, Talk, Listening, Music / Grammar) */
     .quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
     .qa-tile{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left;background:var(--card);border:1px solid var(--border);
-      border-radius:20px;padding:14px 15px;cursor:pointer;color:var(--text);font-family:'DM Sans',sans-serif;min-height:44px;
+      border-radius:20px;padding:14px 15px;cursor:pointer;color:var(--text);font-family:'Nunito',sans-serif;min-height:44px;
       transition:transform .16s var(--ease,ease),box-shadow .16s var(--ease,ease)}
     .qa-tile:hover{box-shadow:var(--shadow)}
     .qa-tile:active{transform:scale(.985)}
@@ -1469,7 +1469,7 @@
     /* Word of the day */
     .wotd-card{background:var(--card)}
     .wotd-label{color:var(--coral)}
-    .wotd-word{font-family:'Fraunces',Georgia,serif;color:var(--text);font-size:1.35rem}
+    .wotd-word{font-family:'Baloo 2','Nunito',sans-serif;color:var(--text);font-size:1.35rem}
     .wotd-play{background:var(--ocean);border:none;color:#FFFFFF}
 
     /* Buttons: solid ocean for action, terracotta for "next" */
@@ -1532,7 +1532,7 @@
     .phrase-cat-header::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--cat,var(--ocean));flex:none}
     .phrase-cat-header:hover{background:var(--sand)}
     .lesson-card::before{height:3px;opacity:.9}
-    .settings-title{font-family:'Fraunces',Georgia,serif;font-weight:600}
+    .settings-title{font-family:'Baloo 2','Nunito',sans-serif;font-weight:600}
 
     /* ── CONTROLS: one system across every screen ──
        primary   = solid ocean, white text, 14px corners
@@ -1579,7 +1579,7 @@
     .toggle-switch input:checked+.toggle-slider{background:var(--ocean)}
     [data-theme="dark"] .toggle-switch input:checked+.toggle-slider{background:var(--sky)}
     input[type="text"],input[type="search"],input[type="email"],textarea,select,.api-input{
-      background:var(--card);border-color:var(--border);color:var(--text);font-family:'DM Sans',sans-serif}
+      background:var(--card);border-color:var(--border);color:var(--text);font-family:'Nunito',sans-serif}
     input[type="text"]:focus,input[type="search"]:focus,input[type="email"]:focus,textarea:focus,select:focus,.api-input:focus{
       border-color:var(--ocean);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ocean) 18%,transparent)}
     .badge-chip.earned{background:var(--coral)}
@@ -1630,7 +1630,7 @@
     .flow-count.all{color:var(--ok-fg,var(--correct));background:var(--ok-bg,transparent)}
     .flow-step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:9px;padding:11px 0;border-top:1px solid var(--border)}
     .flow-step:first-of-type{border-top:none}
-    .flow-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 .82rem/1 'Fraunces',Georgia,serif;
+    .flow-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 .82rem/1 'Baloo 2','Nunito',sans-serif;
       background:color-mix(in srgb,var(--ocean) 10%,var(--card));color:var(--accent-text,var(--ocean))}
     .flow-step.done .flow-n{background:var(--ok-bg,#DDF3E4);color:var(--ok-fg,#1B7A3E)}
     .flow-n .ic{width:15px;height:15px;stroke-width:2.6}
@@ -1675,7 +1675,7 @@
     .ts-body .chat-tools-row{gap:12px}
     .ts-body .difficulty-dial{flex:1;min-width:140px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
     .ts-body .difficulty-dial .voice-select{width:100%}
-    .talk-main .chat-label{font:600 1.02rem/1.2 'Fraunces',Georgia,serif;color:var(--text)}
+    .talk-main .chat-label{font:600 1.02rem/1.2 'Baloo 2','Nunito',sans-serif;color:var(--text)}
     [data-theme="dark"] .talk-main .chat-label{color:var(--text)}
     .talk-main .challenge-btn{margin-left:auto}
     .talk-main .scenario-chips{padding-bottom:2px;scroll-snap-type:x proximity}
@@ -1834,6 +1834,248 @@
     .header-right{flex:0 0 auto}
     @media (max-width:430px){.header-right{gap:6px}.stat-chip{padding:4px 9px;gap:5px}}
     html.tutor-server .ts-key-only{display:none}
+
+    /* ══════════════════════════════════════════════════════════════════
+       DESIGN 0.10 — "Morabeza, brighter"
+       The island palette stays (Atlantic blue, island sun, terracotta) but
+       the page moves from cream to a clean sea-salt white, headings move to
+       a rounded family-friendly face (Baloo 2) over Nunito, buttons are
+       chunky and press down, and Home leads with one illustrated Continue
+       card. This block comes last on purpose: it sets the look over the
+       older layers above.
+       ══════════════════════════════════════════════════════════════════ */
+    :root{
+      --ocean:#0A4D68; --ocean-2:#11678A; --sky:#3E8FAE; --lagoon:#1C93AD;
+      --coral:#D2553B; --gold:#F4B53F; --green:#2F8F6B; --sand:#F6EBDA;
+      --bg:#F2F6F7; --card:#FFFFFF; --cream:#FFFFFF; --white:#FFFFFF;
+      --text:#13303D; --muted:#56666F; --border:#DCE5E8; --line:#DCE5E8;
+      --nav:rgba(255,255,255,.96);
+      --edge:#D3DEE2; --ground:rgba(19,48,61,.22);
+      --shadow:0 1px 2px rgba(19,48,61,.05),0 6px 18px -10px rgba(19,48,61,.22);
+      --shadow-lg:0 2px 6px rgba(19,48,61,.06),0 18px 40px -16px rgba(19,48,61,.30);
+      --display:'Baloo 2','Nunito',sans-serif;
+      --r-lg:22px; --r-md:16px; --r-sm:12px;
+    }
+    html[data-lang="portuguese"]{--bg:#F2F5F8;--card:#FFFFFF;--cream:#FFFFFF;--white:#FFFFFF;--border:#DCE3EC;--line:#DCE3EC;--edge:#D2DBE6;--nav:rgba(255,255,255,.96)}
+    [data-theme="dark"],html[data-lang="portuguese"][data-theme="dark"]{
+      --bg:#0F1A1F; --card:#172429; --cream:#172429; --white:#172429; --sand:#1C2A2F;
+      --text:#ECF3F4; --muted:#A3B4BA; --border:#26363C; --line:#26363C;
+      --nav:rgba(23,36,41,.96); --edge:#0A1215; --ground:rgba(0,0,0,.7);
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px -10px rgba(0,0,0,.6);
+    }
+    body{font-family:'Nunito',sans-serif;line-height:1.5}
+    body::before,[data-theme="dark"] body::before,html[data-lang="portuguese"] body::before,html[data-lang="portuguese"][data-theme="dark"] body::before{background:var(--bg)}
+
+    /* Type scale (1.2 ratio): 13 · 14 · 16 · 19 · 23 · 28 · 33 px */
+    h1,h2,h3,.hb-title,.s-title,.path-name,.lesson-title,.section-heading,.logo,.settings-title,.results-title,
+    .wotd-word,.d-title,.hs-val,.path-unit-title,.path-level-name,.exercise-word,.study-word{font-family:var(--display);letter-spacing:0}
+    .section-heading{display:flex;align-items:baseline;gap:10px;font-size:1.4375rem;font-weight:700;line-height:1.2;color:var(--text);margin:26px 2px 12px}
+    .section-heading .sh-link{margin-left:auto;font:800 .8125rem/1 'Nunito',sans-serif;color:var(--ocean-2);cursor:pointer;padding:6px 2px}
+    [data-theme="dark"] .section-heading .sh-link{color:var(--sky)}
+    .hb-title{font-size:1.1875rem;font-weight:700}
+    .lesson-title{font-size:1.0625rem;font-weight:700;line-height:1.2}
+
+    /* Header and tabs */
+    #app-header,html[data-lang="portuguese"] #app-header{background:var(--nav);border-bottom:1px solid var(--border)}
+    .logo{font-weight:800;font-size:1.3rem;color:var(--ocean)}
+    [data-theme="dark"] .logo{color:var(--text)}
+    .stat-chip{background:var(--card);border:1px solid var(--border);font-weight:800;box-shadow:0 2px 0 var(--edge)}
+    .icon-btn{background:var(--card);border:1px solid var(--border);box-shadow:0 2px 0 var(--edge)}
+    #nav-tabs{background:var(--bg)}
+    .nav-tab{font-weight:800;font-size:.8125rem;border-radius:99px}
+    .nav-tab.active,html[data-lang="portuguese"] .nav-tab.active{background:var(--ocean);color:#FFFFFF;box-shadow:0 3px 0 #06344A}
+    [data-theme="dark"] .nav-tab.active,html[data-lang="portuguese"][data-theme="dark"] .nav-tab.active{background:var(--sky);color:#0F1A1F;box-shadow:0 3px 0 #0A1215}
+    .readtab-btn{font-weight:800}
+    .readtab-btn.active{background:var(--ocean);color:#FFFFFF;border-color:var(--ocean)}
+
+    /* Bottom bar: white, the current tab in a blue pill */
+    #bottom-nav,[data-theme="dark"] #bottom-nav{background:var(--nav);border-top:1px solid var(--border);box-shadow:0 -8px 24px -12px rgba(19,48,61,.18)}
+    .bnav-label{font:700 .6875rem/1 'Nunito',sans-serif}
+    .bottom-nav-btn.active{color:var(--ocean)}
+    .bottom-nav-btn.active .bnav-icon{background:color-mix(in srgb,var(--ocean) 12%,transparent);border-radius:99px}
+    .bottom-nav-btn.active .bnav-label{font-weight:900}
+
+    /* Buttons: chunky, and they press down when tapped */
+    .start-btn,.submit-btn,.reveal-btn:not(.reveal-ghost),.next-btn,.d-btn,.due-btn,.results-btn,.close-settings,.api-save-btn,.challenge-btn,.wotd-play{
+      font-family:'Nunito',sans-serif;font-weight:800;border:none;border-radius:var(--r-sm);
+      transition:transform .08s ease,box-shadow .08s ease,background .15s}
+    .start-btn,.submit-btn,.reveal-btn:not(.reveal-ghost),.results-btn:not(.secondary),.close-settings{background:var(--ocean);color:#FFFFFF;box-shadow:0 4px 0 #06344A}
+    .next-btn{background:var(--coral);color:#FFFFFF;box-shadow:0 4px 0 #9C3A26}
+    .next-btn:hover{box-shadow:0 4px 0 #9C3A26;background:color-mix(in srgb,var(--coral) 92%,#000)}
+    .due-btn{background:color-mix(in srgb,var(--ocean) 10%,var(--card));color:var(--ocean);box-shadow:0 3px 0 color-mix(in srgb,var(--ocean) 22%,var(--edge))}
+    [data-theme="dark"] .due-btn{color:var(--sky)}
+    .challenge-btn{background:var(--gold);color:#3B2A06;box-shadow:0 3px 0 #B9832A}
+    :is(.start-btn,.submit-btn,.reveal-btn:not(.reveal-ghost),.results-btn,.close-settings):active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 #06344A}
+    .next-btn:active{transform:translateY(4px);box-shadow:0 0 0 #9C3A26}
+    .due-btn:active,.challenge-btn:active{transform:translateY(3px);box-shadow:none}
+    .submit-btn:disabled{box-shadow:0 4px 0 var(--edge)}
+    @media (prefers-reduced-motion:reduce){:is(.start-btn,.submit-btn,.reveal-btn,.results-btn,.close-settings,.next-btn,.due-btn,.challenge-btn,.d-btn):active{transform:none}}
+
+    /* Cards: white faces on a cool edge */
+    .home-block,.wotd-card,.chat-window,.tutor-settings,.path-unit,.path-level,.phrase-category,.results-card,.profile-header{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg)}
+    .home-block,.wotd-card,.path-level{box-shadow:0 3px 0 var(--edge)}
+
+    /* ── HOME ── */
+    .home-hello{padding:6px 2px 14px}
+    .home-hello h2{font-size:2.0625rem;font-weight:800;line-height:1.1;color:var(--text)}
+    .home-hello p{font-size:.9375rem;color:var(--muted);margin-top:4px}
+    .home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+    .hs-chip{display:flex;align-items:flex-start;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);
+      padding:12px 12px 11px;box-shadow:0 3px 0 var(--edge);min-width:0}
+    .hs-body{display:flex;flex-direction:column;min-width:0;width:100%}
+    .hs-val{font-size:1.5rem;font-weight:800;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+    .hs-val small{font:800 .75rem/1 'Nunito',sans-serif;color:var(--muted)}
+    .hs-label{font-size:.75rem;font-weight:700;color:var(--muted);margin-top:4px;line-height:1.2}
+    .hs-sub{font-size:.6875rem;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.25}
+    .hs-icon{flex:none;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--coral) 14%,var(--card));color:var(--coral)}
+    .hs-icon .ic{width:18px;height:18px}
+    .hs-streak .hs-val{color:var(--coral)}
+    .hs-streak.streak-cold .hs-val{color:var(--muted)}
+    .hs-streak.streak-cold .hs-icon{background:color-mix(in srgb,var(--muted) 14%,var(--card));color:var(--muted)}
+    .hs-level .xp-bar-wrap{display:block;height:6px;border-radius:99px;background:color-mix(in srgb,var(--ocean) 12%,var(--border));overflow:hidden;margin-top:9px}
+    .hs-level .xp-bar{display:block;height:100%;border-radius:99px;background:var(--lagoon)}
+    .hs-level .xp-label{margin-top:6px}
+    .hs-words{cursor:pointer}
+    .hs-words .hs-link{color:var(--ocean-2)}
+    [data-theme="dark"] .hs-words .hs-link{color:var(--sky)}
+    .hs-words:active{transform:translateY(3px);box-shadow:none}
+    @media (max-width:360px){.home-stats{gap:8px}.hs-chip{padding:10px 9px}.hs-icon{display:none}.hs-val{font-size:1.3rem}}
+
+    /* The one bold moment: the Continue card, an island at sunset */
+    .daily-card.path-card,[data-theme="dark"] .daily-card.path-card{
+      position:relative;overflow:hidden;border:none;border-radius:26px;padding:20px 20px 18px;gap:14px;color:#FFFFFF;
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 210'%3E%3Ccircle cx='318' cy='36' r='22' fill='%23F4B53F'/%3E%3Ccircle cx='318' cy='36' r='33' fill='%23F4B53F' opacity='.16'/%3E%3Cpath d='M150 210 L214 128 L238 148 L270 104 L346 210Z' fill='%23105E7E'/%3E%3Cpath d='M214 128 L226 142 L238 148 L232 134Z' fill='%23176E91'/%3E%3Cpath d='M0 182 C40 172 80 192 120 182 S200 172 240 182 S320 192 360 182 V210 H0Z' fill='%230C5674'/%3E%3Cpath d='M0 196 C40 186 80 206 120 196 S200 186 240 196 S320 206 360 196' fill='none' stroke='%23FFFFFF' stroke-opacity='.16' stroke-width='3'/%3E%3C/svg%3E") right bottom/auto 100% no-repeat,var(--ocean);
+      --edge:#06344A;box-shadow:0 5px 0 #06344A,0 18px 28px -16px rgba(6,52,74,.6)}
+    .daily-card.path-card .d-top{display:flex;align-items:center;gap:14px;position:relative}
+    .daily-card.path-card .d-art{flex:none;width:58px;height:58px;border-radius:18px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:2.3rem;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+    .daily-card.path-card .d-art .art{width:42px;height:42px}
+    .daily-card.path-card .d-eyebrow{font:800 .8125rem/1.2 'Nunito',sans-serif;letter-spacing:0;text-transform:none;color:var(--gold);margin-bottom:3px}
+    .daily-card.path-card .d-title{font-size:1.4375rem;font-weight:800;line-height:1.15;max-width:14em}
+    .daily-card.path-card .d-sub{font-size:.8125rem;color:rgba(255,255,255,.82);margin-top:3px}
+    .daily-card.path-card .d-track{height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:2px;max-width:62%}
+    .daily-card.path-card .d-fill{height:100%;border-radius:99px;background:var(--gold)}
+    .daily-card.path-card .d-btn{align-self:flex-start;background:var(--gold);color:#3B2A06;border-radius:14px;padding:13px 22px;font-size:1rem;box-shadow:0 4px 0 #B9832A}
+    .daily-card.path-card .d-btn:active{transform:translateY(4px);box-shadow:0 0 0 #B9832A}
+    .daily-card:not(.path-card){background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:0 3px 0 var(--edge);padding:14px 16px;gap:12px}
+    .daily-card:not(.path-card) .d-title{font-size:1.0625rem;font-weight:700}
+    .daily-card:not(.path-card) .d-btn{background:var(--ocean);color:#FFFFFF;box-shadow:0 3px 0 #06344A;border-radius:var(--r-sm)}
+
+    /* This week */
+    .home-week{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:0 3px 0 var(--edge);padding:14px 16px 12px;margin-top:4px}
+    .home-week .hw-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+    .home-week .weekly-goal-label{margin:0;font-size:.875rem;font-weight:800;color:var(--text)}
+    .home-week #weekly-progress-label{font-weight:700;color:var(--muted);margin-left:4px}
+    .home-week .hw-lessons{font-size:.8125rem;font-weight:700;color:var(--muted);white-space:nowrap}
+    .home-week #stat-lessons{color:var(--text);font-weight:800}
+    .home-week .weekly-goal-wrap{height:10px;border-radius:99px;background:color-mix(in srgb,var(--gold) 20%,var(--border))}
+    .home-week .weekly-goal-fill{height:100%;border-radius:99px;background:var(--gold)}
+    .home-week .weekly-day-strip{margin-top:10px}
+
+    /* Practice: six tiles, icon beside the words */
+    .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px;margin-bottom:10px}
+    .qa-tile{flex-direction:row;align-items:center;gap:11px;padding:12px;border-radius:var(--r-md);min-height:68px;background:var(--card)}
+    .qa-tile .qa-title{font:800 .9375rem/1.2 'Nunito',sans-serif}
+    .qa-tile .qa-sub{font-size:.75rem;line-height:1.25}
+    .qa-icon{flex:none;width:42px;height:42px;border-radius:13px}
+    .qa-avatar{flex:none;width:42px;height:42px}
+    .qa-warm{background:var(--card);border-color:var(--border);--edge:var(--edge)}
+    .quick-actions .qa-tile:nth-child(1) .qa-icon{background:color-mix(in srgb,var(--ocean) 12%,var(--card));color:var(--ocean)}
+    .quick-actions .qa-tile:nth-child(3) .qa-icon{background:color-mix(in srgb,var(--lagoon) 15%,var(--card));color:var(--lagoon)}
+    .quick-actions .qa-tile:nth-child(4) .qa-icon{background:color-mix(in srgb,var(--coral) 14%,var(--card));color:var(--coral)}
+    .quick-actions .qa-tile:nth-child(5) .qa-icon{background:color-mix(in srgb,var(--gold) 22%,var(--card));color:#9A6A12}
+    .quick-actions .qa-tile:nth-child(6) .qa-icon{background:color-mix(in srgb,var(--green) 15%,var(--card));color:var(--green)}
+    [data-theme="dark"] .quick-actions .qa-tile .qa-icon{color:var(--text)}
+
+    /* Word of the day on warm sand */
+    .wotd-card{background:var(--sand);border-color:color-mix(in srgb,var(--gold) 30%,var(--border));margin-top:16px}
+    .wotd-label{font:800 .8125rem/1.2 'Nunito',sans-serif;letter-spacing:0;text-transform:none;color:#9A6A12}
+    [data-theme="dark"] .wotd-label{color:var(--gold)}
+    .wotd-word{font-size:1.75rem;font-weight:800;color:var(--text)}
+    .wotd-play{width:48px;height:48px;border-radius:50%;background:var(--ocean);color:#FFFFFF;box-shadow:0 4px 0 #06344A}
+    #insights-slot .home-block,#level-slot > *,#placement-slot > *{margin-top:16px}
+
+    /* More lessons: one swipeable row instead of a tall grid */
+    .home-lessons-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,44%);grid-template-columns:none;gap:12px;
+      overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:none}
+    .home-lessons-row::-webkit-scrollbar{display:none}
+    .home-lessons-row .lesson-card{scroll-snap-align:start}
+
+    /* Badge: a banner across the top that never covers the page */
+    .badge-toast{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;left:12px;right:12px;margin:0 auto;max-width:460px;
+      transform:translateY(-140%);background:var(--card);color:var(--text);border:2px solid var(--gold);border-radius:18px;
+      padding:10px 14px;gap:12px;box-shadow:0 4px 0 #B9832A,0 16px 30px -12px rgba(19,48,61,.4);cursor:pointer;opacity:1;z-index:900}
+    .badge-toast.show{transform:translateY(0)}
+    .badge-toast .badge-icon-lg{flex:none;width:44px;height:44px;font-size:2rem;display:flex;align-items:center;justify-content:center}
+    .badge-toast .badge-icon-lg .art{width:44px;height:44px}
+    .badge-toast .badge-text b{font:800 .9375rem/1.25 'Nunito',sans-serif;color:var(--text)}
+    .badge-toast .badge-text span{font-size:.8125rem;color:var(--muted);opacity:1}
+    @media (prefers-reduced-motion:reduce){.badge-toast{transition:opacity .2s;transform:none;opacity:0}.badge-toast.show{opacity:1}}
+
+    /* ── PATH ── a locked unit is one quiet row */
+    details.path-unit-folded{padding:0;box-shadow:none;background:color-mix(in srgb,var(--card) 60%,var(--bg));border-style:dashed}
+    details.path-unit-folded > summary{list-style:none;cursor:pointer;margin:0;padding:12px 14px}
+    details.path-unit-folded > summary::-webkit-details-marker{display:none}
+    details.path-unit-folded:not([open]) .path-unit-icon{filter:grayscale(.7);opacity:.75}
+    details.path-unit-folded .path-unit-title{color:var(--muted)}
+    details.path-unit-folded[open]{padding-bottom:6px}
+    .path-fold-lock{font-size:1rem;opacity:.7}
+    .path-next{background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+    .path-next-tag{background:var(--gold);color:#3B2A06}
+
+    /* ── TALK ── */
+    .chat-window:empty{height:auto;min-height:0;padding:0;border:none;margin:0;box-shadow:none;background:none}
+    .chat-starters{display:flex;flex-direction:column;gap:9px;margin:4px 0 12px}
+    .chat-window:not(:empty) + .chat-starters{display:none}
+    .chat-starters .cs-title{font:800 .875rem/1.2 'Nunito',sans-serif;color:var(--muted);margin:4px 2px 2px}
+    .cs-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--border);
+      border-radius:var(--r-md);padding:12px 14px;box-shadow:0 3px 0 var(--edge);cursor:pointer;color:var(--text);font-family:'Nunito',sans-serif}
+    .cs-chip:active{transform:translateY(3px);box-shadow:none}
+    .cs-say{font-weight:800;font-size:.9375rem}
+    .cs-hint{font-size:.75rem;font-weight:700;color:var(--muted)}
+    .scenario-chip{font-weight:800;border-radius:99px;box-shadow:0 2px 0 var(--edge)}
+    .talk-hero .antonio{width:80px;height:80px}
+
+    /* ── SETTINGS ── grouped, like a phone's own settings */
+    .settings-sheet{background:var(--bg)}
+    .settings-title{font-size:1.75rem;font-weight:800;color:var(--text)}
+    .settings-group{margin-top:18px}
+    .settings-group-title{font:800 .875rem/1.2 'Nunito',sans-serif;color:var(--muted);margin:0 4px 8px}
+    .settings-group > .setting-row{background:var(--card);padding:13px 14px;border:1px solid var(--border);border-top:none}
+    .settings-group > .setting-row:first-of-type{border-top:1px solid var(--border);border-radius:var(--r-md) var(--r-md) 0 0}
+    .settings-group > .setting-row:last-of-type{border-radius:0 0 var(--r-md) var(--r-md);box-shadow:0 3px 0 var(--edge)}
+    .settings-group > .setting-row:first-of-type:last-of-type{border-radius:var(--r-md)}
+    .setting-label{font-weight:800}
+    .settings-sheet > .setting-row:last-of-type{border:none;margin-top:14px}
+
+    /* 0.10 refinements after the first screenshots */
+    .hs-chip{position:relative}
+    .hs-chip .hs-icon{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:9px}
+    .hs-chip .hs-icon .ic{width:16px;height:16px}
+    .hs-streak .hs-body{padding-right:0}
+    .hs-streak .hs-sub{display:none}
+    .daily-card.path-card{background-size:auto 74%;padding-bottom:20px}
+    .daily-card.path-card .d-top > div:last-child{max-width:calc(100% - 150px)}
+    .wotd-word{font-size:1.4375rem;line-height:1.15}
+    @media (max-width:380px){.daily-card.path-card .d-top > div:last-child{max-width:none}.daily-card.path-card{background-size:auto 56%}}
+    .home-more{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:0 3px 0 var(--edge);margin-top:16px}
+    .home-more > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;padding:14px 16px;gap:2px 10px;align-items:center}
+    .home-more > summary::-webkit-details-marker{display:none}
+    .home-more .hm-title{font:700 1.1875rem/1.2 var(--display);grid-column:1}
+    .home-more .hm-sub{font-size:.8125rem;color:var(--muted);font-weight:700;grid-column:1}
+    .home-more .hm-chev{grid-column:2;grid-row:1/span 2;width:20px;height:20px;transition:transform .2s}
+    .home-more[open] .hm-chev{transform:rotate(180deg)}
+    .home-more .hm-body{padding:0 12px 12px}
+    .home-more .hm-body .home-block,.home-more .hm-body > div > *{box-shadow:none;margin-top:10px}
+    .home-more .hm-body > div:empty{display:none}
+    /* Sentence case everywhere: no shouting labels */
+    .path-next-tag,.stage-next,.stage-replay,.exercise-type-badge,.ach-earned-label,.s-level,.story-part,.translate-label,.study-ex-label,
+    .music-tag,.odd-tag,.track-card-eyebrow,.checkpoint-topics-label,.skill-why-label,.lf-turn-badge,.conj-tense,.dc-hero-date,.about-lbl,.anat-lbl,.lf-speaker{text-transform:none;letter-spacing:0}
+    .path-next-tag{font-size:.75rem}
+    /* The lesson plan's start button presses down like the others */
+    .lab-continue{background:var(--ocean);box-shadow:0 4px 0 #06344A;transition:transform .08s ease,box-shadow .08s ease}
+    .lab-continue.sun{background:var(--coral);box-shadow:0 4px 0 #9C3A26}
+    .lab-continue:hover{transform:none}
+    .lab-continue:active{transform:translateY(4px);box-shadow:none}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js" integrity="sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+" crossorigin="anonymous"></script>
 </head>
@@ -1875,10 +2117,57 @@
       <input type="text" id="profile-name-input" class="type-input" style="width:100%" placeholder="Your name" maxlength="40" />
       <button class="start-btn" style="margin-top:8px" onclick="saveProfileName()">Save</button>
     </div>
+    <section class="settings-group">
+      <h3 class="settings-group-title">Learning</h3>
     <div class="setting-row">
-      <div><div class="setting-label">Dark Mode</div><div class="setting-sub">Easier on the eyes at night</div></div>
-      <label class="toggle-switch"><input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()"><span class="toggle-slider"></span></label>
+      <div><div class="setting-label">Language Course</div><div class="setting-sub" id="lang-subtitle">Switch course — progress is kept separately for each</div></div>
+      <select id="language-select" class="voice-select" onchange="switchLanguage(this.value)">
+        <option value="kriolu">🇨🇻 Kriolu</option>
+        <option value="portuguese">🇵🇹 Português</option>
+      </select>
     </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Language Tracks</div><div class="setting-sub">Compare progress and switch with more detail</div></div>
+      <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="closeSettings();showScreen('track');renderLanguageTrack()">View ›</button>
+    </div>
+    <div class="setting-row" id="dialect-row">
+      <div><div class="setting-label">Dialect Focus</div><div class="setting-sub">Base content is Santiago; São Vicente adds variant tips</div></div>
+      <select id="dialect-select" class="voice-select" onchange="setDialect(this.value)">
+        <option value="santiago" selected>Santiago (Badiu)</option>
+        <option value="saovicente">São Vicente</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">My Goal</div><div class="setting-sub">Tailors recommendations & the tutor</div></div>
+      <select id="goal-select" class="voice-select" onchange="state.learnerGoal=this.value;saveState();showToast('Goal updated ✓')">
+        <option value="family">Talk with family</option>
+        <option value="visit">Visit Cape Verde / Portugal</option>
+        <option value="heritage">Heritage & culture</option>
+        <option value="curious">Just curious</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Weekly XP Goal</div><div class="setting-sub">XP target per week</div></div>
+      <select id="weekly-goal-select" onchange="setWeeklyGoal(this.value)" style="padding:6px 10px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;background:var(--card);color:var(--text)">
+        <option value="50">50 XP</option>
+        <option value="100" selected>100 XP</option>
+        <option value="200">200 XP</option>
+        <option value="300">300 XP</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Daily Review Limit</div><div class="setting-sub">Most words due for review in one day; the rest wait for later days</div></div>
+      <select id="review-limit-select" class="voice-select" onchange="setDailyReviewLimit(this.value)">
+        <option value="15">15 words</option>
+        <option value="30">30 words</option>
+        <option value="50">50 words</option>
+        <option value="100">100 words</option>
+        <option value="0">No limit</option>
+      </select>
+    </div>
+    </section>
+    <section class="settings-group">
+      <h3 class="settings-group-title">Reminders</h3>
     <div class="setting-row">
       <div><div class="setting-label">Daily Reminder</div><div class="setting-sub">Phone notification to keep your streak</div><div class="setting-sub" id="reminder-status" style="margin-top:4px;font-weight:600;color:var(--accent-text)"></div></div>
       <label class="toggle-switch"><input type="checkbox" id="notif-toggle" onchange="toggleNotification()"><span class="toggle-slider"></span></label>
@@ -1904,62 +2193,42 @@
       <div><div class="setting-label">On-time reminders</div><div class="setting-sub">Android may hold reminders back to save battery. Allow "Alarms &amp; reminders" for Kriolu so they arrive at the time you chose.</div></div>
       <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="allowExactReminders()">Allow</button>
     </div>
-    <div class="setting-row">
-      <div><div class="setting-label">Language Course</div><div class="setting-sub" id="lang-subtitle">Switch course — progress is kept separately for each</div></div>
-      <select id="language-select" class="voice-select" onchange="switchLanguage(this.value)">
-        <option value="kriolu">🇨🇻 Kriolu</option>
-        <option value="portuguese">🇵🇹 Português</option>
-      </select>
-    </div>
-    <div class="setting-row">
-      <div><div class="setting-label">Language Tracks</div><div class="setting-sub">Compare progress and switch with more detail</div></div>
-      <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="closeSettings();showScreen('track');renderLanguageTrack()">View ›</button>
-    </div>
+    </section>
+    <section class="settings-group">
+      <h3 class="settings-group-title">Sôr António &amp; voice</h3>
     <div class="setting-row">
       <div><div class="setting-label">AI Tutor Setup</div><div class="setting-sub">Connection status, what it powers, your API key</div></div>
       <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="closeSettings();showScreen('ai');renderAiSetup()">View ›</button>
-    </div>
-    <div class="setting-row" id="dialect-row">
-      <div><div class="setting-label">Dialect Focus</div><div class="setting-sub">Base content is Santiago; São Vicente adds variant tips</div></div>
-      <select id="dialect-select" class="voice-select" onchange="setDialect(this.value)">
-        <option value="santiago" selected>Santiago (Badiu)</option>
-        <option value="saovicente">São Vicente</option>
-      </select>
     </div>
     <div class="setting-row" data-ai-dialect-wrap>
       <div><div class="setting-label">AI Reply Dialect</div><div class="setting-sub">Which Kriolu Sôr António and the translator use</div></div>
       <select class="voice-select ai-dialect-select" aria-label="AI reply dialect" onchange="setAiDialect(this.value)"></select>
     </div>
     <div class="setting-row">
-      <div><div class="setting-label">Daily Review Limit</div><div class="setting-sub">Most words due for review in one day; the rest wait for later days</div></div>
-      <select id="review-limit-select" class="voice-select" onchange="setDailyReviewLimit(this.value)">
-        <option value="15">15 words</option>
-        <option value="30">30 words</option>
-        <option value="50">50 words</option>
-        <option value="100">100 words</option>
-        <option value="0">No limit</option>
-      </select>
+      <div><div class="setting-label">Reading Voice</div><div class="setting-sub">Pick which voice reads Kriolu aloud</div></div>
+      <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="goToVoicePicker()">Choose ›</button>
     </div>
     <div class="setting-row">
-      <div><div class="setting-label">My Goal</div><div class="setting-sub">Tailors recommendations & the tutor</div></div>
-      <select id="goal-select" class="voice-select" onchange="state.learnerGoal=this.value;saveState();showToast('Goal updated ✓')">
-        <option value="family">Talk with family</option>
-        <option value="visit">Visit Cape Verde / Portugal</option>
-        <option value="heritage">Heritage & culture</option>
-        <option value="curious">Just curious</option>
-      </select>
-    </div>
-    <div class="setting-row">
-      <div><div class="setting-label">Reported Errors</div><div class="setting-sub">Words you've flagged for native-speaker review</div></div>
-      <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="showErrorReports()">Review</button>
+      <div><div class="setting-label">Auto-speak</div><div class="setting-sub">Read the tutor's replies aloud automatically in Talk</div></div>
+      <label class="toggle-switch"><input type="checkbox" id="settings-autospeak-toggle" onchange="settingsToggleAutoSpeak()"><span class="toggle-slider"></span></label>
     </div>
     <div class="setting-row" data-kriolu-only>
       <div><div class="setting-label">Kriolu Pronunciation</div><div class="setting-sub">Helps the Portuguese voice sound Kriolu (behind the scenes — spelling on screen doesn't change)</div></div>
       <label class="toggle-switch"><input type="checkbox" id="kr-phonetic-toggle" onchange="toggleKrPhonetic(this.checked)" checked><span class="toggle-slider"></span></label>
     </div>
+    <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div><div class="setting-label">Premium Voice (ElevenLabs)</div><div class="setting-sub">Paste your Netlify TTS URL for natural voices. Leave blank for the free browser voice.</div></div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="tts-endpoint-input" class="api-input" placeholder="https://your-site.netlify.app/api/tts" style="flex:1" />
+        <button class="api-save-btn" onclick="saveTtsEndpoint()">Save</button>
+      </div>
+    </div>
+    </section>
+    <section class="settings-group">
+      <h3 class="settings-group-title">Look &amp; sound</h3>
     <div class="setting-row">
-      <div><div class="setting-label">Sound Effects</div><div class="setting-sub">Feedback sounds on answers</div></div>
-      <label class="toggle-switch"><input type="checkbox" id="sfx-toggle" onchange="toggleSfx()" checked><span class="toggle-slider"></span></label>
+      <div><div class="setting-label">Dark Mode</div><div class="setting-sub">Easier on the eyes at night</div></div>
+      <label class="toggle-switch"><input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()"><span class="toggle-slider"></span></label>
     </div>
     <div class="setting-row">
       <div><div class="setting-label">Font Size</div><div class="setting-sub">Adjust text size</div></div>
@@ -1970,39 +2239,18 @@
       </div>
     </div>
     <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;text-align:center">
-      <div style="font-family:'Fraunces',Georgia,serif;font-weight:600;color:var(--accent-text);font-size:calc(var(--fs, 1rem) * 1.7)">sodadi</div>
+      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;color:var(--accent-text);font-size:calc(var(--fs, 1rem) * 1.7)">sodadi</div>
       <div style="font-weight:800;letter-spacing:.05em;color:var(--coral);margin-top:6px;font-size:calc(var(--fs, 1rem) * .68)">/so·DA·di/</div>
       <div style="font-weight:700;margin-top:12px;font-size:calc(var(--fs, 1rem) * .9)">a deep longing for someone absent</div>
       <div style="font-style:italic;color:var(--muted);margin-top:8px;font-size:calc(var(--fs, 1rem) * .78)">N ten sodadi di nha mãi.</div>
     </div>
     <div class="setting-row">
-      <div><div class="setting-label">Weekly XP Goal</div><div class="setting-sub">XP target per week</div></div>
-      <select id="weekly-goal-select" onchange="setWeeklyGoal(this.value)" style="padding:6px 10px;border:2px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:700;background:var(--card);color:var(--text)">
-        <option value="50">50 XP</option>
-        <option value="100" selected>100 XP</option>
-        <option value="200">200 XP</option>
-        <option value="300">300 XP</option>
-      </select>
+      <div><div class="setting-label">Sound Effects</div><div class="setting-sub">Feedback sounds on answers</div></div>
+      <label class="toggle-switch"><input type="checkbox" id="sfx-toggle" onchange="toggleSfx()" checked><span class="toggle-slider"></span></label>
     </div>
-    <div class="setting-row">
-      <div><div class="setting-label">Reading Voice</div><div class="setting-sub">Pick which voice reads Kriolu aloud</div></div>
-      <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="goToVoicePicker()">Choose ›</button>
-    </div>
-    <div class="setting-row">
-      <div><div class="setting-label">Auto-speak</div><div class="setting-sub">Read the tutor's replies aloud automatically in Talk</div></div>
-      <label class="toggle-switch"><input type="checkbox" id="settings-autospeak-toggle" onchange="settingsToggleAutoSpeak()"><span class="toggle-slider"></span></label>
-    </div>
-    <div class="setting-row" style="cursor:pointer" onclick="showToast('👨‍👩‍👧 Multiple learner profiles aren\'t available yet.')">
-      <div style="flex:1"><div class="setting-label">Add a Child Profile</div><div class="setting-sub">Shorter lessons, no chat, no purchases</div></div>
-      <div style="font-size:1rem;color:var(--ocean-2)">+</div>
-    </div>
-    <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px">
-      <div><div class="setting-label">Premium Voice (ElevenLabs)</div><div class="setting-sub">Paste your Netlify TTS URL for natural voices. Leave blank for the free browser voice.</div></div>
-      <div style="display:flex;gap:8px">
-        <input type="text" id="tts-endpoint-input" class="api-input" placeholder="https://your-site.netlify.app/api/tts" style="flex:1" />
-        <button class="api-save-btn" onclick="saveTtsEndpoint()">Save</button>
-      </div>
-    </div>
+    </section>
+    <section class="settings-group">
+      <h3 class="settings-group-title">Account &amp; data</h3>
     <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px">
       <div><div class="setting-label">Account & Sync</div><div class="setting-sub">Sign in with just your email to keep your progress across devices — no password needed.</div></div>
       <div id="account-panel"></div>
@@ -2019,6 +2267,15 @@
       <div class="setting-label" style="margin-bottom:8px">On This Device</div>
       <div id="storage-usage" class="storage-card"></div>
     </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Reported Errors</div><div class="setting-sub">Words you've flagged for native-speaker review</div></div>
+      <button class="due-btn" style="padding:8px 14px;font-size:.8rem" onclick="showErrorReports()">Review</button>
+    </div>
+    <div class="setting-row" style="cursor:pointer" onclick="showToast('👨‍👩‍👧 Multiple learner profiles aren\'t available yet.')">
+      <div style="flex:1"><div class="setting-label">Add a Child Profile</div><div class="setting-sub">Shorter lessons, no chat, no purchases</div></div>
+      <div style="font-size:1rem;color:var(--ocean-2)">+</div>
+    </div>
+    </section>
     <div class="setting-row" style="justify-content:center">
       <div style="text-align:center">
         <div class="setting-sub" id="build-version">Build —</div>
@@ -2044,29 +2301,33 @@
 
   <!-- HOME -->
   <div id="screen-home" class="screen active">
-    <div class="welcome-banner">
+    <div class="home-hello">
       <h2 id="greeting-text">Bon dia! 👋</h2>
       <p id="hero-sub">Continue your Cape Verdean Creole journey</p>
-      <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
-      <div class="xp-label" id="xp-label">0 / 100 XP to level 1</div>
+    </div>
+    <div class="home-stats">
+      <div class="hs-chip hs-streak" id="bento-streak">
+        <span class="hs-icon" id="streak-icon-big"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-fill" d="M12 2.5c.6 3.4 2.3 5 3.9 6.8 1.5 1.7 2.6 3.4 2.6 5.700A6.5 6.5 0 0 1 12 21.5 6.5 6.5 0 0 1 5.5 15c0-1.9.8-3.5 2-4.8.3 1.4 1 2.3 2 2.8-.300-3.7.5-7.3 2.5-10.500z"/></svg></span>
+        <span class="hs-body"><span class="hs-val" id="stat-streak">0</span><span class="hs-label">day streak</span><span class="hs-sub" id="streak-sub">Start today!</span></span>
+      </div>
+      <div class="hs-chip hs-level">
+        <span class="hs-body"><span class="hs-val"><span id="stat-xp">0</span> <small>XP</small></span>
+          <span class="xp-bar-wrap" aria-hidden="true"><span class="xp-bar" id="xp-bar" style="width:0%"></span></span>
+          <span class="hs-sub xp-label" id="xp-label">0 / 100 XP to level 1</span></span>
+      </div>
+      <div class="hs-chip hs-words tile-link" id="tile-mastered" role="button" tabindex="0" onclick="showMasteredWords()" onkeydown="if(event.key==='Enter')showMasteredWords()">
+        <span class="hs-body"><span class="hs-val" id="stat-words">0</span><span class="hs-label">words mastered</span><span class="hs-sub hs-link">See the list</span></span>
+      </div>
+    </div>
+    <div id="daily-card-slot"></div>
+    <div class="home-week">
       <div class="weekly-goal-bar">
-        <div class="weekly-goal-label">Weekly goal: <span id="weekly-progress-label">0 / 100 XP</span></div>
+        <div class="hw-head"><span class="weekly-goal-label">This week <span id="weekly-progress-label">0 / 100 XP</span></span><span class="hw-lessons">Lessons <span id="stat-lessons">0</span></span></div>
         <div class="weekly-goal-wrap"><div class="weekly-goal-fill" id="weekly-goal-fill" style="width:0%"></div></div>
         <div class="weekly-day-strip" id="weekly-day-strip"></div>
       </div>
     </div>
-    <div class="bento">
-      <div class="bento-hero" id="bento-streak">
-        <div class="bento-hero-icon" id="streak-icon-big"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-fill" d="M12 2.5c.6 3.4 2.3 5 3.9 6.8 1.5 1.7 2.6 3.4 2.6 5.700A6.5 6.5 0 0 1 12 21.5 6.5 6.5 0 0 1 5.5 15c0-1.9.8-3.5 2-4.8.3 1.4 1 2.3 2 2.8-.300-3.7.5-7.3 2.5-10.500z"/></svg></div>
-        <div class="bento-hero-val" id="stat-streak">0</div>
-        <div class="bento-hero-label">Day Streak</div>
-        <div class="bento-hero-sub" id="streak-sub">Start today!</div>
-      </div>
-      <div class="bento-tile tile-xp"><div class="bt-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-fill" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.5 1.2 6.400L12 17.300l-5.7 3.1 1.2-6.400L2.8 9.500l6.4-.8z"/></svg></div><div class="bt-val" id="stat-xp">0</div><div class="bt-label">Total XP</div></div>
-      <div class="bento-tile tile-lessons"><div class="bt-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg></div><div class="bt-val" id="stat-lessons">0</div><div class="bt-label">Lessons Done</div></div>
-      <div class="bento-tile bento-wide tile-link" id="tile-mastered" role="button" tabindex="0" onclick="showMasteredWords()" onkeydown="if(event.key==='Enter')showMasteredWords()"><div class="bt-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7.5 4.5 4 4.500v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z"/><path d="M12 6.500v13"/></svg></div><div class="bt-val" id="stat-words">0</div><div class="bt-label">Words Mastered</div><div class="bt-link">See the list →</div></div>
-    </div>
-    <div id="daily-card-slot"></div>
+    <h2 class="section-heading">Practice</h2>
     <div class="quick-actions" id="quick-actions">
       <button class="qa-tile" onclick="showTab('review')">
         <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span>
@@ -2084,23 +2345,29 @@
         <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
         <span class="qa-text"><span class="qa-title" id="qa-fourth-title">Music</span><span class="qa-sub" id="qa-fourth-sub">Learn with morna</span></span>
       </button>
+      <button class="qa-tile" onclick="startMixedSession()">
+        <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></span>
+        <span class="qa-text"><span class="qa-title">Mix &amp; Review</span><span class="qa-sub">Words from your lessons</span></span>
+      </button>
+      <button class="qa-tile" onclick="showTab('strengthen')">
+        <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9.5v5"/><path d="M21 9.5v5"/><path d="M6.5 12h11"/></svg></span>
+        <span class="qa-text"><span class="qa-title">Strengthen</span><span class="qa-sub" id="strengthen-home-sub">Make new words stick</span></span>
+      </button>
     </div>
     <div id="wotd-slot"></div>
-    <div id="level-slot"></div>
-    <div id="placement-slot"></div>
     <div id="insights-slot"></div>
-    <h2 class="section-heading">Recent Badges<span style="margin-left:auto;font-size:.7rem;font-weight:800;color:var(--ocean-2);cursor:pointer" onclick="showScreen('achievements')">See all →</span></h2>
+    <details class="home-more" id="home-more">
+      <summary><span class="hm-title">Your progress &amp; plan</span><span class="hm-sub">Your level, this week's plan and insights</span><svg class="ic hm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hm-body">
+        <div id="level-slot"></div>
+        <div id="placement-slot"></div>
+        <div id="home-more-insights"></div>
+      </div>
+    </details>
+    <h2 class="section-heading">Recent badges<span class="sh-link" role="button" tabindex="0" onclick="showScreen('achievements')" onkeydown="if(event.key==='Enter')showScreen('achievements')">See all</span></h2>
     <div class="achievements-strip" id="home-badges" onclick="showScreen('achievements')" style="cursor:pointer"></div>
-    <h2 class="section-heading">Continue Learning</h2>
-    <div class="lessons-grid" id="home-lessons-grid"></div>
-    <div style="background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-      <div><div style="font-weight:800;font-size:.95rem;color:var(--accent-text);margin-bottom:2px">Mix & Review</div><div style="font-size:.8rem;color:var(--muted)">Practice words from the lessons you have studied</div></div>
-      <button class="start-btn" onclick="startMixedSession()">Start →</button>
-    </div>
-    <div style="background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-top:12px">
-      <div style="font-weight:800;font-size:.95rem;color:var(--accent-text);margin-bottom:2px">💪 Word Strengthening</div><div style="font-size:.8rem;color:var(--muted)" id="strengthen-home-sub">Make the words you have started learning stick</div>
-      <button class="start-btn" onclick="showTab('strengthen')">Open →</button>
-    </div>
+    <h2 class="section-heading">More lessons<span class="sh-link" role="button" tabindex="0" onclick="showMainTab('learn')" onkeydown="if(event.key==='Enter')showMainTab('learn')">Your path</span></h2>
+    <div class="lessons-grid home-lessons-row" id="home-lessons-grid"></div>
   </div>
 
   <!-- PATH -->
@@ -2132,7 +2399,7 @@
   <div id="screen-sentencelab" class="screen">
     <div class="exercise-header">
       <button class="back-btn" onclick="exitExercise()">←</button>
-      <div style="font-weight:800;color:var(--accent-text);font-family:'Fraunces',Georgia,serif" id="lab-title">Sentence Lab</div>
+      <div style="font-weight:800;color:var(--accent-text);font-family:'Baloo 2','Nunito',sans-serif" id="lab-title">Sentence Lab</div>
     </div>
     <div id="sentencelab-content"></div>
   </div>
@@ -2365,11 +2632,11 @@
       <div style="font-size:.78rem;line-height:1.55">Leave this blank and the app uses the shared connection. Add your own key for higher limits — it is stored on this device only and never sent anywhere but the model.</div>
       <div style="display:flex;align-items:center;gap:9px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:12px">
         <input type="password" id="ai-setup-key-input" style="flex:1;border:none;outline:none;background:transparent;font:600 .8rem/1 ui-monospace,Menlo,monospace;color:var(--text)" placeholder="sk-ant-..." />
-        <span onclick="toggleAiKeyVisibility(this)" style="font:800 .68rem/1 'DM Sans',sans-serif;color:var(--ocean-2);cursor:pointer;flex-shrink:0">SHOW</span>
+        <span onclick="toggleAiKeyVisibility(this)" style="font:800 .68rem/1 'Nunito',sans-serif;color:var(--ocean-2);cursor:pointer;flex-shrink:0">SHOW</span>
       </div>
       <div style="display:flex;gap:9px;margin-top:11px">
-        <button style="flex:1;background:var(--ocean-fill,var(--ocean));color:#fff;border:none;border-radius:12px;padding:13px;font:800 .78rem/1 'DM Sans',sans-serif;cursor:pointer" onclick="saveApiKeyFromAiSetup()">Save key</button>
-        <button style="flex:none;background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:12px;padding:13px 16px;font:800 .78rem/1 'DM Sans',sans-serif;cursor:pointer" onclick="clearApiKeyFromAiSetup()">Clear</button>
+        <button style="flex:1;background:var(--ocean-fill,var(--ocean));color:#fff;border:none;border-radius:12px;padding:13px;font:800 .78rem/1 'Nunito',sans-serif;cursor:pointer" onclick="saveApiKeyFromAiSetup()">Save key</button>
+        <button style="flex:none;background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:12px;padding:13px 16px;font:800 .78rem/1 'Nunito',sans-serif;cursor:pointer" onclick="clearApiKeyFromAiSetup()">Clear</button>
       </div>
     </div>
     <div id="ai-server-note" style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px;font-size:.78rem;line-height:1.55"></div>
@@ -2448,6 +2715,7 @@
     </div>
     <div class="mission-bar" id="mission-bar" style="display:none"></div>
     <div class="chat-window" id="chat-window"></div>
+    <div class="chat-starters" id="chat-starters" aria-label="Ways to start"></div>
     <div class="chat-input-row">
       <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="Speak" aria-label="Speak"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
       <input type="text" id="chat-input" class="chat-input" placeholder="Fla ku mi…" aria-label="Message Sôr António" onkeydown="if(event.key==='Enter')sendMessage()" />
@@ -3580,7 +3848,7 @@ function renderLanguageTrack() {
   if (preview) {
     preview.innerHTML = `
       <div class="checkpoint-topics-label">Preview</div>
-      <div style="font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.4rem;color:var(--accent-text);margin-top:8px">sodadi</div>
+      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.4rem;color:var(--accent-text);margin-top:8px">sodadi</div>
       <div style="font-size:.85rem;margin-top:6px">a deep longing for someone absent</div>
       ${both ? `<div style="font-size:.85rem;color:var(--ocean-2);margin-top:3px">saudade · <span style="color:var(--muted)">substantivo feminino</span></div>` : ''}
     `;
@@ -4619,8 +4887,8 @@ function playSound(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v201';
-const APP_VERSION = '0.9.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v202';
+const APP_VERSION = '0.10.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -5301,16 +5569,22 @@ function showNextBadgeToast() {
   const ach = badgeToastQueue.shift();
   if (!ach) { badgeToastShowing = false; return; }
   badgeToastShowing = true;
+  // A banner across the top: it never covers what you are doing, and a tap sends it away
   const toast = document.createElement('div');
   toast.className = 'badge-toast';
+  toast.setAttribute('role', 'status');
   toast.innerHTML = `<div class="badge-icon-lg">${art(ach.icon)}</div>
-    <div class="badge-text"><b>New Badge: ${ach.name}!</b><span>${ach.desc}</span></div>`;
+    <div class="badge-text"><b>New badge: ${escapeHTML(ach.name)}</b><span>${escapeHTML(ach.desc)}</span></div>`;
   document.body.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add('show'));
-  setTimeout(() => {
+  let gone = false;
+  const hide = () => {
+    if (gone) return; gone = true;
     toast.classList.remove('show');
     setTimeout(() => { toast.remove(); showNextBadgeToast(); }, 350);
-  }, 2800);
+  };
+  toast.addEventListener('click', hide);
+  setTimeout(hide, 3200);
 }
 
 // Some badges depend on content that exists in only one course (the dialect
@@ -5468,7 +5742,28 @@ function showTab(id) {
 }
 
 // Inject the animated António into the chat header (once) and start him blinking
+// Tap-to-start lines under an empty chat (they hide once the conversation has a message)
+function chatStarter(i) {
+  const s = chatStarterLines()[i];
+  const ci = document.getElementById('chat-input');
+  if (!s || !ci) return;
+  ci.value = s.say; sendMessage();
+}
+function chatStarterLines() {
+  return isPT()
+    ? [{ say: 'Bom dia! Como está?', hint: 'Say hello' }, { say: 'Ensine-me uma palavra nova, por favor.', hint: 'Learn a new word' },
+       { say: 'Quero praticar falar da minha família.', hint: 'Talk about family' }]
+    : [{ say: 'Bon dia, Sôr António! Kuma bu sta?', hint: 'Say hello' }, { say: 'Teach me a new Kriolu word, please.', hint: 'Learn a new word' },
+       { say: 'I want to practise talking about my family.', hint: 'Talk about family' }];
+}
+function renderChatStarters() {
+  const box = document.getElementById('chat-starters');
+  if (!box) return;
+  box.innerHTML = `<div class="cs-title">Start with a simple line</div>` + chatStarterLines().map((s, i) =>
+    `<button class="cs-chip" onclick="chatStarter(${i})"><span class="cs-say">${escapeHTML(s.say)}</span><span class="cs-hint">${escapeHTML(s.hint)}</span></button>`).join('');
+}
 function initChatAntonio() {
+  renderChatStarters();
   const slot = document.querySelector('.antonio-chat-avatar');
   if (slot && !slot.querySelector('.antonio-face')) {
     slot.innerHTML = antonioSVG().replace('id="antonio"', 'id="antonio-chat" data-chat="1"');
@@ -5536,10 +5831,10 @@ function goHome() { showTab('home'); }
 //  HOME
 // ═══════════════════════════════════════════
 function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return 'Bon dia! 👋';
-  if (h < 18) return 'Bon tarde! 👋';
-  return 'Bon noti! 👋';
+  const h = new Date().getHours(), pt = isPT();   // the Portuguese course greets in Portuguese
+  if (h < 12) return pt ? 'Bom dia! 👋' : 'Bon dia! 👋';
+  if (h < 18) return pt ? 'Boa tarde! 👋' : 'Bon tarde! 👋';
+  return pt ? 'Boa noite! 👋' : 'Bon noti! 👋';
 }
 
 // "Continue Learning" = the learner's next unfinished lessons on the path.
@@ -5755,7 +6050,7 @@ function updateHomeStats() {
   const level = Math.floor(state.xp / 100);
   const levelXP = state.xp % 100;
   document.getElementById('xp-bar').style.width = levelXP + '%';
-  document.getElementById('xp-label').textContent = `${levelXP} / 100 XP • Level ${level + 1}`;
+  document.getElementById('xp-label').textContent = `Level ${level + 1}: ${100 - levelXP} XP to go`;
 
   const wPct = Math.min(100, Math.round((state.weeklyXP / state.weeklyGoal) * 100));
   document.getElementById('weekly-goal-fill').style.width = wPct + '%';
@@ -5820,10 +6115,11 @@ function renderHomeExtras() {
       const lesson = LESSONS.find(l => l.id === nextId);
       const idx = PATH_ORDER.indexOf(nextId) + 1;
       cards += `<div class="daily-card path-card">
-        <div><div class="d-eyebrow">Continue</div><div class="d-title">${lesson.title}</div>
-          <div class="d-sub">Lesson ${idx} of ${PATH_ORDER.length} on your path</div>
-          <div class="d-track"><div class="d-fill" style="width:${Math.max(3, Math.round(idx / PATH_ORDER.length * 100))}%"></div></div></div>
-        <button class="d-btn" onclick="startLesson('${nextId}')">Continue lesson →</button>
+        <div class="d-top"><div class="d-art" aria-hidden="true">${art(lesson.icon)}</div>
+          <div><div class="d-eyebrow">Up next on your path</div><div class="d-title">${escapeHTML(lesson.title)}</div>
+          <div class="d-sub">${lesson.titleKriolu ? escapeHTML(lesson.titleKriolu) + ' · ' : ''}lesson ${idx} of ${PATH_ORDER.length}</div></div></div>
+        <div class="d-track" aria-hidden="true"><div class="d-fill" style="width:${Math.max(3, Math.round(idx / PATH_ORDER.length * 100))}%"></div></div>
+        <button class="d-btn" onclick="startLesson('${nextId}')">Continue lesson</button>
       </div>`;
     } else {
       cards += `<div class="daily-card path-card">
@@ -5943,6 +6239,9 @@ function renderHomeExtras() {
     // 7-day XP progress chart
     html += renderProgressChart();
     insightsSlot.innerHTML = html;
+    // Today's flow stays in view; the plan, streak freeze and insights go in the "Your progress & plan" card
+    const moreBox = document.getElementById('home-more-insights');
+    if (moreBox) { moreBox.innerHTML = ''; Array.from(insightsSlot.children).slice(1).forEach(el => moreBox.appendChild(el)); }
   }
 }
 
@@ -6144,12 +6443,14 @@ function renderPathUnit(unit, ui, nextId) {
     </div>`;
   }).join('');
   const extra = unit.track === 'extra';
-  return `<div class="path-unit${extra ? ' path-unit-extra' : ''}">
-    <div class="path-unit-head">
-      <span class="path-unit-icon">${art(unit.icon)}</span>
-      <div><div class="path-unit-title">${unit.unit}</div><div class="path-unit-desc">${unit.desc}</div></div>
-      <div class="path-unit-count">${unitDone}/${unitLessons.length}</div>
-    </div>
+  // A unit whose lessons are all still locked folds into one row (tap to look inside), so the path shows where you
+  // are instead of a long wall of locked lessons
+  const folded = !extra && !unitLessons.some(id => isLessonComplete(id) || isPathLessonUnlocked(id));
+  const head = `<span class="path-unit-icon">${art(unit.icon)}</span>
+      <div><div class="path-unit-title">${unit.unit}</div><div class="path-unit-desc">${folded ? unitLessons.length + ' lessons · unlocks as you go' : unit.desc}</div></div>
+      <div class="path-unit-count">${folded ? '<span class="path-fold-lock" aria-hidden="true">🔒</span>' : unitDone + '/' + unitLessons.length}</div>`;
+  return `<${folded ? 'details' : 'div'} class="path-unit${extra ? ' path-unit-extra' : ''}${folded ? ' path-unit-folded' : ''}">
+    ${folded ? `<summary class="path-unit-head">${head}</summary>` : `<div class="path-unit-head">${head}</div>`}
     ${lessonsHTML}
     ${extra ? '' : GRAMMAR_SKILLS.filter(g => g.unit === unit.id).map(sk => {
       const unlocked = unitLessons.some(id => (state.lessonsFinished?.[id] || 0) >= 80);
@@ -6187,7 +6488,7 @@ function renderPathUnit(unit, ui, nextId) {
         ${allDone && !done ? '<span class="path-next-tag">Play</span>' : ''}
       </div>`;
     })()}
-  </div>`;
+  </${folded ? 'details' : 'div'}>`;
 }
 
 // Levels the learner has expanded on the Path screen; starts with the level of their next lesson.
@@ -6258,7 +6559,7 @@ function renderPath() {
 
   const dueCount = countDueWords();
   if (dueCount > 0) {
-    html += `<button onclick="showTab('review')" style="display:block;width:100%;margin-bottom:16px;background:rgba(255,255,255,.85);border:1px solid var(--border);color:var(--accent-text);border-radius:99px;padding:14px;text-align:center;font:800 .82rem/1 'DM Sans',sans-serif;cursor:pointer">Jump to review · ${dueCount} due</button>`;
+    html += `<button onclick="showTab('review')" style="display:block;width:100%;margin-bottom:16px;background:rgba(255,255,255,.85);border:1px solid var(--border);color:var(--accent-text);border-radius:99px;padding:14px;text-align:center;font:800 .82rem/1 'Nunito',sans-serif;cursor:pointer">Jump to review · ${dueCount} due</button>`;
   }
 
   // Levels: each is a collapsible section, and only open ones are rendered —
@@ -10971,7 +11272,7 @@ function renderReview() {
   }
 
   content.innerHTML = dueBanner + `
-    <button onclick="startReviewSession()" style="width:100%;padding:13px;background:var(--coral);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;margin-bottom:14px">
+    <button onclick="startReviewSession()" style="width:100%;padding:13px;background:var(--coral);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;margin-bottom:14px">
       🎯 Practice These ${struggling.length} Word${struggling.length===1?'':'s'}
     </button>
     <div style="font-size:.75rem;color:var(--muted);margin-bottom:12px">Get a word right ${REVIEW_CLEAR_STREAK} times in a row and it drops off this list. Dots show your progress.</div>` +
@@ -11634,9 +11935,9 @@ function openDictWord(k) {
   detail.innerHTML = `
     <button class="back-btn" style="margin-bottom:14px" onclick="closeDictWord()">←</button>
     <div class="grammar-detail-card" style="text-align:center">
-      <div style="font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:2.2rem;color:var(--accent-text)">${escapeHTML(v.k)}</div>
+      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:2.2rem;color:var(--accent-text)">${escapeHTML(v.k)}</div>
       <div style="font-size:.95rem;color:var(--muted);margin-top:6px">${escapeHTML(v.e)}</div>
-      <button style="display:inline-flex;align-items:center;gap:8px;margin-top:15px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:12px 22px;font:800 .8rem/1 'DM Sans',sans-serif;box-shadow:0 4px 14px rgba(10,77,104,.28);cursor:pointer" onclick="userHasInteracted=true;speakText('${escapeJS(v.k)}',this)">🔊 Play</button>
+      <button style="display:inline-flex;align-items:center;gap:8px;margin-top:15px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:12px 22px;font:800 .8rem/1 'Nunito',sans-serif;box-shadow:0 4px 14px rgba(10,77,104,.28);cursor:pointer" onclick="userHasInteracted=true;speakText('${escapeJS(v.k)}',this)">🔊 Play</button>
       ${v.ex ? `<div style="background:var(--bg);border-radius:14px;padding:14px;margin-top:18px;text-align:left">
         <div style="font-weight:700;font-size:.95rem">${escapeHTML(v.ex)}</div>
         ${v.exE ? `<div style="font-size:.8rem;color:var(--muted);font-style:italic;margin-top:4px">${escapeHTML(v.exE)}</div>` : ''}
@@ -11644,7 +11945,7 @@ function openDictWord(k) {
       ${v.note ? `<div style="font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:12px;text-align:left">${escapeHTML(v.note)}</div>` : ''}
     </div>
     <div style="display:flex;gap:9px;margin-top:14px">
-      <button style="flex:1;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:14px;font:800 .82rem/1 'DM Sans',sans-serif;cursor:pointer" onclick="addStoryWordToDeck('${escapeJS(v.k)}','${escapeJS(v.e)}');showToast('Added to review ✓')">Add to review</button>
+      <button style="flex:1;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:14px;font:800 .82rem/1 'Nunito',sans-serif;cursor:pointer" onclick="addStoryWordToDeck('${escapeJS(v.k)}','${escapeJS(v.e)}');showToast('Added to review ✓')">Add to review</button>
       <button style="flex:none;width:52px;background:var(--card);border:1px solid var(--border);border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:.95rem;cursor:pointer" onclick="shareDictWord('${escapeJS(v.k)}','${escapeJS(v.e)}')">⤴</button>
     </div>
   `;
@@ -11728,7 +12029,7 @@ function showFavourites() {
         <div class="review-word-ex">"${escapeHTML(v.ex)}"</div></div>
       <button class="fav-btn" onclick="removeFavByIndex(${i})">❤️</button>
     </div>`).join('') +
-    `<button onclick="renderPhrasebook()" style="margin-top:12px;width:100%;padding:10px;background:var(--ocean);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer">← Back to all phrases</button>`;
+    `<button onclick="renderPhrasebook()" style="margin-top:12px;width:100%;padding:10px;background:var(--ocean);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer">← Back to all phrases</button>`;
 }
 
 // ═══════════════════════════════════════════
@@ -12525,7 +12826,7 @@ function showSyncConflictDialog(cloudStateJson, updatedAt) {
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px';
   overlay.innerHTML = `
     <div style="background:var(--card);border-radius:var(--radius);padding:22px;max-width:360px;width:100%;box-shadow:var(--shadow-lg)">
-      <div style="font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.1rem;color:var(--accent-text)">Two versions of your progress</div>
+      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.1rem;color:var(--accent-text)">Two versions of your progress</div>
       <div style="font-size:.82rem;color:var(--muted);margin-top:8px;line-height:1.5">This device has progress, and your account already has different progress (last synced ${escapeHTML(new Date(updatedAt).toLocaleDateString())}). Pick which one to keep — the other will be replaced.</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
         <button class="due-btn" onclick="resolveSyncConflict('device')">Keep this device — ${state.xp || 0} XP · ${state.streak || 0} day streak</button>
@@ -12680,14 +12981,14 @@ async function renderCommunity() {
 
   el.innerHTML = `
     <div style="display:flex;gap:7px;overflow-x:auto;margin-bottom:13px;padding-bottom:2px">
-      ${cats.map(([id, label]) => `<div onclick="setCommunityFilter('${id}')" style="flex:none;border-radius:99px;padding:7px 13px;font:800 .66rem/1 'DM Sans',sans-serif;cursor:pointer;${filter === id ? 'background:var(--ocean-2);color:#fff' : 'background:var(--card);border:1px solid var(--border);color:var(--accent-text)'}">${label}</div>`).join('')}
+      ${cats.map(([id, label]) => `<div onclick="setCommunityFilter('${id}')" style="flex:none;border-radius:99px;padding:7px 13px;font:800 .66rem/1 'Nunito',sans-serif;cursor:pointer;${filter === id ? 'background:var(--ocean-2);color:#fff' : 'background:var(--card);border:1px solid var(--border);color:var(--accent-text)'}">${label}</div>`).join('')}
     </div>
     ${filter === 'all' || filter === 'proverbs' ? `
     <div style="position:relative;overflow:hidden;border-radius:var(--radius);padding:18px;color:#fff;background:var(--grad-sun);box-shadow:var(--shadow-coral);margin-bottom:13px">
-      <div style="font:800 .68rem/1 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.9">Proverb of the day</div>
-      <div style="font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.15rem;line-height:1.3;margin-top:9px">${escapeHTML(pv.k)}</div>
+      <div style="font:800 .8125rem/1.2 'Nunito',sans-serif;opacity:.9">Proverb of the day</div>
+      <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.15rem;line-height:1.3;margin-top:9px">${escapeHTML(pv.k)}</div>
       <div style="font-size:.75rem;opacity:.92;font-style:italic;margin-top:5px">${escapeHTML(pv.e)}</div>
-      <button style="margin-top:12px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:8px 13px;font:800 .68rem/1 'DM Sans',sans-serif;color:#fff;cursor:pointer" onclick="userHasInteracted=true;speakText('${escapeJS(pv.k)}',this)">▶ Play</button>
+      <button style="margin-top:12px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:8px 13px;font:800 .68rem/1 'Nunito',sans-serif;color:#fff;cursor:pointer" onclick="userHasInteracted=true;speakText('${escapeJS(pv.k)}',this)">▶ Play</button>
     </div>` : ''}
     <div style="display:flex;flex-direction:column;gap:11px">
       ${shown.map(p => {
@@ -12695,7 +12996,7 @@ async function renderCommunity() {
         const likeCount = likeCounts[p.id] || 0;
         return `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)">
           <div style="display:flex;align-items:center;gap:10px">
-            <div style="width:34px;height:34px;flex:none;border-radius:50%;background:${communityAvatarColor(p.author)};color:#fff;display:flex;align-items:center;justify-content:center;font:800 .72rem/1 'DM Sans',sans-serif">${communityInitials(p.author)}</div>
+            <div style="width:34px;height:34px;flex:none;border-radius:50%;background:${communityAvatarColor(p.author)};color:#fff;display:flex;align-items:center;justify-content:center;font:800 .72rem/1 'Nunito',sans-serif">${communityInitials(p.author)}</div>
             <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.8rem">${escapeHTML(p.author)}</div><div style="font-size:.65rem;color:var(--muted);margin-top:1px">${communityTimeAgo(p.created_at)}</div></div>
           </div>
           <div style="font-size:.85rem;line-height:1.55;margin-top:10px">${escapeHTML(p.body)}</div>
@@ -12712,8 +13013,8 @@ async function renderCommunity() {
     <div style="display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow);margin-top:13px;cursor:pointer" onclick="showTab('reading');showReadTab('music')">
       <div style="width:52px;height:52px;flex:none;border-radius:14px;background:repeating-linear-gradient(135deg,var(--bg) 0 7px,var(--card) 7px 14px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.3rem">🎵</div>
       <div style="flex:1;min-width:0">
-        <div style="font:800 .66rem/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">This week's playlist</div>
-        <div style="font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:.95rem;color:var(--accent-text);margin-top:3px">Learn songs & lyrics</div>
+        <div style="font:800 .66rem/1 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">This week's playlist</div>
+        <div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:.95rem;color:var(--accent-text);margin-top:3px">Learn songs & lyrics</div>
         <div style="font-size:.7rem;color:var(--muted);margin-top:1px">${MUSIC_VOCAB.length} key words from Cape Verdean music</div>
       </div>
       <div style="font-size:1rem;color:var(--ocean-2)">›</div>
@@ -13062,7 +13363,7 @@ function renderAiSetup() {
   if (note) {
     const hasOwn = !!localStorage.getItem('kriolu_api_key');
     note.innerHTML = `<div style="font-weight:700;font-size:.85rem;margin-bottom:4px">No key needed</div>The tutor runs on the app's own connection, so nothing secret is kept on this device.` +
-      (hasOwn ? `<div style="margin-top:10px">An API key you saved earlier is still stored here and is no longer used.</div><button style="margin-top:10px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 14px;font:800 .78rem/1 'DM Sans',sans-serif;cursor:pointer" onclick="clearApiKeyFromAiSetup()">Remove the saved key from this device</button>` : '');
+      (hasOwn ? `<div style="margin-top:10px">An API key you saved earlier is still stored here and is no longer used.</div><button style="margin-top:10px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 14px;font:800 .78rem/1 'Nunito',sans-serif;cursor:pointer" onclick="clearApiKeyFromAiSetup()">Remove the saved key from this device</button>` : '');
   }
 }
 function toggleAiKeyVisibility(el) {
@@ -14144,7 +14445,7 @@ function openVerb(inf) {
     <button class="back-btn" style="margin-bottom:14px" onclick="renderVerbList()">←</button>
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-        <div style="font-family:'Fraunces',Georgia,serif;font-size:1.6rem;color:var(--accent-text);font-weight:700">${escapeHTML(verb.inf)}</div>
+        <div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.6rem;color:var(--accent-text);font-weight:700">${escapeHTML(verb.inf)}</div>
         <button class="speak-btn" style="margin:0;font-size:1.1rem" onclick="userHasInteracted=true;speakText('${escapeJS(verb.inf)}',this)">🔊</button>
       </div>
       <div style="font-size:.9rem;color:var(--muted);font-style:italic;margin-bottom:18px">${escapeHTML(verb.e)}</div>
@@ -14185,7 +14486,7 @@ function openWritingPrompt(i) {
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
         <div style="font-size:2rem">${art(p.icon)}</div>
-        <div><div style="font-family:'Fraunces',Georgia,serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${p.title}</div>
+        <div><div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${p.title}</div>
         <span class="s-level level-${p.level}">${p.level}</span></div>
       </div>
       <div class="g-intro">📝 ${escapeHTML(p.task)}</div>
@@ -14292,7 +14593,7 @@ function openGrammar(id) {
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <div style="font-size:2.2rem">${art(g.icon)}</div>
-        <div><div style="font-family:'Fraunces',Georgia,serif;font-size:1.4rem;color:var(--accent-text);font-weight:700">${g.title}</div>
+        <div><div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.4rem;color:var(--accent-text);font-weight:700">${g.title}</div>
         <div style="font-size:.82rem;color:var(--muted)">${g.sub}</div></div>
       </div>
       <div class="g-intro">${escapeHTML(g.intro)}</div>
@@ -14332,7 +14633,7 @@ function openGrammar(id) {
 
 let dlgPlaying = false;
 function renderDialogueCards() {
-  return `<div style="font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.1rem;color:var(--text);margin:4px 0 10px">Dialogues — listen and answer</div>`
+  return `<div style="font-family:'Baloo 2','Nunito',sans-serif;font-weight:600;font-size:1.1rem;color:var(--text);margin:4px 0 10px">Dialogues — listen and answer</div>`
     + DIALOGUES.map(d => {
       const done = (state.dialoguesDone || []).includes(d.id);
       const opener = DLG_LONGFORM_IDS.includes(d.id) ? `openLongform('${d.id}')` : `openDialogue('${d.id}')`;
@@ -14801,7 +15102,7 @@ function lfRenderReader(d, meta) {
     <div style="color:var(--muted);font-size:.85rem;margin-bottom:10px">${d.titleE} · ${d.level}</div>
     <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
       <div style="flex:1;height:5px;border-radius:99px;background:var(--border);overflow:hidden"><div style="height:100%;border-radius:99px;background:var(--grad-ocean);width:${pct}%"></div></div>
-      <div style="font:800 .68rem/1 'DM Sans',sans-serif;color:var(--muted);flex:none">${st.at + 1} / ${n}</div>
+      <div style="font:800 .68rem/1 'Nunito',sans-serif;color:var(--muted);flex:none">${st.at + 1} / ${n}</div>
       <div class="dict-chip${st.showEn ? ' active' : ''}" style="flex:none" onclick="lfToggleEn()">EN</div>
     </div>
     <div class="lab-card">
@@ -14842,7 +15143,7 @@ function lfRenderRecap(d, meta) {
       ${r.beats.map(b => `<div style="display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--border)">
         <div style="width:10px;height:10px;flex:none;border-radius:50%;margin-top:5px;background:${b.tone}"></div>
         <div style="min-width:0">
-          <div style="font:800 .68rem/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${b.tone}">${escapeHTML(b.sp)}</div>
+          <div style="font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${b.tone}">${escapeHTML(b.sp)}</div>
           <div style="font-size:.85rem;margin-top:3px">${escapeHTML(b.t)}</div>
           <div style="font-size:.72rem;color:var(--muted);font-style:italic;margin-top:3px">${escapeHTML(b.move)}</div>
         </div>
@@ -15119,7 +15420,7 @@ function openListening(id) {
   det.style.display = 'block';
   det.innerHTML = `
     <button class="back-btn" style="margin-bottom:14px" onclick="stopListeningExercise();renderListeningList()">←</button>
-    <h2 style="font-family:'Fraunces',Georgia,serif;margin:0 0 4px">${art(l.icon || '🎧')} ${l.title}</h2>
+    <h2 style="font-family:'Baloo 2','Nunito',sans-serif;margin:0 0 4px">${art(l.icon || '🎧')} ${l.title}</h2>
     <div style="font-size:.82rem;color:var(--muted);margin-bottom:4px">${l.titleE} · ${l.level}</div>
     <div style="font-size:.85rem;margin-bottom:14px">${l.intro || ''}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
@@ -15250,7 +15551,7 @@ function openShadow(id) {
     <button class="back-btn" style="margin-bottom:14px" onclick="renderShadowList()">←</button>
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
       <div style="font-size:2rem">${art(set.icon)}</div>
-      <div><div style="font-family:'Fraunces',Georgia,serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${set.title}</div>
+      <div><div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${set.title}</div>
       <span class="s-level level-${set.level}">${set.level}</span></div>
     </div>
     <div style="font-size:.78rem;color:var(--muted);margin-bottom:16px">For each phrase: tap ▶ to listen, then tap 🎤 and repeat it out loud. Match the rhythm and speed you hear.</div>
@@ -15375,7 +15676,7 @@ function renderMusic() {
         </div>`;
       }).join('')}
       </div>
-      <div class="music-more" onclick="toggleMusicSongs(${ai})" style="margin-top:9px;text-align:center;font:800 .72rem/1 'DM Sans',sans-serif;color:var(--ocean-2);cursor:pointer">Show ${a.songs.length} song${a.songs.length === 1 ? '' : 's'} ▾</div>
+      <div class="music-more" onclick="toggleMusicSongs(${ai})" style="margin-top:9px;text-align:center;font:800 .72rem/1 'Nunito',sans-serif;color:var(--ocean-2);cursor:pointer">Show ${a.songs.length} song${a.songs.length === 1 ? '' : 's'} ▾</div>
     </div>`).join('');
 }
 // Direct Spotify link + embed URL for a song with a checked track or album id
@@ -15486,12 +15787,12 @@ function openStory(id) {
     <div class="story-detail-card">
       <div class="story-cover">${art(story.icon)}</div>
       <div style="text-align:center;margin-top:10px">
-        <div style="font-family:'Fraunces',Georgia,serif;font-size:1.4rem;color:var(--accent-text);font-weight:700">${story.title}</div>
+        <div style="font-family:'Baloo 2','Nunito',sans-serif;font-size:1.4rem;color:var(--accent-text);font-weight:700">${story.title}</div>
         <div style="font-size:.82rem;color:var(--muted);font-style:italic">${story.titleE}</div>
       </div>
       <div class="story-player">
         <div class="story-progress-wrap"><div class="story-progress-fill" id="story-progress-fill" style="width:0%"></div></div>
-        <div style="display:flex;justify-content:space-between;font:700 .68rem/1 'DM Sans',sans-serif;color:var(--muted);margin-top:5px">
+        <div style="display:flex;justify-content:space-between;font:700 .68rem/1 'Nunito',sans-serif;color:var(--muted);margin-top:5px">
           <span id="story-progress-label">Line 1 / ${story.lines.length}</span>
           <span id="story-rate-label">1×</span>
         </div>
@@ -16097,7 +16398,7 @@ function setupAppBackButton() {
 function bootFailed(e) {
   const main = document.getElementById('main') || document.body;
   main.innerHTML = `<div style="text-align:center;padding:56px 24px;color:var(--muted)">
-    <div style="font:600 1.25rem 'Fraunces',Georgia,serif;color:var(--text);margin-bottom:8px">Couldn't load your course</div>
+    <div style="font:600 1.25rem 'Baloo 2','Nunito',sans-serif;color:var(--text);margin-bottom:8px">Couldn't load your course</div>
     <div style="font-size:.9rem;line-height:1.5;margin-bottom:20px">Check your connection and try again. A course you have opened before works offline.</div>
     <button class="due-btn" onclick="location.reload()">Try again</button></div>`;
 }
