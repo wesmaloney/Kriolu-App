@@ -2931,6 +2931,8 @@
     /* Boxes you type in or tap */
     html[data-theme="dark"] :is(.type-input,.chat-input-row,.dict-search-pill,.api-input,textarea,.blank-input){border-color:var(--ctl)}
     html[data-theme="dark"] :is(.dict-search-pill,.chat-input-row) .type-input,html[data-theme="dark"] .chat-input-row .chat-input{border:none}
+    html[data-theme="dark"] .voice-select:not(.set-card *),html[data-theme="dark"] .lang-pill,html[data-theme="dark"] #screen-translate .mic-btn:not(.listening){border-color:var(--ctl);color:var(--text)}
+    html[data-theme="dark"] #screen-ai .due-btn,html[data-theme="dark"] #screen-me .due-btn{border-color:var(--ctl)}
     html[data-theme="dark"] :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
     html[data-theme="dark"] #screen-exercise .choice-btn:not(.selected-correct):not(.selected-wrong):not(.reveal-correct){border-color:var(--ctl);box-shadow:0 4px 0 #050C0F}
     html[data-theme="dark"] #screen-exercise .choice-btn:disabled{opacity:1}
@@ -5849,8 +5851,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v207';
-const APP_VERSION = '0.13.1';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v208';
+const APP_VERSION = '0.13.2';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
