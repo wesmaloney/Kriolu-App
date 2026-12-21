@@ -20,6 +20,7 @@ on:
       - 'index.html'
       - 'data/**'
       - 'img/**'
+      - 'sounds/**'
       - '.github/workflows/android-debug.yml'
 
 concurrency:

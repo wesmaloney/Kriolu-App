@@ -2,8 +2,8 @@
 // The app's version, MAJOR.MINOR.PATCH (see VERSIONING.md), and its build number. Every release bumps the build by one
 // (it names this cache, so phones pick up the new files, and it is the Android app's versionCode); the version says what
 // kind of change it was. Bump both with: node bump-version.js patch|minor|major
-const APP_VERSION = '0.12.0';
-const CACHE_NAME = 'kriolu-v205';
+const APP_VERSION = '0.13.0';
+const CACHE_NAME = 'kriolu-v206';
 const APP_SHELL = [
   './',
   './index.html',
@@ -14,6 +14,17 @@ const APP_SHELL = [
   './icon-64.png',
   './img/antonio.webp',
   './img/antonio-64.webp',
+  // The answer sheet's pictures and the sound set, so lessons look and sound right offline from the first visit
+  './img/poses/cheer.webp',
+  './img/poses/encourage.webp',
+  './sounds/correct.mp3',
+  './sounds/wrong.mp3',
+  './sounds/tap.mp3',
+  './sounds/heart.mp3',
+  './sounds/streak.mp3',
+  './sounds/levelup.mp3',
+  './sounds/complete.mp3',
+  './sounds/badge.mp3',
 ];
 
 // Install: cache the app shell

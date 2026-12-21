@@ -2,7 +2,7 @@
 //  - microphone permission (Speaking exercises and Talk record the learner's voice)
 //  - permission to ask for on-time (exact) reminder alarms
 //  - the keyboard pushes the page up instead of covering the text box (manifest setting + MainActivity)
-//  - the app's own icon instead of Capacitor's
+//  - the app's own icon instead of Capacitor's (adaptive, so every phone's icon shape fits it) and the opening splash
 // Safe to run again.
 const fs = require('fs');
 const path = require('path');
@@ -85,13 +85,49 @@ public class MainActivity extends BridgeActivity {
 }
 `);
 
-// Icons: use the app icon at every density (Android scales it); the adaptive-icon files would still show Capacitor's logo
+// Icons: use the app icon at every density (Android scales it). Android 8 and newer crop the icon to the phone's own shape,
+// so they get an adaptive icon: Sôr António's portrait in the middle, the ocean and waves filling the shape behind him.
 const icon = path.resolve(__dirname, '..', '..', 'icon-192.png');
+const icons = path.resolve(__dirname, '..', 'icons');
 const resDir = path.join(res, 'res');
-fs.rmSync(path.join(resDir, 'mipmap-anydpi-v26'), { recursive: true, force: true });
-for (const d of fs.readdirSync(resDir).filter((x) => x.startsWith('mipmap-'))) {
+for (const d of fs.readdirSync(resDir).filter((x) => x.startsWith('mipmap-') && !x.includes('anydpi'))) {
   for (const f of ['ic_launcher.png', 'ic_launcher_round.png']) fs.copyFileSync(icon, path.join(resDir, d, f));
   fs.rmSync(path.join(resDir, d, 'ic_launcher_foreground.png'), { force: true });
+}
+const layers = path.join(resDir, 'mipmap-xxxhdpi'), adaptive = path.join(resDir, 'mipmap-anydpi-v26');
+fs.mkdirSync(layers, { recursive: true });
+fs.mkdirSync(adaptive, { recursive: true });
+fs.copyFileSync(path.join(icons, 'ic_launcher_foreground.png'), path.join(layers, 'ic_launcher_foreground.png'));
+fs.copyFileSync(path.join(icons, 'ic_launcher_background.png'), path.join(layers, 'ic_launcher_backdrop.png'));
+for (const f of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
+  fs.writeFileSync(path.join(adaptive, f), `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_backdrop" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+`);
+}
+
+// Splash: his portrait on the ocean colour while Android starts the app; the page's own splash (the painted beach) carries
+// on from there and fades into Home. Android 12 and newer read the two windowSplashScreen lines, older ones the drawable.
+fs.mkdirSync(path.join(resDir, 'drawable'), { recursive: true });
+fs.writeFileSync(path.join(resDir, 'drawable', 'kriolu_splash.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><solid android:color="#0A4D68" /></shape></item>
+    <item><bitmap android:gravity="center" android:src="@mipmap/ic_launcher_foreground" /></item>
+</layer-list>
+`);
+const stylesPath = path.join(resDir, 'values', 'styles.xml');
+let styles = fs.readFileSync(stylesPath, 'utf8');
+if (!styles.includes('kriolu_splash')) {
+  const next = styles.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)[\s\S]*?(<\/style>)/, `$1
+        <item name="android:background">@drawable/kriolu_splash</item>
+        <item name="windowSplashScreenBackground">#0A4D68</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    $2`);
+  if (next === styles) throw new Error('No AppTheme.NoActionBarLaunch style in ' + stylesPath);
+  fs.writeFileSync(stylesPath, next);
 }
 
 // Small white icon for reminder notifications (Android draws notification icons as a single colour)
@@ -131,4 +167,4 @@ if (!gradle.includes('KRIOLU_DEBUG_SIGNING')) {
     }`);
   fs.writeFileSync(gradlePath, gradle);
 }
-console.log('patch-android: manifest, keyboard, icons and signing updated');
+console.log('patch-android: manifest, keyboard, icons, splash and signing updated');

@@ -2,6 +2,7 @@
   "appId": "app.kriolu.learn",
   "appName": "Kriolu",
   "webDir": "www",
+  "backgroundColor": "#0A4D68",
   "server": {
     "androidScheme": "https"
   },
