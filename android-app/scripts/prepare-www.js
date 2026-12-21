@@ -6,7 +6,7 @@ const path = require('path');
 const root = path.resolve(__dirname, '..', '..');
 const out = path.resolve(__dirname, '..', 'www');
 const files = ['index.html', 'manifest.json', 'music.png', 'wotd_card.png', 'icon-64.png', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
-const dirs = ['data', 'img'];
+const dirs = ['data', 'img', 'sounds'];
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
