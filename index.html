@@ -300,7 +300,6 @@
     .lesson-title{font-weight:800;font-size:.9rem;color:var(--text);margin-bottom:1px}
     .lesson-sub{font-size:.72rem;color:var(--muted);font-style:italic;margin-bottom:8px}
     .word-count{font-size:.68rem;color:var(--muted);font-weight:700}
-    .done-badge{position:absolute;top:12px;right:12px;background:var(--correct);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.75rem}
     .mastery-bar{height:4px;background:var(--border);border-radius:99px;margin-top:8px;overflow:hidden}
     .mastery-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sky),var(--ocean));transition:width .4s}
     .start-btn{display:inline-flex;align-items:center;gap:4px;background:var(--grad-ocean);color:#fff;border:none;border-radius:99px;padding:7px 16px;font-size:.78rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:'Nunito',sans-serif;margin-top:8px;box-shadow:0 2px 8px rgba(10,77,104,.25)}
@@ -1823,7 +1822,6 @@
     .lc-go{width:30px;height:30px;border-radius:50%;background:var(--ocean);color:#FFFDF8;display:flex;align-items:center;justify-content:center;flex-shrink:0;
       box-shadow:0 2px 0 color-mix(in srgb,var(--ocean) 70%,#000)}
     .lc-go .ic{width:16px;height:16px;stroke-width:2.4}
-    .lesson-card .done-badge{top:14px;right:14px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
     @media (prefers-reduced-motion:reduce){
       .lesson-card,.qa-tile,.bento-tile,.bento-hero,.story-card,.grammar-card,.ach-card,.badge-chip,.daily-card.path-card{transform:none;transition:none}
     }
@@ -2180,7 +2178,6 @@
     .lesson-card .lesson-banner{display:block;margin:-16px -15px 12px;width:calc(100% + 30px);aspect-ratio:3/2;
       border-radius:21px 21px 0 0;overflow:hidden;background:var(--sand)}
     .lesson-banner .scene-img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
-    .lesson-card .done-badge{z-index:2}
 
     /* Floating tab bar */
     #bottom-nav,[data-theme="dark"] #bottom-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;width:auto;
@@ -2885,6 +2882,23 @@
     @keyframes kFocus{from{opacity:.2;filter:blur(8px)}to{opacity:1;filter:none}}
     @keyframes kShimmer{to{transform:translateX(100%)}}
 
+    /* ── Lesson cards: completed (green) and mastered (gold) ── */
+    .lc-last{white-space:nowrap}
+    .lc-check{display:inline-flex;align-items:center;justify-content:center;width:1.2em;height:1.2em;margin-left:.36em;border-radius:50%;vertical-align:-.2em;background:#1F7A52;color:#FFFFFF}
+    .lc-check .ic{width:.78em;height:.78em;stroke-width:4}
+    .lc-state{align-self:flex-start;margin:0 0 8px;padding:5px 10px;border-radius:99px;font:800 .8125rem/1 'Nunito',sans-serif;background:#DDF1E6;color:#14573A}
+    .lc-words{font-size:.8125rem;font-weight:700;line-height:1.25;color:var(--muted);margin:auto 0 8px}
+    .lc-words + .lc-foot{margin-top:0}
+    .lesson-card.lc-done{border:2px solid #2F9468 !important}
+    .lc-done .mastery-fill{background:#2F9468}
+    .lesson-card.lc-mastered{border:2px solid transparent !important;
+      background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from 215deg,#8A560C,#F6CB58 12%,#FFF3BF 20%,#E0A32E 32%,#9A6410 46%,#F3C44E 60%,#FFF0B0 70%,#D4952A 84%,#8A560C) border-box !important}
+    .lc-mastered .lc-check{background:linear-gradient(145deg,#FFE9A0,#F0BE45 45%,#C98A1B);color:#3B2404;box-shadow:0 0 0 1px #9A6410}
+    .lc-mastered .lc-state{background:linear-gradient(170deg,#FFE9A0,#F3C44E 45%,#D9992B);color:#3B2404;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px #9A6410}
+    .lc-mastered .mastery-fill{background:linear-gradient(180deg,#FFE389,#E3A52F)}
+    .lc-mastered .lesson-banner{position:relative}
+    .lc-mastered .lesson-banner::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(10,52,70,.5),rgba(6,30,42,.86) 75%)}
+    .gold-medal{position:absolute;z-index:1;left:50%;top:50%;height:94%;width:auto;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;filter:drop-shadow(0 3px 4px rgba(30,16,0,.5))}
     /* ══════════════════════════════════════════════════════════════════
        DARK MODE, EASY TO READ — cards clearly lighter than the page, near
        white text, light secondary text (9:1), outlines you can see on
@@ -2909,7 +2923,7 @@
     html[data-theme="dark"] #bottom-nav:not(.has-pill) .bottom-nav-btn.active{background:var(--pick)}
     html[data-theme="dark"] #bottom-nav .bnav-icon{color:inherit}
     html[data-theme="dark"] #bottom-nav .bottom-nav-btn.active .bnav-icon{background:none;color:var(--on-pick)}
-    html[data-theme="dark"] :is(.done-badge,.stage-item.done .stage-dot,.flow-step.done .flow-n){background:#1B7D57;color:#FFFFFF;border-color:#8FE8C2}
+    html[data-theme="dark"] :is(.stage-item.done .stage-dot,.flow-step.done .flow-n){background:#1B7D57;color:#FFFFFF;border-color:#8FE8C2}
     html[data-theme="dark"] .track-card-tick{color:#0A4D68}
     html[data-theme="dark"] #nav-tabs{background:var(--card);box-shadow:inset 0 0 0 1px var(--border),0 8px 16px -10px #000}
     html[data-theme="dark"] #nav-tabs .nav-tab:not(.active){color:#E6F0F3}
@@ -2971,6 +2985,10 @@
     html[data-theme="dark"] .dc-history-text{color:var(--text);opacity:1}
     html[data-theme="dark"] :is(.start-btn,.submit-btn,.due-btn,.study-btn):disabled{opacity:1;background:var(--sand) !important;color:var(--muted) !important;box-shadow:inset 0 0 0 1.5px var(--ctl)}
     html[data-theme="dark"] .rh svg:first-child{fill:#6F8B97}
+    html[data-theme="dark"] .lesson-card.lc-done{border-color:#5FD3A0 !important}
+    html[data-theme="dark"] .lc-done .lc-check{background:#1B7D57}
+    html[data-theme="dark"] .lc-done .lc-state{background:#1E5A42;color:#C6F7DF}
+    html[data-theme="dark"] .lc-done .mastery-fill{background:#5FD3A0}
     html[data-theme="dark"] .fb-ok{background:#14402F;box-shadow:0 -1px 0 #5FD3A0,0 -14px 34px -18px #000}
     html[data-theme="dark"] .fb-bad{background:#4C241F;box-shadow:0 -1px 0 #FFB09B,0 -14px 34px -18px #000}
     html[data-theme="dark"] #feedback-area .fb-sheet .feedback-bar.correct,html[data-theme="dark"] .fb-ok .fb-link{color:#A9F0CE}
@@ -5851,8 +5869,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v211';
-const APP_VERSION = '0.13.5';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v212';
+const APP_VERSION = '0.14.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -6799,6 +6817,7 @@ function showMainTab(mainId) {
 function showTab(id) {
   activateScreen(id);
   if (id==='home') { updateHomeStats(); }
+  if (id==='lessons') renderAllLessonsGrid();   // words mastered elsewhere can change a card
   if (id==='me') openSettingsPage();
   if (id==='phrasebook') renderPhrasebook();
   if (id==='achievements') renderAchievements();
@@ -7082,20 +7101,30 @@ function onLessonsLevelToggle(el) {
   if (body && !body.children.length) body.innerHTML = lessonCardsForLevel(lv);
 }
 
+// A mastered lesson: finished, and every one of its words at the mastered strength (its card then shows 20 of 20)
+function isLessonMastered(lesson) {
+  return isLessonComplete(lesson.id) && lesson.vocab.length > 0 && lesson.vocab.every(v => scoreIsMastered((state.wordScores || {})[v.k]));
+}
+// The lesson's subject pressed into a gold medallion (img/gold, made by tools/gold-medallions.py)
+function goldMedallion(icon) {
+  return `<img class="gold-medal" src="img/gold/${ART[icon] ? icon : subjectOf(icon)}.webp" alt="" width="288" height="288" loading="lazy" decoding="async">`;
+}
 function renderLessonCard(lesson) {
   const total = lesson.vocab.length;
   const mastered = lesson.vocab.filter(v => scoreIsMastered(state.wordScores[v.k])).length;
   const masteryPct = Math.round((mastered / total) * 100);
-  const bestPct = (state.lessonsFinished || {})[lesson.id] || 0;
-  const badge = bestPct >= 80 ? `<div class="done-badge">✓</div>` : '';
-  return `<div class="lesson-card" onclick="startLesson('${lesson.id}')">
-    ${badge}
-    <div class="lesson-banner" aria-hidden="true">${scene(lesson.icon)}</div>
-    <div class="lesson-title">${lesson.title}</div>
+  const gold = isLessonMastered(lesson), done = isLessonComplete(lesson.id);
+  // The check sits after the last word of the name, and the two never split over a line
+  const words = String(lesson.title).trim().split(/\s+/), last = words.pop(), check = `<span class="lc-check" aria-hidden="true">${IC.check}</span>`;
+  const name = done ? `${words.length ? escapeHTML(words.join(' ')) + ' ' : ''}<span class="lc-last">${escapeHTML(last)}${check}</span>` : escapeHTML(lesson.title);
+  return `<div class="lesson-card${gold ? ' lc-mastered' : done ? ' lc-done' : ''}" onclick="startLesson('${lesson.id}')">
+    <div class="lesson-banner" aria-hidden="true">${scene(lesson.icon)}${gold ? goldMedallion(lesson.icon) : ''}</div>
+    <div class="lesson-title">${name}</div>
     <div class="lesson-sub">${lesson.titleKriolu}</div>
+    ${done ? `<div class="lc-state">${gold ? 'Mastered' : 'Completed'}</div>` : ''}
+    <div class="lc-words">${gold ? `All ${total} words` : done || mastered ? `${mastered} of ${total} mastered` : `${total} words`}</div>
     <div class="lc-foot">
       <div class="mastery-bar"><div class="mastery-fill" style="width:${masteryPct}%"></div></div>
-      <span class="lc-count">${mastered}/${total}</span>
       <span class="lc-go"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
     </div>
   </div>`;
