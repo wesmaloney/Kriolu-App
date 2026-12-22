@@ -4430,6 +4430,17 @@ function krSpellingGuide() {
   return KR_ORTHOGRAPHY + ' ' + D.guide + (d === 'santiago' ? ''
     : ' The lessons teach Santiago forms, so when your word differs from Santiago, give the Santiago form in brackets the first time it appears — e.g. bo (Santiago: bu).');
 }
+// Writing feedback in the Kriolu course: spell the way the lessons do, and the same way in every line of the feedback.
+function krWritingRules(text) {
+  const known = courseGlossary(text || '', true, 30);   // lesson words in what they wrote, so he checks real spellings instead of guessing
+  return '\nSPELLING: ' + krSpellingGuide()
+    + ' "Am / is / are" is e with no accent (Nha nomi e Ana, El e di Praia); ta, sta and ka have no accent; the course writes trabadju (Bon trabadju!), katxupa, múzika. N gosta di and N ta gosta di are both right.'
+    + (aiDialect() === 'santiago' ? ''
+      : ` The learner was taught Santiago forms: a sentence that is right in Santiago Kriolu is right, so leave it out of the corrections. Show the ${KR_DIALECTS[aiDialect()].label} forms only in the natural version.`)
+    + ' Spell each word the same way in your praise, corrections and natural version. When the learner uses the right word in another spelling (cachupa, casa), give the course spelling (katxupa, kaza) and say it is only a spelling point. Never praise a spelling you then change. List only real errors: leave out anything that is already right.'
+    + ' The lessons write some words two ways, and both are right: nomi or nómi, dos or dôs, so or sô, ora or óra, kre or krê, tanbe or tanbé. Keep the one the learner wrote, everywhere in your feedback, and never correct one to the other.'
+    + (known.length ? ' The lessons spell these words like this, so use exactly these spellings: ' + known.map(g => `${g.k} (${g.e})`).join('; ') + '.' : '');
+}
 const PT_SPELLING_GUIDE = 'Write European Portuguese as used in Portugal and Cape Verde, in current spelling: estar a + infinitive for ongoing actions (never the gerund), pronouns after the verb in plain statements (levanta-se), the article before possessives (o seu), and Portuguese vocabulary (autocarro, comboio, ecrã, telemóvel, pequeno-almoço) — never Brazilian forms.';
 // The tutor is Cape Verdean, and older chats or notes may hold Kriolu, so the Portuguese course says it outright.
 const PT_ONLY_RULES = 'This is the European Portuguese course. Judge, correct and explain by the rules of European Portuguese only, and give every example, corrected sentence and model answer in European Portuguese. Never use, teach or compare with Cape Verdean Kriolu, even if earlier messages or notes contain some; if the learner writes a Kriolu word, show how to say it in European Portuguese.';
@@ -4448,6 +4459,8 @@ function aiLang() {
       : krSpellingGuide(),
     // Added to the feedback prompts of the Portuguese course only; the Kriolu prompts carry their own wording
     rules:   PT ? '\n' + PT_ONLY_RULES + ' ' + PT_SPELLING_GUIDE : '',
+    // for feedback on the learner's own writing (text)
+    writing: text => PT ? '\n' + PT_ONLY_RULES + ' ' + PT_SPELLING_GUIDE : krWritingRules(text),
   };
 }
 
@@ -5891,8 +5904,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v214';
-const APP_VERSION = '0.15.1';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v215';
+const APP_VERSION = '0.15.2';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -12414,7 +12427,7 @@ async function submitWritingChallenge() {
     return;
   }
   if (fb) fb.innerHTML = `<div style="text-align:center;padding:14px;color:var(--muted)">✍️ ${tutorName()} is reading…</div>`;
-  const sys = `${aiLang().persona} You are a writing tutor for ${aiLang().full}. The learner just finished the "${lesson.title}" lesson. Their task: "${task}". They wrote a ${aiLang().name} attempt. Give brief, kind feedback in simple English:\n1. One sentence of genuine encouragement.\n2. "✅ Good:" 1-2 things done well.\n3. "📝 Fix:" any errors as "X → Y (brief reason)", or warmly say it's correct.\n4. "✨ Natural version:" one clean ${aiLang().name} version.\nKeep it short and supportive.${aiLang().rules}\nEnd with one final line formatted EXACTLY as: FOCUS: <one 3-6 word grammar point to practice>`;
+  const sys = `${aiLang().persona} You are a writing tutor for ${aiLang().full}. The learner just finished the "${lesson.title}" lesson. Their task: "${task}". They wrote a ${aiLang().name} attempt. Give brief, kind feedback in simple English:\n1. One sentence of genuine encouragement.\n2. "✅ Good:" 1-2 things done well.\n3. "📝 Fix:" any errors as "X → Y (brief reason)", or warmly say it's correct.\n4. "✨ Natural version:" one clean ${aiLang().name} version.\nKeep it short and supportive.${aiLang().writing(text)}\nEnd with one final line formatted EXACTLY as: FOCUS: <one 3-6 word grammar point to practice>`;
   try {
     const resp = await claudeFetch({ max_tokens:500, system:sys, messages:[{role:'user', content:text}] });
     const data = await resp.json();
@@ -16118,7 +16131,7 @@ They wrote a response in ${aiLang().name}. Give feedback in this exact structure
 2. "✅ What's good:" — name 1-2 specific things they did well.
 3. "📝 Corrections:" — list any errors as "you wrote X → better: Y (brief reason)". If there are no errors, say so warmly. Focus on grammar like ${isPT() ? 'ser/estar, verb endings and tenses, gender and number agreement, articles, contractions (no, na, do, da, ao), the place of pronouns (chamo-me), word order' : 'e/sta, ta/dja/ka, word order'}, and prepositions.
 4. "✨ A natural version:" — give one clean, natural ${aiLang().name} version of what they were trying to say.
-Keep it concise, kind, and constructive. Do not be harsh.${aiLang().rules}
+Keep it concise, kind, and constructive. Do not be harsh.${aiLang().writing(text)}
 IF this task is marked C1, ALSO assess it as an extended argument rather than as isolated sentences. Add these sections before the natural version:
 "🧱 Structure:" — did they state a position, support it with examples, concede a counter-argument, and conclude without repeating the opening? Name what is missing.
 "🔗 Cohesion:" — comment on connectors and paragraph linking; flag repetitive sentence openings.
