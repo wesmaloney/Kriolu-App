@@ -3230,7 +3230,7 @@
       <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;color:var(--accent-text);font-size:calc(var(--fs, 1rem) * 1.7)">sodadi</div>
       <div style="font-weight:800;letter-spacing:.05em;color:var(--coral);margin-top:6px;font-size:calc(var(--fs, 1rem) * .68)">/so·DA·di/</div>
       <div style="font-weight:700;margin-top:12px;font-size:calc(var(--fs, 1rem) * .9)">a deep longing for someone absent</div>
-      <div style="font-style:italic;color:var(--muted);margin-top:8px;font-size:calc(var(--fs, 1rem) * .78)">N ten sodadi di nha mãi.</div>
+      <div style="font-style:italic;color:var(--muted);margin-top:8px;font-size:calc(var(--fs, 1rem) * .78)">N ten sodadi di nha mai.</div>
     </div></div></details>
     <div class="setting-row"><span class="set-ic t-grey"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span><div class="set-text"><div class="setting-label">Sound effects</div></div><label class="toggle-switch"><input aria-label="Sound Effects" type="checkbox" id="sfx-toggle" onchange="toggleSfx()" checked><span class="toggle-slider"></span></label></div>
     <div class="setting-row" id="haptics-row"><span class="set-ic t-grey"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0"/></svg></span><div class="set-text"><div class="setting-label">Vibration</div><div class="setting-sub">A light tick on taps and answers</div></div><label class="toggle-switch"><input aria-label="Vibration" type="checkbox" id="haptics-toggle" onchange="toggleHaptics()" checked><span class="toggle-slider"></span></label></div>
@@ -3607,8 +3607,8 @@
       <button type="button" class="tip-chip" id="chip-hello" onclick="useStarter(this.textContent)">Oi! Kuma bu sta?</button>
       <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Fala-me de Cabo Verde' : 'Fla-m sobri Kabu Verdi')">About Cape Verde</button>
       <button type="button" class="tip-chip" id="chip-correct" onclick="useStarter(isPT() ? 'Corrige o meu português' : 'Korekta nha Kriolu')">Correct my language</button>
-      <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Ensina-me uma palavra nova' : 'Ensina-m un palavra nobu')">New word please</button>
-      <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Qual é a comida típica de Cabo Verde?' : 'Kuze ki kumida tipiku di Kabu Verdi?')">Cape Verde food</button>
+      <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Ensina-me uma palavra nova' : 'Inxina-m un palavra nóbu')">New word please</button>
+      <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Qual é a comida típica de Cabo Verde?' : 'Kuzê ki é kumida típiku di Kabu Verdi?')">Cape Verde food</button>
       <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Fala-me da morna' : 'Konta-m sobri morna')">About morna music</button>
     </div></div>
     <div class="chat-input-row">
@@ -3646,7 +3646,7 @@ const KR_GRAMMAR_REFERENCE = [
     points:[
       { k:'N', e:'I', ex:'N ta kume.', exE:'I eat.' },
       { k:'Bu', e:'You (singular)', ex:'Bu ta fala Kriolu.', exE:'You speak Kriolu.' },
-      { k: 'El', e: 'He / She / It', ex: 'El e nha amigu.', exE: 'He is my friend.' },
+      { k: 'El', e: 'He / She / It', ex: 'El é nha amigu.', exE: 'He is my friend.' },
       { k:'Nos', e:'We', ex:'Nos ta kanta.', exE:'We sing.' },
       { k:'Nhos', e:'You (plural)', ex:'Nhos ta studa.', exE:'You all study.' },
       { k:'Es', e:'They', ex:'Es ta trabadja.', exE:'They work.' },
@@ -3687,10 +3687,10 @@ const KR_GRAMMAR_REFERENCE = [
     id:'questions', icon:'❓', title:'Asking Questions', sub:'Question words & word order',
     intro:'Many questions just use rising intonation. For specific questions, use a question word at the start.',
     points:[
-      { k:'Kuze?', e:'What?', ex:'Kuze ki bu kre?', exE:'What do you want?' },
+      { k:'Kuzê?', e:'What?', ex:'Kuzê ki bu krê?', exE:'What do you want?' },
       { k:'Undi?', e:'Where?', ex:'Undi ki bu mora?', exE:'Where do you live?' },
       { k:'Kandu?', e:'When?', ex:'Kandu ki bu ta bai?', exE:'When are you going?' },
-      { k:'Ken?', e:'Who?', ex:'Ken ki e kel?', exE:'Who is that?' },
+      { k:'Ken?', e:'Who?', ex:'Ken ki é kel?', exE:'Who is that?' },
       { k:'Pamodi?', e:'Why?', ex:'Pamodi ki bu ta txora?', exE:'Why are you crying?' },
       { k:'Kuma?', e:'How?', ex:'Kuma ki bu sta?', exE:'How are you?' },
     ],
@@ -3703,7 +3703,7 @@ const KR_GRAMMAR_REFERENCE = [
       { k:'nha', e:'my', ex:'nha kaza', exE:'my house' },
       { k:'bu', e:'your', ex:'bu karru', exE:'your car' },
       { k:'si', e:'his / her / its', ex:'si fidju', exE:'his/her child' },
-      { k:'nos', e:'our', ex:'nos terra', exE:'our homeland' },
+      { k:'nos', e:'our', ex:'nos téra', exE:'our homeland' },
       { k:'di', e:'of (for things)', ex:'porta di kaza', exE:'the door of the house' },
     ],
     tip:'"di" connects nouns: "kafé di Fogo" = "coffee from Fogo".'
@@ -3712,34 +3712,34 @@ const KR_GRAMMAR_REFERENCE = [
     id:'future', icon:'⏩', title:'Future: "ta bai" & "al"', sub:'Talking about what will happen',
     intro:'The future is often shown by context, by "ta" plus a time word, or with "al" / "ta bai".',
     points:[
-      { k:'ta + mañan', e:'future by time word', ex:'N ta bai mañan.', exE:'I will go tomorrow.' },
+      { k:'ta + manhan', e:'future by time word', ex:'N ta bai manhan.', exE:'I will go tomorrow.' },
       { k:'al', e:'will (intention)', ex:'N al fazi-l.', exE:'I will do it.' },
       { k:'ta bai', e:'going to', ex:'Es ta bai kanta.', exE:'They are going to sing.' },
     ],
-    tip:'Adding a time word like "mañan" (tomorrow) or "dipus" (later) makes the future clear.'
+    tip:'Adding a time word like "manhan" (tomorrow) or "dipos" (later) makes the future clear.'
   },
   {
     id:'servs', icon:'🔗', title:'"To Be": ser, sta & ten', sub:'Three ways to say "is"',
     intro:'Kriolu splits "to be" into different words depending on meaning — like Spanish ser/estar.',
     points:[
-      { k:'e / ser', e:'is (permanent)', ex:'El e médiku.', exE:'He is a doctor.' },
+      { k:'é / ser', e:'is (permanent)', ex:'El é médiku.', exE:'He is a doctor.' },
       { k:'sta', e:'is (state/location)', ex:'N sta ben.', exE:'I am well.' },
-      { k:'ten', e:'to have / there is', ex:'N ten dôs fidju.', exE:'I have two children.' },
+      { k:'ten', e:'to have / there is', ex:'N ten dos fidju.', exE:'I have two children.' },
     ],
-    tip:'Use "e" for identity (jobs, names), "sta" for feelings and location, "ten" for possession.'
+    tip:'Use "é" for identity (jobs, names), "sta" for feelings and location, "ten" for possession.'
   },
   {
-    id:'e_vs_sta', icon:'⚖️', title:'e vs sta — The Big One', sub:'Permanent vs temporary "is"',
-    intro:'This is the #1 mistake learners make. Both mean "is", but they are NOT interchangeable. Use "e" for what something permanently IS (identity), and "sta" for how something temporarily is right now (state, feeling, location).',
+    id:'e_vs_sta', icon:'⚖️', title:'é vs sta — The Big One', sub:'Permanent vs temporary "is"',
+    intro:'This is the #1 mistake learners make. Both mean "is", but they are NOT interchangeable. Use "é" for what something permanently IS (identity), and "sta" for how something temporarily is right now (state, feeling, location).',
     points:[
-      { k:'e', e:'identity (permanent)', ex:'El e nha pai.', exE:'He is my father. (always true)' },
+      { k:'é', e:'identity (permanent)', ex:'El é nha pai.', exE:'He is my father. (always true)' },
       { k:'sta', e:'state (temporary)', ex:'El sta kansadu.', exE:'He is tired. (right now)' },
-      { k:'e', e:'profession/origin', ex:'N e di Kabu Verdi.', exE:'I am from Cape Verde. (permanent)' },
+      { k:'é', e:'profession/origin', ex:'N é di Kabu Verdi.', exE:'I am from Cape Verde. (permanent)' },
       { k:'sta', e:'location', ex:'N sta na kaza.', exE:'I am at home. (right now)' },
-      { k:'e', e:'permanent quality', ex:'Mar e azul.', exE:'The sea is blue. (always)' },
+      { k:'é', e:'permanent quality', ex:'Mar é azul.', exE:'The sea is blue. (always)' },
       { k:'sta', e:'changeable feeling', ex:'N sta filís.', exE:'I am happy. (this moment)' },
     ],
-    tip:'Quick test: could it change tomorrow? Tired, happy, at home → use "sta". Your name, job, where you\'re from → use "e". WRONG: "N e kansadu" ❌. RIGHT: "N sta kansadu" ✓.'
+    tip:'Quick test: could it change tomorrow? Tired, happy, at home → use "sta". Your name, job, where you\'re from → use "é". WRONG: "N é kansadu" ❌. RIGHT: "N sta kansadu" ✓.'
   },
   {
     id:'word_order', icon:'🧱', title:'Sentence Skeleton', sub:'The fixed word order',
@@ -3748,7 +3748,7 @@ const KR_GRAMMAR_REFERENCE = [
       { k:'N ta kume pexi', e:'Subject+ta+Verb+Object', ex:'N ta kume pexi.', exE:'I eat fish.' },
       { k:'N ka ta kume pexi', e:'add "ka" before "ta" to negate', ex:'N ka ta kume pexi.', exE:'I don\'t eat fish.' },
       { k:'N dja kume', e:'"dja" for completed past', ex:'N dja kume.', exE:'I already ate.' },
-      { k:'Bu ta bai mañan?', e:'question = same order + rising tone', ex:'Bu ta bai mañan?', exE:'Are you going tomorrow?' },
+      { k:'Bu ta bai manhan?', e:'question = same order + rising tone', ex:'Bu ta bai manhan?', exE:'Are you going tomorrow?' },
       { k:'El ka sta na kaza', e:'negate "sta" the same way', ex:'El ka sta na kaza.', exE:'He is not at home.' },
     ],
     tip:'The order never changes: Subject → ka → ta/dja → Verb → rest. Master this skeleton and you can build any sentence. WRONG: "N kume ka pexi" ❌. RIGHT: "N ka ta kume pexi" ✓.'
@@ -3760,20 +3760,20 @@ const KR_GRAMMAR_REFERENCE = [
       { k:'ta', e:'present / habitual', ex:'N ta studa tud dia.', exE:'I study every day.' },
       { k:'dja', e:'already / completed', ex:'N dja studa.', exE:'I have already studied.' },
       { k:'ka', e:'not (negation)', ex:'N ka studa.', exE:'I didn\'t study.' },
-      { k:'al / ta ... mañan', e:'future', ex:'N al studa. / N ta studa mañan.', exE:'I will study.' },
+      { k:'al / ta ... manhan', e:'future', ex:'N al studa. / N ta studa manhan.', exE:'I will study.' },
       { k:'sta ta', e:'right now (progressive)', ex:'N sta ta studa.', exE:'I am studying (this moment).' },
       { k:'ka ta', e:'not (habitual)', ex:'N ka ta studa.', exE:'I don\'t study.' },
     ],
     tip:'Bare verb with no marker often = simple past: "N studa" can mean "I studied". Add "ta" for present habit, "dja" for "already", "ka" for not.'
   },
   {
-    id:'connectors', icon:'🔗', title:'i, ku, ma, ô — Connectors', sub:'and, with, but, or',
+    id:'connectors', icon:'🔗', title:'i, ku, ma, o — Connectors', sub:'and, with, but, or',
     intro:'Small linking words join your ideas. Note: "i" (and) looks like "N" (I) but they are totally different — don\'t mix them up!',
     points:[
       { k:'i', e:'and', ex:'Mi i bo.', exE:'Me and you.' },
       { k:'ku', e:'with / and (people)', ex:'N bai ku nha mai.', exE:'I went with my mother.' },
-      { k:'ma', e:'but', ex:'N kre, ma N ka podi.', exE:'I want to, but I can\'t.' },
-      { k:'ô', e:'or', ex:'Bu kre kafé ô txa?', exE:'Do you want coffee or tea?' },
+      { k:'ma', e:'but', ex:'N krê, ma N ka podi.', exE:'I want to, but I can\'t.' },
+      { k:'o', e:'or', ex:'Bu krê kafé o txa?', exE:'Do you want coffee or tea?' },
       { k:'pamodi', e:'because', ex:'N ka bai pamodi N sta duenti.', exE:'I didn\'t go because I am sick.' },
       { k:'N (not i!)', e:'"I" the pronoun', ex:'N ta kanta.', exE:'I sing. (N = I, not "and")' },
     ],
@@ -3785,9 +3785,9 @@ const KR_GRAMMAR_REFERENCE = [
     points:[
       { k:'na', e:'in / on / at', ex:'N sta na Praia.', exE:'I am in Praia.' },
       { k:'di', e:'of / from', ex:'kafé di Fogo', exE:'coffee from Fogo' },
-      { k:'pa', e:'for / to (direction)', ex:'Es e pa bo.', exE:'This is for you.' },
+      { k:'pa', e:'for / to (direction)', ex:'Es é pa bo.', exE:'This is for you.' },
       { k:'ku', e:'with', ex:'pon ku mantega', exE:'bread with butter' },
-      { k:'pa', e:'in order to', ex:'N ta studa pa N aprende.', exE:'I study in order to learn.' },
+      { k:'pa', e:'in order to', ex:'N ta studa pa N prendi.', exE:'I study in order to learn.' },
       { k:'na', e:'time expressions', ex:'na dumingu', exE:'on Sunday' },
     ],
     tip:'"na" = location & time, "di" = belonging/origin, "pa" = purpose/direction, "ku" = together with. WRONG: "N sta di Praia" ❌. RIGHT: "N sta na Praia" ✓.'
@@ -3811,7 +3811,7 @@ const KR_GRAMMAR_REFERENCE = [
     points:[
       { k:"tud', tenp', korp'", e:'last vowel dropped', ex:"Tud' tenp' N ta pensa na bo.", exE:'All the time I think of you.' },
       { k:"d', k'", e:'di, ki', ex:"Kor d' mar.", exE:'The colour of the sea.' },
-      { k:"k'N, k'bu", e:'ki N, ki bu', ex:"Kel k'N kre e bo.", exE:'What I want is you.' },
+      { k:"k'N, k'bu", e:'ki N, ki bu', ex:"Kel k'N krê é bo.", exE:'What I want is you.' },
       { k:"t'ama, n'ilha, p'el", e:'ta, na, pa joined to a vowel', ex:"N t'ama-bu.", exE:'I love you.' },
       { k:'-b', e:'-bu (you, after a verb)', ex:'N ta odja-b.', exE:'I see you.' },
       { k:'ma', e:'Badiu for ku (with)', ex:'N bai ma bo.', exE:'I went with you.' },
@@ -3965,23 +3965,23 @@ const KR_STORIES = [
     summary:'Buying fish and fruit at the market.',
     lines:[
       { k:'Oji N ta bai merkadu.', e:'Today I am going to the market.' },
-      { k:'N kre kumpra pexi fresku.', e:'I want to buy fresh fish.' },
+      { k:'N krê kunpra pexi fresku.', e:'I want to buy fresh fish.' },
       { k:'Kantu ki kusta es pexi?', e:'How much does this fish cost?' },
-      { k:'Sinku sentu eskudu, fia.', e:'Five hundred escudos, dear.' },
-      { k:'E karu! Bu podi baxa?', e:'That\'s expensive! Can you lower it?' },
-      { k:'Ta bon, kuatru sentu pa bo.', e:'Alright, four hundred for you.' },
-      { k:'Obrigadu! N ta leva tanbe banana.', e:'Thank you! I will also take bananas.' },
+      { k:'Sinku sentu skudu, fia.', e:'Five hundred escudos, dear.' },
+      { k:'É karu! Bu podi baxa?', e:'That\'s expensive! Can you lower it?' },
+      { k:'Ta bon, kuatu sentu pa bo.', e:'Alright, four hundred for you.' },
+      { k:'Obrigadu! N ta leba tanbé banana.', e:'Thank you! I will also take bananas.' },
     ]
   },
   {
     id:'family', level:'Intermediate', icon:'👨‍👩‍👧', title:'Nha Família', titleE:'My Family',
     summary:'Describing family members and where they live.',
     lines:[
-      { k:'Nha família e grandi i N ama-s txeu.', e:'My family is big and I love them a lot.' },
-      { k:'Nha pai ta trabadja na porto di Mindelo.', e:'My father works at the port of Mindelo.' },
-      { k:'Nha mai ta dispensa na un skola.', e:'My mother teaches at a school.' },
-      { k:'N ten dôs irmon i un irman.', e:'I have two brothers and one sister.' },
-      { k:'Nha irman ta mora na Boston, na Merka.', e:'My sister lives in Boston, in America.' },
+      { k:'Nha família é grandi i N ama-s txeu.', e:'My family is big and I love them a lot.' },
+      { k:'Nha pai ta trabadja na portu di Mindelo.', e:'My father works at the port of Mindelo.' },
+      { k:'Nha mai ta inxina na un skóla.', e:'My mother teaches at a school.' },
+      { k:'N ten dos irmon i un irman.', e:'I have two brothers and one sister.' },
+      { k:'Nha irman ta mora na Boston, na Mérka.', e:'My sister lives in Boston, in America.' },
       { k:'Tud anu, el ta volta pa Kabu Verdi.', e:'Every year, she returns to Cape Verde.' },
       { k:'Nu ta sata kontenti kantu nu sta djuntu.', e:'We are happy when we are together.' },
     ]
@@ -3992,8 +3992,8 @@ const KR_STORIES = [
     lines:[
       { k:'Dumingu pasadu, N bai praia ku nhas amigu.', e:'Last Sunday, I went to the beach with my friends.' },
       { k:'Mar staba azul i kalmu.', e:'The sea was blue and calm.' },
-      { k:'Nu nada i nu joga bola na areia.', e:'We swam and played ball on the sand.' },
-      { k:'Un amigu traze un viola i nu kanta morna.', e:'A friend brought a guitar and we sang morna.' },
+      { k:'Nu nada i nu djuga bola na areia.', e:'We swam and played ball on the sand.' },
+      { k:'Un amigu trazi un viola i nu kanta morna.', e:'A friend brought a guitar and we sang morna.' },
       { k:'Na tardi, nu kume pexi gretadu.', e:'In the afternoon, we ate grilled fish.' },
       { k:'Foi un dia ki N ka ta skese.', e:'It was a day I will not forget.' },
     ]
@@ -4002,11 +4002,11 @@ const KR_STORIES = [
     id:'saudadi', level:'Advanced', icon:'🌊', title:'Sodadi di Téra', titleE:'Longing for Home',
     summary:'A reflection on the Cape Verdean feeling of saudade.',
     lines:[
-      { k:'Sodadi e un palavra ki ta vivi na korason di tud kabuverdianu.', e:'Saudade is a word that lives in the heart of every Cape Verdean.' },
-      { k:'E kel sintimentu di falta di un lugar ô di un algen.', e:'It is that feeling of missing a place or a person.' },
-      { k:'Kantu un kabuverdianu ta bai pa lonji, el ta leva si téra na korason.', e:'When a Cape Verdean goes far away, they carry their homeland in their heart.' },
-      { k:'Na múzika di Cesária Évora, sodadi ta kanta más altu.', e:'In the music of Cesária Évora, saudade sings the loudest.' },
-      { k:'Mesmu lonji, nos raiz ta fika sempri na ilha.', e:'Even far away, our roots always remain on the islands.' },
+      { k:'Sodadi é un palavra ki ta bibi na kurason di tud kabuverdianu.', e:'Saudade is a word that lives in the heart of every Cape Verdean.' },
+      { k:'É kel sentimentu di falta di un lugar o di un algen.', e:'It is that feeling of missing a place or a person.' },
+      { k:'Kantu un kabuverdianu ta bai pa lonji, el ta leba si téra na kurason.', e:'When a Cape Verdean goes far away, they carry their homeland in their heart.' },
+      { k:'Na múzika di Cesária Évora, sodadi ta kanta mas altu.', e:'In the music of Cesária Évora, saudade sings the loudest.' },
+      { k:'Mésmu lonji, nos raís ta fika senpri na ilha.', e:'Even far away, our roots always remain on the islands.' },
       { k:'Pamodi téra ka ta skese si fidju.', e:'Because the homeland never forgets its children.' },
     ]
   },
@@ -4014,13 +4014,13 @@ const KR_STORIES = [
     id:'restaurant', level:'Beginner', icon:'🍽️', title:'Na Restoranti', titleE:'At the Restaurant',
     summary:'Ordering a meal out.',
     lines:[
-      { k:'Bon tardi! N kre un meza pa dôs.', e:'Good afternoon! I would like a table for two.' },
-      { k:'Kuze ki nhos ten oji?', e:'What do you have today?' },
+      { k:'Bon tardi! N krê un meza pa dos.', e:'Good afternoon! I would like a table for two.' },
+      { k:'Kuzê ki nhos ten oji?', e:'What do you have today?' },
       { k:'Nu ten katxupa, pexi, i frangu.', e:'We have cachupa, fish, and chicken.' },
-      { k:'N kre katxupa, pur favor.', e:'I would like cachupa, please.' },
-      { k:'Bu kre algun kuza pa bebe?', e:'Would you like something to drink?' },
+      { k:'N krê katxupa, pur favor.', e:'I would like cachupa, please.' },
+      { k:'Bu krê algun kuza pa bebe?', e:'Would you like something to drink?' },
       { k:'Sin, un agu i un sumu.', e:'Yes, a water and a juice.' },
-      { k:'Obrigadu, tudu staba sabrozu!', e:'Thank you, everything was delicious!' },
+      { k:'Obrigadu, tudu staba saborozu!', e:'Thank you, everything was delicious!' },
     ]
   },
   {
@@ -4029,17 +4029,17 @@ const KR_STORIES = [
     lines:[
       { k:'Oji sta kalor, nê?', e:"It's hot today, isn't it?" },
       { k:'Sin, ma N ta gosta di kalor.', e:'Yes, but I like the heat.' },
-      { k:'Bu kre bai praia ku mi?', e:'Do you want to go to the beach with me?' },
-      { k:'N kre, ma N ten ki trabadja te tardi.', e:'I want to, but I have to work until afternoon.' },
-      { k:'Ka tem problema, nu ta bai dipus.', e:'No problem, we can go later.' },
-      { k:'Dret! Nu ta enkontra na sinku ora.', e:"Alright! Let's meet at five o'clock." },
+      { k:'Bu krê bai praia ku mi?', e:'Do you want to go to the beach with me?' },
+      { k:'N krê, ma N ten ki trabadja té tardi.', e:'I want to, but I have to work until afternoon.' },
+      { k:'Ka ten prubléma, nu ta bai dipos.', e:'No problem, we can go later.' },
+      { k:'Dretu! Nu ta nkontra na sinku óra.', e:"Alright! Let's meet at five o'clock." },
     ]
   },
   {
     id:'emigrant', level:'Advanced', icon:'✈️', title:'Karta di Lonji', titleE:'A Letter from Afar',
     summary:'An emigrant writes home to their mother.',
     lines:[
-      { k:'Nha kerida mai, N ta skrebe-u di Merka.', e:'My dear mother, I am writing to you from America.' },
+      { k:'Nha kerida mai, N ta skrebi-u di Mérka.', e:'My dear mother, I am writing to you from America.' },
       { k:'Li sta fri, ma N sta dret i N ten trabadju.', e:'It is cold here, but I am fine and I have work.' },
       { k:'Tudu dia N ta pensa na nos ilha i na bo.', e:'Every day I think of our island and of you.' },
       { k:'N ten txeu sodadi di katxupa ki bu ta fazi.', e:'I really miss the cachupa that you make.' },
@@ -4236,7 +4236,7 @@ const ARTISTS = [
     why:'A soul-stirring classic morna voice — clear, deliberate, and rich.',
     songs:[
       { title:'Caminho di Mar', sp:'69UANMhjyldKnaSwzROh8d', note:'From his album Nôs Morna — "the road of the sea", the emigrant\'s route.', focus:['diaspora','environment'] },
-      { title:'Cusas di Coraçon', sp:'1CgCucHVBLoPot6UoQxgJJ', note:'"Matters of the heart" — the São Vicente spelling of kuzas di korason.', focus:['emotions','dialect_saovicente'] },
+      { title:'Cusas di Coraçon', sp:'1CgCucHVBLoPot6UoQxgJJ', note:'"Matters of the heart" — the São Vicente spelling of kuzas di kurason.', focus:['emotions','dialect_saovicente'] },
     ]
   },
   {
@@ -4275,16 +4275,16 @@ const ARTISTS = [
 // All example sentences are ORIGINAL (written for this app) — no song lyrics reproduced.
 const MUSIC_VOCAB = [
   { k:'sodadi',   e:'longing / nostalgia', ex:'N ten sodadi di nha mai.', exE:'I long for my mother.', note:'The soul of morna — that bittersweet longing for someone or somewhere far away.' },
-  { k:'mar',      e:'sea',                 ex:'Mar di Kabu Verdi e azul.', exE:'The sea of Cape Verde is blue.', note:'The sea surrounds every island and fills countless songs — it carries people away and brings them home.' },
+  { k:'mar',      e:'sea',                 ex:'Mar di Kabu Verdi é azul.', exE:'The sea of Cape Verde is blue.', note:'The sea surrounds every island and fills countless songs — it carries people away and brings them home.' },
   { k:'téra',     e:'homeland / land',     ex:'Nha téra ta txoma-m.', exE:'My homeland calls me.', note:'"Téra" means both soil and homeland — the place the heart returns to.' },
-  { k:'korason',  e:'heart',               ex:'Nha korason sta tristi.', exE:'My heart is sad.', note:'The seat of feeling in song — love, grief, and joy all live in the korason.' },
-  { k:'amor',     e:'love',                ex:'Amor e más forti ki tudu.', exE:'Love is stronger than everything.', note:'A central theme across morna and coladeira.' },
-  { k:'distinu',  e:'destiny / fate',      ex:'Distinu leva-m pa lonji.', exE:'Destiny took me far away.', note:'Songs of emigration often speak of fate carrying people across the ocean.' },
+  { k:'kurason',  e:'heart',               ex:'Nha kurason sta tristi.', exE:'My heart is sad.', note:'The seat of feeling in song — love, grief, and joy all live in the kurason.' },
+  { k:'amor',     e:'love',                ex:'Amor é mas forti ki tudu.', exE:'Love is stronger than everything.', note:'A central theme across morna and coladeira.' },
+  { k:'distinu',  e:'destiny / fate',      ex:'Distinu leba-m pa lonji.', exE:'Destiny took me far away.', note:'Songs of emigration often speak of fate carrying people across the ocean.' },
   { k:'lonji',    e:'far away',            ex:'El sta lonji di si família.', exE:'He is far from his family.', note:'Distance and separation — the emigrant\'s constant companion in song.' },
   { k:'chora',    e:'to cry',              ex:'Ka bu chora pa mi.', exE:'Don\'t cry for me.', note:'Emotion runs close to the surface in morna.' },
   { k:'kanta',    e:'to sing',             ex:'Nu ta kanta morna djuntu.', exE:'We sing morna together.', note:'Music as communal expression — singing binds people together.' },
-  { k:'vida',     e:'life',                ex:'Vida ta sigui sempri.', exE:'Life always goes on.', note:'Reflection on life\'s hardships and beauty is everywhere in the repertoire.' },
-  { k:'dor',      e:'pain / ache',         ex:'Dor di partida e grandi.', exE:'The pain of departure is great.', note:'The ache of goodbye — emigration\'s emotional core.' },
+  { k:'vida',     e:'life',                ex:'Vida ta sigi senpri.', exE:'Life always goes on.', note:'Reflection on life\'s hardships and beauty is everywhere in the repertoire.' },
+  { k:'dor',      e:'pain / ache',         ex:'Dor di partida é grandi.', exE:'The pain of departure is great.', note:'The ache of goodbye — emigration\'s emotional core.' },
   { k:'ilha',     e:'island',              ex:'Kada ilha ten si kanta.', exE:'Each island has its own song.', note:'The ten islands each have distinct musical identities.' },
 ];
 
@@ -4405,7 +4405,10 @@ function courseName() { return isPT() ? 'Portuguese' : 'Kriolu'; }
 
 // Spelling rules every AI request follows, so generated text matches the
 // spelling the lessons teach (Kriolu is written several ways in the wild).
-const KR_ORTHOGRAPHY = 'Write Kriolu in ALUPEC spelling exactly as this course does: k (never c or qu), s (never ç or ss), x for the "sh" sound, tx for "ch", dj for the "j" sound, nh and lh as in Portuguese, -on for the nasal ending (never -ão). Write an accent only where the stress is irregular: no accent when a word ending in a vowel is stressed on the next-to-last syllable or a word ending in a consonant on the last (skola, pedra, kabesa, natural, jogador), an accent otherwise (pásaru, sábadu, múzika, família, língua) or on a stressed i/u after another vowel (saída, kaídu).';
+const KR_ORTHOGRAPHY = 'Write Kriolu in ALUPEC, the official Cape Verdean alphabet, exactly as this course does: k (never c or qu), s (never ç or ss), x for the "sh" sound, tx for "ch", dj for the "j" sound, nh and lh as in Portuguese, n (never m) before p and b (kanpu, senpri), -on for the nasal ending (never -ão). '
+  + 'Accents follow the official rules. A word stressed on the next-to-last syllable has no accent when the vowel is a, i, u or a closed e or o (kaza, mininu, pedra, kabesa), and é or ó when it is open (skóla, téra, nómi, óra, nóbu, fésta). A word stressed earlier always has one (pásaru, sábadu, múzika, família). A word stressed on its last vowel has one (kafé, avó, krê, lê, pé, kuzê). A word ending in a consonant has none (natural, profesor, dos, tres, mes, des). A stressed i or u after another vowel has one (saída, kaídu). '
+  + '"Am / is / are" is é (Nha nómi é Ana, El é di Praia) and "was" is éra; "and" is i. '
+  + 'The lessons follow the Peace Corps English to Kriolu Dictionary, for example: tanbé, linpu, kunpra, fazi, podi, prubléma, kurason, midju, txiga, bentu, bes, xinta, ntendi, prendi, skrebi, spéra, djuga, rapenti, pikinóti, prétu, so (only), mas (more), séu (sky), lua.';
 // Kriolu dialects the AI (Sôr António and the translator) can reply in. The
 // lessons teach Santiago; the others are offered for learners who need them.
 const KR_DIALECTS = {
@@ -4434,11 +4437,11 @@ function krSpellingGuide() {
 function krWritingRules(text) {
   const known = courseGlossary(text || '', true, 30);   // lesson words in what they wrote, so he checks real spellings instead of guessing
   return '\nSPELLING: ' + krSpellingGuide()
-    + ' "Am / is / are" is e with no accent (Nha nomi e Ana, El e di Praia); ta, sta and ka have no accent; the course writes trabadju (Bon trabadju!), katxupa, múzika. N gosta di and N ta gosta di are both right.'
+    + ' Ta, sta and ka have no accent; the course writes trabadju (Bon trabadju!), katxupa, múzika. N gosta di and N ta gosta di are both right.'
     + (aiDialect() === 'santiago' ? ''
       : ` The learner was taught Santiago forms: a sentence that is right in Santiago Kriolu is right, so leave it out of the corrections. Show the ${KR_DIALECTS[aiDialect()].label} forms only in the natural version.`)
     + ' Spell each word the same way in your praise, corrections and natural version. When the learner uses the right word in another spelling (cachupa, casa), give the course spelling (katxupa, kaza) and say it is only a spelling point. Never praise a spelling you then change. List only real errors: leave out anything that is already right.'
-    + ' The lessons write some words two ways, and both are right: nomi or nómi, dos or dôs, so or sô, ora or óra, kre or krê, tanbe or tanbé. Keep the one the learner wrote, everywhere in your feedback, and never correct one to the other.'
+    + ' Not mistakes: say nothing about them, and just use the course spelling in your own sentences. (1) A missing or different accent (e for é, nomi, ora, kre, skola, tera, pe, tanbe, dôs, más, mês). (2) The letters the official alphabet lets people choose between: v or b, lh or dj, x or tx, r or rr, s or z (ventu, milhu, xiga, karu). (3) Spellings the lessons used before: limpu, kumpra, faze, fasi, pode, problema, korason, risebe, skrebe, perde, joga, sempri, tempu, kejo.'
     + (known.length ? ' The lessons spell these words like this, so use exactly these spellings: ' + known.map(g => `${g.k} (${g.e})`).join('; ') + '.' : '');
 }
 const PT_SPELLING_GUIDE = 'Write European Portuguese as used in Portugal and Cape Verde, in current spelling: estar a + infinitive for ongoing actions (never the gerund), pronouns after the verb in plain statements (levanta-se), the article before possessives (o seu), and Portuguese vocabulary (autocarro, comboio, ecrã, telemóvel, pequeno-almoço) — never Brazilian forms.';
@@ -4575,7 +4578,7 @@ function migrateMergedLessons() {
   renameKeys(state.wordScores, (a, b) => ({ ...a, correct: (a.correct || 0) + (b.correct || 0),
     wrong: (a.wrong || 0) + (b.wrong || 0), streak: Math.max(a.streak || 0, b.streak || 0) }));
   renameKeys(state.srData, (a, b) => ((b.reps || 0) > (a.reps || 0) ? b : a));
-  ['favourites', 'wrongItems', 'savedFromChat', 'recentMiss'].forEach(f => {
+  ['favourites', 'wrongItems', 'savedFromChat', 'recentMiss', 'verbsViewed'].forEach(f => {
     if (!Array.isArray(state[f])) return;
     state[f].forEach(x => {
       if (typeof x === 'string') return;
@@ -5904,8 +5907,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v215';
-const APP_VERSION = '0.15.2';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v216';
+const APP_VERSION = '0.15.3';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -7082,7 +7085,7 @@ function goBackOr(id) {
 function getGreeting() {
   const h = new Date().getHours(), pt = isPT();   // the Portuguese course greets in Portuguese
   if (h < 12) return pt ? 'Bom dia' : 'Bon dia';
-  if (h < 18) return pt ? 'Boa tarde' : 'Bon tarde';
+  if (h < 18) return pt ? 'Boa tarde' : 'Bon tardi';
   return pt ? 'Boa noite' : 'Bon noti';
 }
 
@@ -8510,15 +8513,15 @@ const KR_ANAT = {
   pron: new Set(['n','mi','ami','bu','bo','abo','el','nu','nos','anos','nhos','abos','anhos','es','aés']),
   poss: { si:'his / her / their', nha:'my', bu:'your', nos:'our', ses:'their', nhos:'your (plural)' },
   det: new Set(['kel','kes','un','uns','tudu','kada','otu','kualker','algun','es','si','nha','bu','nos','ses','nhos','txeu','más','mas']),
-  place: new Set(['na','riba','dentu','pertu','frenti','dibaxu','atras','trás','fora','longi','entri','djuntu','sobri']),
-  to: new Set(['pa']), how: new Set(['ku','sen']), whenPrep: new Set(['antis','dipos','duranti','ti','desdi']),
+  place: new Set(['na','riba','dentu','pertu','frenti','dibaxu','atras','trás','fora','longi','entri','djuntu','sobri','tras','lonji']),
+  to: new Set(['pa']), how: new Set(['ku','sen']), whenPrep: new Set(['antis','dipos','duranti','ti','desdi','dizde']),
   conj: new Set(['i','ma','ki','pamodi','nen']),
-  time: new Set(['oji','onti','amanhan','gosi','sempri','nunka','logu','sedu']),
-  timeNoun: new Set(['dia','manhan','tardi','noti','anu','simana','mes','bes','ora','momentu','tenpu']),
-  verbs: new Set(['bai','ben','txiga','sai','entra','ten','kre','sabe','gosta','mesti','pode','konxe','mora','fla','papia','fasi','faze','da','toma','odja','obi','kume','bebe','dormi','durmi','trabadja','studa','skrebe','lé','le','djuda','djobe','pensa','atxa','kumesa','kaba','fika','pasa','leba','traze','trazi','buska','ganha','perde','kunpra','vende','paga','sinti','kontinua','prende','abri','fitxa','lanta','senta','kore','anda','spera','txoma','txama']),
-  stative: new Set(['ten','kre','sabe','gosta','mesti','pode','konxe','mora','sta','e','é','atxa','sinti']),
-  num: new Set(['dos','dôs','tres','trés','kuatu','sinku','seis','seti','oitu','novi','dés','dez','vinti','sen']),
-  adj: new Set(['grandi','pikinoti','pikinu','nobu','novu','bedju','branku','pretu','burmedju','verdi','azul','amarelu','fresku','kenti','friu','bonitu','sabi','forti','altu','baxu','lentu','rápidu','koloridu','grosu','grossu','lebi','limpu','sudju','kalmu','suavi','stikadu','abertu','fitxadu','intiru','kontenti','tristi','kansadu','inportanti','spesial','únika','úniku','sertu','fundu','sabedu','diferenti','inesperadu','perfeitu','total','firmi']),
+  time: new Set(['oji','onti','amanhan','gosi','gósi','sempri','nunka','logu','sedu','manhan','senpri']),
+  timeNoun: new Set(['dia','manhan','tardi','noti','anu','simana','mes','bes','ora','momentu','tenpu','óra']),
+  verbs: new Set(['bai','ben','txiga','sai','entra','ten','kre','sabe','gosta','mesti','pode','konxe','mora','fla','papia','fasi','faze','da','toma','odja','obi','kume','bebe','dormi','durmi','trabadja','studa','skrebe','lé','le','djuda','djobe','pensa','atxa','kumesa','kaba','fika','pasa','leba','traze','trazi','buska','ganha','perde','kunpra','vende','paga','sinti','kontinua','prende','abri','fitxa','lanta','senta','kore','anda','spera','txoma','txama','krê','podi','fazi','skrebi','lê','djobi','perdi','bendi','xinti','prendi','xinta','kóre','spéra']),
+  stative: new Set(['ten','kre','sabe','gosta','mesti','pode','konxe','mora','sta','e','é','atxa','sinti','krê','podi','xinti']),
+  num: new Set(['dos','dôs','tres','trés','kuatu','sinku','seis','seti','oitu','novi','dés','dez','vinti','sen','sais','nóvi','des']),
+  adj: new Set(['grandi','pikinoti','pikinu','nobu','novu','bedju','branku','pretu','burmedju','verdi','azul','amarelu','fresku','kenti','friu','bonitu','sabi','forti','altu','baxu','lentu','rápidu','koloridu','grosu','grossu','lebi','limpu','sudju','kalmu','suavi','stikadu','abertu','fitxadu','intiru','kontenti','tristi','kansadu','inportanti','spesial','únika','úniku','sertu','fundu','sabedu','diferenti','inesperadu','perfeitu','total','firmi','pikinóti','nóbu','prétu','marélu','bunitu','gros','linpu','perfetu']),
 };
 const PT_ANAT = {
   pron: new Set(['eu','tu','ele','ela','nós','vós','eles','elas','você','vocês']),
@@ -8608,11 +8611,12 @@ function krAnatomy(sentence) {
     if (!t.role && L.pron.has(t.w) && next && ['tense','not','verb'].includes(next.role)) t.role = 'subj';
     if (t.role) return;
     if (L.conj.has(t.w)) t.role = 'conj';
+    else if ((t.w === 'té' && next && (L.timeNoun.has(next.w) || L.time.has(next.w) || L.num.has(next.w))) || (t.w === 'na' && next && next.w === 'manhan')) t.start = 'when';
     else if (L.place.has(t.w)) t.start = 'where';
     else if (L.to.has(t.w)) t.start = 'to';
     else if (L.how.has(t.w)) t.start = 'how';
     else if (L.whenPrep.has(t.w) || L.time.has(t.w)) t.start = 'when';
-    else if (['kel','tudu','kada','es','otu'].includes(t.w) && next && L.timeNoun.has(next.w)) t.start = 'when';
+    else if ((['kel','tudu','kada','es','otu'].includes(t.w) || (t.w === 'di' && i === 0)) && next && L.timeNoun.has(next.w)) t.start = 'when';
   });
   const segs = anatSegments(toks), W = toks.map(t => t.w), out = [];
   const verb = toks.find(t => t.role === 'verb' && !['sta','e','é'].includes(t.w));
@@ -8627,7 +8631,7 @@ function krAnatomy(sentence) {
     else out.push(`${anatQ(m)} sits in front of ${anatQ(vRaw)} and carries the time: ${means}. The verb itself never changes — no -s, -ed or -ing endings.`);
   } else if (bare && verb) {
     out.push(L.stative.has(verb.w)
-      ? `No marker before ${anatQ(vRaw)}: verbs of state like <i>ten</i>, <i>kre</i> and <i>sabe</i> mean "now" on their own (<i>N kre</i> = I want).`
+      ? `No marker before ${anatQ(vRaw)}: verbs of state like <i>ten</i>, <i>krê</i> and <i>sabe</i> mean "now" on their own (<i>N krê</i> = I want).`
       : `No marker before ${anatQ(vRaw)}: an action verb on its own means it already happened (<i>N bai</i> = I went).`);
   }
   if (W.includes('ka')) out.push(`${anatQ('ka')} = not. It always comes first, before the verb and any other marker${W.includes('ta') ? ' (<i>ka ta</i>, never <i>ta ka</i>)' : ''}.`);
@@ -8820,7 +8824,7 @@ const KR_TOPICS = [
   { id:'na_pa', title:'na = in / at / on · pa = to / for',
     explain:'One word, <b>na</b>, covers English "in", "at" and "on". <b>pa</b> means "to" or "for" — and before a verb, "in order to".',
     why:'Kriolu keeps a small set of prepositions and lets the context do the rest, where English splits location into in, at and on.',
-    mistake:'Don\'t look for separate words for in, at and on — <i>na kaza</i>, <i>na mesa</i>, <i>na skola</i> all use na.',
+    mistake:'Don\'t look for separate words for in, at and on — <i>na kaza</i>, <i>na mesa</i>, <i>na skóla</i> all use na.',
     test: ex => new RegExp(WB + '(na|pa) \\p{L}', 'u').test(ex), drill: krPrepDrill(['na','pa']) },
   { id:'ku', title:'ku + a noun says HOW',
     explain:'<b>ku txeu kuidadu</b> = "with a lot of care" = very carefully. <b>ku</b> also means "with", and "and" between two nouns.',
@@ -9256,7 +9260,7 @@ function lessonOfItemStrict(item) { item = (item && item._src) || item; return l
 // Scenes come first from the lesson's own conversations (written with only the words taught so far, each reply tied
 // to the vocabulary it practises), then from the dialogue library when the scene is at or below the lesson's level
 // and every word of it has been taught. Otherwise this exercise is not offered for the word.
-const DIALOGUE_STOP = new Set(['txeu','kuma','kuze','pamodi','undi','kantu','tambe','também','kusa','mesmu','agora','ainda','muito','muita','para','como','quando','onde','isso','isto','esta','este','essa','esse','aqui','obrigadu','obrigado','obrigada','bon','boa','bom']);
+const DIALOGUE_STOP = new Set(['txeu','kuma','kuze','pamodi','undi','kantu','tambe','também','kusa','mesmu','kuzê','tanbé','tanbe','mésmu','agora','ainda','muito','muita','para','como','quando','onde','isso','isto','esta','este','essa','esse','aqui','obrigadu','obrigado','obrigada','bon','boa','bom']);
 function findDialogueFor(item) {
   item = (item && item._src) || item;
   if (item._dlg !== undefined) return item._dlg;
@@ -9761,7 +9765,7 @@ function renderAboutYou(q, container) {
     <div class="wc-task">${p(escapeHTML(q.item.k))}</div>
     <div class="wc-hint">${escapeHTML(q.item.k)} = ${escapeHTML(q.item.e)}. Keep it short and true — ${escapeHTML(tutorName())} will help with the rest.</div>
     <div class="about-row">
-      <textarea id="about-input" class="wc-textarea" rows="2" placeholder="${isPT() ? 'Escreve aqui em português…' : 'Skrebe na Kriolu li…'}"></textarea>
+      <textarea id="about-input" class="wc-textarea" rows="2" placeholder="${isPT() ? 'Escreve aqui em português…' : 'Skrebi na Kriolu li…'}"></textarea>
       ${hasMic ? `<button class="mic-btn" id="about-mic" onclick="aboutMic()" title="Say it">🎤</button>` : ''}
     </div>
     <button class="submit-btn" onclick="submitAboutYou()">Check with ${escapeHTML(tutorName())} ✓</button>
@@ -9957,14 +9961,14 @@ function krTemplatePatterns(lesson) {
   const pick = i => (v[i % v.length] || { k:'', e:'' });
   const lc = s => (s || '').toLowerCase();
   return [
-    { pattern: 'N kre + [word]', en: 'Use "N kre" (I want) before a word to express a need or desire.',
-      examples: [[`N kre ${lc(pick(0).k)}.`, `I want ${lc(pick(0).e)}.`]] },
+    { pattern: 'N krê + [word]', en: 'Use "N krê" (I want) before a word to express a need or desire.',
+      examples: [[`N krê ${lc(pick(0).k)}.`, `I want ${lc(pick(0).e)}.`]] },
     { pattern: 'Undi ki + [word] + sta?', en: 'Ask where something is with "Undi ki … sta?"',
       examples: [[`Undi ki ${lc(pick(1).k)} sta?`, `Where is ${lc(pick(1).e)}?`]] },
     { pattern: 'N gosta di + [word]', en: 'Say what you like with "N gosta di".',
       examples: [[`N gosta di ${lc(pick(2).k)}.`, `I like ${lc(pick(2).e)}.`]] },
-    { pattern: 'Kel-li e + [word]', en: 'Point something out with "Kel-li e…" (This is…).',
-      examples: [[`Kel-li e ${lc(pick(3).k)}.`, `This is ${lc(pick(3).e)}.`]] },
+    { pattern: 'Kel-li é + [word]', en: 'Point something out with "Kel-li é…" (This is…).',
+      examples: [[`Kel-li é ${lc(pick(3).k)}.`, `This is ${lc(pick(3).e)}.`]] },
   ];
 }
 
@@ -10274,7 +10278,7 @@ function renderTypeKriolu(q, container) {
     <div style="font-size:.82rem;color:var(--muted);margin-bottom:6px">How do you say this in ${courseName()}?</div>
     <div class="exercise-word" style="color:var(--coral)">${escapeHTML(q.item.e)}</div>
     <div style="font-size:.78rem;color:var(--muted);margin-bottom:14px">Harder! This builds active recall.</div>
-    <input type="text" class="type-input" id="type-input" placeholder="${isPT() ? 'Escreve em português…' : 'Skrebe na Kriolu…'}" onkeydown="if(event.key==='Enter')submitTypeKriolu()" autocomplete="off"/>
+    <input type="text" class="type-input" id="type-input" placeholder="${isPT() ? 'Escreve em português…' : 'Skrebi na Kriolu…'}" onkeydown="if(event.key==='Enter')submitTypeKriolu()" autocomplete="off"/>
     <button class="submit-btn" onclick="submitTypeKriolu()">Check ✓</button>
     <button class="skip-btn" onclick="skipQuestion()">Skip this one →</button>
     </div><div id="feedback-area"></div>`;
@@ -10625,7 +10629,7 @@ function antonioSetState(s) {
 }
 
 // ── Talking that follows what he says ──
-const ANTONIO_PRAISE = /\b(mutu bon|bon trabadju|perfeitu|ezatu|isatu|parabens|parabéns|muito bem|excelente|exatamente|perfeito|well done|great job|good job|excellent|perfect|exactly|nicely done|bravo)\b|sabi!|[👏🎉🌟🏆🥳]/i;
+const ANTONIO_PRAISE = /\b(mutu bon|bon trabadju|perfeitu|perfetu|ezatu|izatu|isatu|parabens|parabéns|muito bem|excelente|exatamente|perfeito|well done|great job|good job|excellent|perfect|exactly|nicely done|bravo)\b|sabi!|[👏🎉🌟🏆🥳]/i;
 const ANTONIO_CORRECT = /\b(kuaze|almost|not quite|instead|we say|you'd say|you would say|should be|the correct|careful|atenson|atenção|em vez de|dizemos|deve ser|ka faz mal|actually|remember|lembra|note that|the rule|small mistake|mistake)\b/i;
 function antonioMoodOf(sentence) {
   const t = sentence.trim();
@@ -11242,11 +11246,11 @@ function antonioReact(success, statusEl) {
   if (success) {
     antonioSetState('happy');
     antonioPlayClip('happy', { loop: false, from: 0.35 });   // a quick laugh
-    if (statusEl) statusEl.textContent = (isPT() ? ['Muito bem! 👏','Bem dito!','Perfeito!','Boa!'] : ['Mutu bon! 👏','Bo fala dret!','Perfeitu!','Sabi!'])[Math.floor(Math.random()*4)];
+    if (statusEl) statusEl.textContent = (isPT() ? ['Muito bem! 👏','Bem dito!','Perfeito!','Boa!'] : ['Mutu bon! 👏','Bo fala dretu!','Perfetu!','Sabi!'])[Math.floor(Math.random()*4)];
     setTimeout(() => { const el = antonioEl(); if (el && el.classList.contains('happy')) antonioSetState('idle'); }, 1900);
   } else {
     antonioSetState('idle');
-    if (statusEl) statusEl.textContent = isPT() ? 'Não faz mal, tenta outra vez! 💪' : 'Ka faz mal — tenta otu bes! 💪';
+    if (statusEl) statusEl.textContent = isPT() ? 'Não faz mal, tenta outra vez! 💪' : 'Ka fazi mal — tenta otu bes! 💪';
   }
 }
 
@@ -12390,7 +12394,7 @@ function renderWritingChallenge() {
       <div class="wc-task">${escapeHTML(task)}</div>
       <div class="wc-hint">Try it in ${courseName()}! Use what you just learned. Tap a word to add it:</div>
       <div class="wc-words">${wordChips}</div>
-      <textarea id="wc-input" class="wc-textarea" placeholder="${isPT() ? 'Escreve aqui em português…' : 'Skrebe na Kriolu li…'}" rows="3"></textarea>
+      <textarea id="wc-input" class="wc-textarea" placeholder="${isPT() ? 'Escreve aqui em português…' : 'Skrebi na Kriolu li…'}" rows="3"></textarea>
       <button class="submit-btn" onclick="submitWritingChallenge()">Get feedback ✓</button>
       <button class="skip-btn" onclick="skipWritingChallenge()">Skip — finish lesson →</button>
       <div id="wc-feedback"></div>
@@ -13508,7 +13512,14 @@ const PHON_VOWEL = 'aeiouáéíóúâêôãõày';
 const phonIsV = ch => PHON_VOWEL.includes(ch);
 // Stressed e / o in Santiago words are mostly closed (dretu, Verdi, otu)
 const PHON_ACUTE = { a: 'á', e: 'ê', i: 'í', o: 'ô', u: 'ú' };
+// The accents of the official alphabet do not show how these words sound (a word ending in a consonant takes none), so the
+// voice gets the vowel spelled out
+const KR_SOUND = { 'dos': 'dôs', 'tres': 'três', 'mes': 'mês', 'des': 'dés', 'vos': 'vós', 'mas': 'más', 'gros': 'grós', 'bes': 'bês', 'midjor': 'midjór', 'kudjer': 'kudjér', 'eroi': 'erói',
+  'parabens': 'parabéns', 'atraves': 'através', 'ropa': 'rópa', 'loja': 'lója', 'eru': 'éru', 'logu': 'lógu', 'lebi': 'lébi', 'donu': 'dónu', 'kor': 'kôr', 'dor': 'dôr', 'fol': 'fôl',
+  'rapas': 'rapás', 'padas': 'padás', 'aros': 'arôs', 'naris': 'narís', 'filis': 'filís', 'kartas': 'kartás', 'vernis': 'vernís', 'xedres': 'xedrês', 'talves': 'talvês', 'kuskus': 'kuskús', 'inkapas': 'inkapás',
+  'gravides': 'gravidês', 'timides': 'timidês', 'piskos': 'piskós', 'japones': 'japonês', 'ingles': 'inglês', 'tailandes': 'tailandês', 'skoses': 'skosês', 'polones': 'polonês', 'senegales': 'senegalês', 'siames': 'siamês' };
 function krPhonWord(word) {
+  if (Object.hasOwn(KR_SOUND, word.toLowerCase())) { const v = KR_SOUND[word.toLowerCase()]; word = /^\p{Lu}/u.test(word) ? v[0].toUpperCase() + v.slice(1) : v; }
   const lower = word.toLowerCase();
   // Pronouns and one-letter words first
   if (lower === 'n') return word === 'N' ? 'Im' : 'im';      // N = I, a syllabic nasal — not the letter "ene"
@@ -13906,7 +13917,7 @@ function buildBaseSystem() {
 
 Rules:
 1. Respond primarily in ${L.name}. After each ${L.name} sentence, add [English translation in brackets]. ${L.note}
-2. Gently correct mistakes: "${PT ? 'O correto seria' : 'Korretu seria'}: ..."
+2. Gently correct mistakes: "${PT ? 'O correto seria' : 'Koretu seria'}: ..."
 3. If they write in English, respond in ${L.name} and encourage them to try in ${L.name}.
 4. Keep sentences clear and learner-appropriate.
 5. Be encouraging and culturally informative about ${L.culture}.
@@ -13914,7 +13925,7 @@ Rules:
 7. Keep responses concise — 3-5 sentences max unless they ask for more.
 8. VOICE MESSAGES: Messages prefixed with [VOICE] were spoken aloud by the learner and transcribed by a speech recognizer, so the transcript can contain mistakes. This is your chance to coach pronunciation:
    - If the transcription contains odd words, ${PT ? 'Brazilian or Spanish forms' : 'Portuguese substitutions'}, or garbled phrases, the learner likely mispronounced the ${L.name}. Work out what they probably meant to say, show the correct ${L.name}, and give ONE simple pronunciation tip using readable syllables (e.g. ${PT ? '"Como está" → "KOH-moo shTAH" — the first e almost disappears and the s sounds like "sh"' : '"Kuma bu sta" → "KOO-mah boo STAH" — stress the last word'}).
-   - If the transcription is clean and correct ${L.name}, briefly praise their pronunciation (e.g. "${PT ? 'A tua pronúncia está ótima!' : 'Bu pronunsia e bon!'} 👏") before continuing the conversation.
+   - If the transcription is clean and correct ${L.name}, briefly praise their pronunciation (e.g. "${PT ? 'A tua pronúncia está ótima!' : 'Bu pronunsia é bon!'} 👏") before continuing the conversation.
 ${PT ? '' : `   - Where a {recognizer heard: "..."} note follows the message, the text before it was matched by sound to ${L.name} words from the course, and the note is the raw Portuguese guess. If the two differ a lot, the learner's pronunciation may have been off: read the likely intent from both, and coach only if it helps. If the matched text itself is not sensible ${L.name}, say what you think they meant.
 `}   - Where an {unsure: "..."} note follows the message, those words were the ones the recognizer was least sure about. They may be mispronounced or simply misheard. If a word is odd or does not fit the sentence, gently check what they meant ("${PT ? 'Querias dizer' : 'Bu ta fla'} ...?") instead of guessing; if it makes sense, ignore the note.
    - Never mention the transcription system or that you received a transcript — speak as if you heard them directly.${PT ? '\n9. ' + PT_ONLY_RULES : ''}`;
@@ -14113,10 +14124,10 @@ function startDailyChallenge() {
 //  this browser's saved state only, same pattern as dailyChallengesSeen)
 // ═══════════════════════════════════════════
 const PROVERBS = [
-  { k:'Kel ki bu simia, kel ki bu ta kolhe.', e:'What you sow is what you reap.' },
-  { k:'Kada kabesa e un sentença.', e:'Every head is its own sentence — everyone has their own way of thinking.' },
-  { k:'Ku pasiensia e ku fé, tudu kusa ten remédiu.', e:'With patience and faith, everything has a remedy.' },
-  { k:'Un dedu ka ta pega pidra.', e:'One finger can’t pick up a stone — you need each other.' },
+  { k:'Kel ki bu simia, kel ki bu ta kodje.', e:'What you sow is what you reap.' },
+  { k:'Kada kabesa é un sentensa.', e:'Every head is its own sentence — everyone has their own way of thinking.' },
+  { k:'Ku pasénsia i ku fé, tudu kusa ten ramédi.', e:'With patience and faith, everything has a remedy.' },
+  { k:'Un dedu ka ta pega pedra.', e:'One finger can’t pick up a stone — you need each other.' },
 ];
 function proverbOfTheDay() {
   const dayNum = Math.floor(new Date().setHours(0,0,0,0) / 86400000);
@@ -15001,8 +15012,8 @@ function initConversation() {
 // the learner's real progress — so he can reference history and tailor coaching.
 function startDueWordsChat() {
   const due = getDueWords().slice(0, 3);
-  if (!due.length) { useStarter(isPT() ? 'Ajuda-me a praticar! (Help me practice!)' : 'Djuda-m pratika! (Help me practice!)'); return; }
-  useStarter((isPT() ? 'Ajuda-me a praticar as minhas palavras de hoje: ' : 'Djuda-m pratika nhas palabras di oji: ') + due.map(w => w.k).join(', '));
+  if (!due.length) { useStarter(isPT() ? 'Ajuda-me a praticar! (Help me practice!)' : 'Djuda-m prátika! (Help me practice!)'); return; }
+  useStarter((isPT() ? 'Ajuda-me a praticar as minhas palavras de hoje: ' : 'Djuda-m prátika nhas palabras di oji: ') + due.map(w => w.k).join(', '));
 }
 
 // ── ONBOARDING: ask WHY they're learning, tailor from day one ──
@@ -15671,7 +15682,7 @@ let transIsListening = false;
 let lastTranslation = { text: '', source: '' };
 
 const TRANSLATE_EXAMPLES = {
-  k2e: ['N ten sodadi di nha terra', 'Kuze ki bu ta fazi mañan?', 'Catchupa e kumida más saborozu', 'Nha família mora na Mindelo'],
+  k2e: ['N ten sodadi di nha téra', 'Kuzê ki bu ta fazi manhan?', 'Katxupa é kumida mas saborozu', 'Nha família mora na Mindelo'],
   e2k: ['Where is the beach?', 'I love Cape Verdean music', 'Can you help me please?', 'The food here is delicious'],
 };
 
@@ -15699,7 +15710,7 @@ function updateTranslateUI() {
   document.getElementById('input-label').textContent  = k2e ? L.label : 'English';
   document.getElementById('output-label').textContent = k2e ? 'English' : L.label;
   document.getElementById('translate-input').placeholder = k2e
-    ? (isPT() ? 'Escreva em português ou toque 🎤…' : 'Skrebe na Kriolu o toka 🎤…')
+    ? (isPT() ? 'Escreva em português ou toque 🎤…' : 'Skrebi na Kriolu o toka 🎤…')
     : 'Type in English or tap 🎤…';
   // Show the key panel only if no key is saved yet
   const panel = document.getElementById('translate-key-panel');
@@ -15767,7 +15778,7 @@ function courseGlossary(text, fromTarget, limit) {
   return out;
 }
 const TRANSLATE_CACHE_KEY = 'kriolu_translate_cache', TRANSLATE_CACHE_MAX = 200;
-function translateCacheKey(input, dir) { return currentLang() + '|' + (isPT() ? '' : aiDialect()) + '|' + dir + '|' + input.trim().replace(/\s+/g, ' ').toLowerCase(); }
+function translateCacheKey(input, dir) { return currentLang() + '|' + (isPT() ? '' : aiDialect() + '2') + '|' + dir + '|' + input.trim().replace(/\s+/g, ' ').toLowerCase(); }
 function translateCacheGet(k) {
   try { return (JSON.parse(localStorage.getItem(TRANSLATE_CACHE_KEY) || '{}'))[k] || null; } catch (e) { return null; }
 }
@@ -16106,7 +16117,7 @@ function openWritingPrompt(i) {
       </div>
       <div class="g-intro">📝 ${escapeHTML(p.task)}</div>
       <div style="font-size:.8rem;color:var(--muted);margin-bottom:12px">💡 ${escapeHTML(p.hint)}</div>
-      <textarea class="translate-input" id="writing-input" rows="${p.level==='C1'?14:4}" placeholder="${isPT() ? 'Escreve aqui em português…' : 'Skrebe na Kriolu li…'}"></textarea>
+      <textarea class="translate-input" id="writing-input" rows="${p.level==='C1'?14:4}" placeholder="${isPT() ? 'Escreve aqui em português…' : 'Skrebi na Kriolu li…'}"></textarea>
       <button class="submit-btn" style="margin-top:10px" onclick="submitWriting()">Get Feedback ✓</button>
       <div id="writing-feedback" style="margin-top:16px"></div>
     </div>`;
@@ -16129,7 +16140,7 @@ The learner was given this task: "${currentWritingPrompt.task}"
 They wrote a response in ${aiLang().name}. Give feedback in this exact structure using simple English:
 1. Start with genuine encouragement (1 sentence).
 2. "✅ What's good:" — name 1-2 specific things they did well.
-3. "📝 Corrections:" — list any errors as "you wrote X → better: Y (brief reason)". If there are no errors, say so warmly. Focus on grammar like ${isPT() ? 'ser/estar, verb endings and tenses, gender and number agreement, articles, contractions (no, na, do, da, ao), the place of pronouns (chamo-me), word order' : 'e/sta, ta/dja/ka, word order'}, and prepositions.
+3. "📝 Corrections:" — list any errors as "you wrote X → better: Y (brief reason)". If there are no errors, say so warmly. Focus on grammar like ${isPT() ? 'ser/estar, verb endings and tenses, gender and number agreement, articles, contractions (no, na, do, da, ao), the place of pronouns (chamo-me), word order' : 'é/sta, ta/dja/ka, word order'}, and prepositions.
 4. "✨ A natural version:" — give one clean, natural ${aiLang().name} version of what they were trying to say.
 Keep it concise, kind, and constructive. Do not be harsh.${aiLang().writing(text)}
 IF this task is marked C1, ALSO assess it as an extended argument rather than as isolated sentences. Add these sections before the natural version:
@@ -17251,7 +17262,7 @@ function renderMusic() {
   const done = state.musicLessonDone;
   const lessonCard = `<div class="music-lesson-cta">
     <div style="flex:1"><div style="font-weight:800;font-size:1rem;margin-bottom:2px">🎶 Music Vocabulary Lesson ${done ? '✓' : ''}</div>
-      <div style="font-size:.82rem;opacity:.92">Learn the ${MUSIC_VOCAB.length} key words that fill Cape Verdean songs — sodadi, mar, korason…</div></div>
+      <div style="font-size:.82rem;opacity:.92">Learn the ${MUSIC_VOCAB.length} key words that fill Cape Verdean songs — sodadi, mar, kurason…</div></div>
     <button class="ml-btn" onclick="startMusicLesson()">${done ? 'Practice Again' : 'Start →'}</button>
   </div>`;
   list.innerHTML = lessonCard + ARTISTS.map((a, ai) => `
