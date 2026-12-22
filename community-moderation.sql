@@ -18,6 +18,7 @@ drop policy if exists "public read replies" on public.community_replies;
 create policy "public read replies" on public.community_replies for select using (not hidden);
 
 -- ── 2. Delete your own post or reply ────────────────────
+-- Replaced since by community-delete-own.sql (no full database rights). If you run this file again, run that one after it.
 -- Only the owner can: the secret must hash to the stored owner_hash (or the signed-in user must be the author).
 create or replace function public.community_delete_own(p_kind text, p_id uuid, p_secret text)
 returns boolean
