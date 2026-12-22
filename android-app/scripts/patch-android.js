@@ -2,6 +2,7 @@
 //  - microphone permission (Speaking exercises and Talk record the learner's voice)
 //  - permission to ask for on-time (exact) reminder alarms
 //  - the keyboard pushes the page up instead of covering the text box (manifest setting + MainActivity)
+//  - "save to this phone" for the progress backup (native/SaveFilePlugin.java)
 //  - the app's own icon instead of Capacitor's (adaptive, so every phone's icon shape fits it) and the opening splash
 // Safe to run again.
 const fs = require('fs');
@@ -62,6 +63,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SaveFilePlugin.class);   // must come before super.onCreate
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM || getBridge() == null) return;
         // Same test as Capacitor's "auto": only when the app is really drawn edge to edge
@@ -84,6 +86,10 @@ public class MainActivity extends BridgeActivity {
     }
 }
 `);
+
+// "Save to this phone" for the progress backup: the app's own small plugin (Capacitor has none that saves where the person chooses)
+fs.writeFileSync(path.join(path.dirname(mainPath), 'SaveFilePlugin.java'),
+  fs.readFileSync(path.resolve(__dirname, '..', 'native', 'SaveFilePlugin.java'), 'utf8').replace(/^package\s+[\w.]+;/m, `package ${pkg};`));
 
 // Icons: use the app icon at every density (Android scales it). Android 8 and newer crop the icon to the phone's own shape,
 // so they get an adaptive icon: Sôr António's portrait in the middle, the ocean and waves filling the shape behind him.
