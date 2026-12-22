@@ -3216,7 +3216,7 @@
       <div class="setting-body"><div class="setting-sub">Your data lives only on this device. Save a backup file to keep it safe, then import it on any device or after clearing data.</div>
       <div style="display:flex;gap:8px">
         <button class="api-save-btn" style="flex:1;background:var(--ocean)" onclick="exportProgress()">Export Backup</button>
-        <button class="api-save-btn" style="flex:1;background:#1F7A52" onclick="document.getElementById('import-file').click()">Import Backup</button>
+        <button class="api-save-btn" style="flex:1;background:#1F7A52" onclick="pickBackupFile()">Import Backup</button>
         <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importProgress(event)" />
       </div></div></details>
     <details class="setting-more"><summary class="setting-row"><span class="set-ic t-sea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></span><span class="set-text"><span class="setting-label">On this device</span></span><span class="set-val"></span><svg class="ic set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
@@ -5851,8 +5851,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v210';
-const APP_VERSION = '0.13.4';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v211';
+const APP_VERSION = '0.13.5';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -6120,14 +6120,7 @@ function exportProgress() {
     antonioCache: localStorage.getItem('kriolu_antonio_cache') || '',
   };
   const date0 = localDateKey(new Date());
-  // Android's web view cannot save a downloaded file: write it to the app's cache and hand it to the share sheet instead
-  if (IN_APP && capPlugin('Filesystem') && capPlugin('Share')) {
-    const P = { Filesystem: capPlugin('Filesystem'), Share: capPlugin('Share') };
-    P.Filesystem.writeFile({ path: `kriolu-backup-${date0}.json`, data: JSON.stringify(backup, null, 2), directory: 'CACHE', encoding: 'utf8' })
-      .then(r => P.Share.share({ title: 'Kriolu backup', text: 'Kriolu backup (contains your API key if you saved one: keep it private)', files: [r.uri], dialogTitle: 'Save your Kriolu backup' }))
-      .catch(e => { if (!/cancel/i.test(String((e && e.message) || e))) alert('Could not make the backup file: ' + String((e && e.message) || e).slice(0, 120)); });
-    return;
-  }
+  if (IN_APP && capPlugin('Filesystem')) { saveBackupInApp(backup, `kriolu-backup-${date0}.json`); return; }
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -6141,9 +6134,44 @@ function exportProgress() {
   alert('✅ Backup downloaded!\n\nThis file includes your Anthropic API key, so keep it private and never share it. You can import it later to restore your progress on this or any device.');
 }
 
+// Android's web view cannot save a downloaded file: write it to the app's cache, then open Android's save screen, where
+// the person picks a folder on the phone. The share sheet (an app to send it to) is only for a phone without a save screen.
+let backupSaving = false;
+async function saveBackupInApp(backup, name) {
+  if (backupSaving) return;   // a second tap while the save screen is opening
+  backupSaving = true;
+  const FS = capPlugin('Filesystem'), Save = capPlugin('SaveFile'), Share = capPlugin('Share');
+  const said = e => String((e && e.message) || e).slice(0, 120);
+  let shared = false;
+  try {
+    const { uri } = await FS.writeFile({ path: name, data: JSON.stringify(backup, null, 2), directory: 'CACHE', encoding: 'utf8' });
+    try {
+      if (!Save) throw { code: 'UNAVAILABLE' };
+      await Save.save({ name });
+      alert('✅ Backup saved to your phone!\n\n' + (backup.apiKey ? 'This file includes your Anthropic API key, so keep it private and never share it. ' : '') + 'To restore it, tap Import Backup and choose this file.');
+    } catch (e) {
+      if (!e || e.code !== 'UNAVAILABLE' || !Share) throw e;
+      shared = true;
+      await Share.share({ title: 'Kriolu backup', text: 'Kriolu backup (contains your API key if you saved one: keep it private)', files: [uri], dialogTitle: 'Save your Kriolu backup' });
+    }
+  } catch (e) {
+    if (!/cancel/i.test(said(e))) alert('⚠️ The backup was not saved: ' + said(e));
+  } finally {
+    backupSaving = false;
+    // The copy in the cache can hold the API key. An app it was shared to may still be reading it, so that one stays.
+    if (!shared) Promise.resolve(FS.deleteFile && FS.deleteFile({ path: name, directory: 'CACHE' })).catch(() => {});
+  }
+}
+
 // Where a premium-voice address may point: https, or http on this computer
 function isSafeVoiceEndpoint(u) {
   try { const x = new URL(u); return x.protocol === 'https:' || (x.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(x.hostname)); } catch (e) { return false; }
+}
+function pickBackupFile() {
+  const input = document.getElementById('import-file');
+  // Android greys out files whose type it does not know, which can be the backup itself; what was picked is checked below
+  if (IN_APP) input.removeAttribute('accept');
+  input.click();
 }
 function importProgress(event) {
   const file = event.target.files && event.target.files[0];
