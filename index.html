@@ -3604,12 +3604,12 @@
     <div class="chat-window" id="chat-window"></div>
     <div class="chat-starters" id="chat-starters" aria-label="Ways to start"></div>
     <div class="try-saying"><span class="chat-label" id="try-label">Try saying</span><div class="tip-chips" role="group" aria-labelledby="try-label">
-      <button type="button" class="tip-chip" onclick="useStarter('Oi! Kuma bu sta?')">Oi! Kuma bu sta?</button>
-      <button type="button" class="tip-chip" onclick="useStarter('Fla-m sobri Kabu Verdi')">About Cape Verde</button>
+      <button type="button" class="tip-chip" id="chip-hello" onclick="useStarter(this.textContent)">Oi! Kuma bu sta?</button>
+      <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Fala-me de Cabo Verde' : 'Fla-m sobri Kabu Verdi')">About Cape Verde</button>
       <button type="button" class="tip-chip" id="chip-correct" onclick="useStarter(isPT() ? 'Corrige o meu português' : 'Korekta nha Kriolu')">Correct my language</button>
-      <button type="button" class="tip-chip" onclick="useStarter('Ensina-m un palavra nobu')">New word please</button>
-      <button type="button" class="tip-chip" onclick="useStarter('Kuze ki kumida tipiku di Kabu Verdi?')">Cape Verde food</button>
-      <button type="button" class="tip-chip" onclick="useStarter('Konta-m sobri morna')">About morna music</button>
+      <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Ensina-me uma palavra nova' : 'Ensina-m un palavra nobu')">New word please</button>
+      <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Qual é a comida típica de Cabo Verde?' : 'Kuze ki kumida tipiku di Kabu Verdi?')">Cape Verde food</button>
+      <button type="button" class="tip-chip" onclick="useStarter(isPT() ? 'Fala-me da morna' : 'Konta-m sobri morna')">About morna music</button>
     </div></div>
     <div class="chat-input-row">
       <input type="text" id="chat-input" class="chat-input" placeholder="Fla ku mi…" aria-label="Message Sôr António" onkeydown="if(event.key==='Enter')sendMessage()" />
@@ -4786,6 +4786,8 @@ function applyLanguageChrome() {
   document.documentElement.setAttribute('data-lang', currentLang());
   const chatBox = document.getElementById('chat-input');
   if (chatBox) chatBox.placeholder = chatPlaceholder();
+  const hello = document.getElementById('chip-hello');
+  if (hello) hello.textContent = isPT() ? 'Olá! Como estás?' : 'Oi! Kuma bu sta?';
   applyHeroScene();
   document.querySelectorAll('[data-lang-name]').forEach(el => el.textContent = L.label);
   const sel = document.getElementById('language-select');
