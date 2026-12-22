@@ -2899,6 +2899,17 @@
     .lc-mastered .lesson-banner{position:relative}
     .lc-mastered .lesson-banner::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(10,52,70,.5),rgba(6,30,42,.86) 75%)}
     .gold-medal{position:absolute;z-index:1;left:50%;top:50%;height:94%;width:auto;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;filter:drop-shadow(0 3px 4px rgba(30,16,0,.5))}
+    /* ── Account: sync choice and deleting ── */
+    .acct-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;padding:0 16px;border-radius:14px;border:2px solid var(--border);background:var(--card);color:var(--accent-text);font:800 .9375rem/1.2 'Nunito',sans-serif;cursor:pointer}
+    .acct-btn.main{background:var(--ocean);border-color:transparent;color:#FFFFFF}
+    .acct-btn.quiet{border-color:transparent;background:none;color:var(--text);text-decoration:underline}
+    .acct-btn.danger{background:#B02A35;border-color:transparent;color:#FFFFFF}
+    .acct-btn:disabled{opacity:.75;cursor:default}
+    .acct-title{margin:4px 0 8px;font:700 1.25rem/1.25 'Outfit','Nunito',sans-serif;color:var(--text)}
+    .acct-text{margin:0 0 10px;font-size:.9375rem;line-height:1.5;color:var(--text)}
+    ul.acct-text{padding-left:20px}
+    .acct-pick{display:flex;flex-direction:column;gap:3px;width:100%;min-height:64px;margin-top:10px;padding:12px 16px;border-radius:16px;border:2px solid var(--border);background:var(--card);color:var(--text);text-align:left;font-family:'Nunito',sans-serif;cursor:pointer}
+    .acct-pick b{font-size:1rem}.acct-pick span{font-size:.875rem;font-weight:600;color:var(--muted)}
     /* ══════════════════════════════════════════════════════════════════
        DARK MODE, EASY TO READ — cards clearly lighter than the page, near
        white text, light secondary text (9:1), outlines you can see on
@@ -2989,6 +3000,7 @@
     html[data-theme="dark"] .lc-done .lc-check{background:#1B7D57}
     html[data-theme="dark"] .lc-done .lc-state{background:#1E5A42;color:#C6F7DF}
     html[data-theme="dark"] .lc-done .mastery-fill{background:#5FD3A0}
+    html[data-theme="dark"] :is(.acct-btn:not(.main):not(.quiet):not(.danger),.acct-pick){border-color:var(--ctl)}
     html[data-theme="dark"] .fb-ok{background:#14402F;box-shadow:0 -1px 0 #5FD3A0,0 -14px 34px -18px #000}
     html[data-theme="dark"] .fb-bad{background:#4C241F;box-shadow:0 -1px 0 #FFB09B,0 -14px 34px -18px #000}
     html[data-theme="dark"] #feedback-area .fb-sheet .feedback-bar.correct,html[data-theme="dark"] .fb-ok .fb-link{color:#A9F0CE}
@@ -5431,6 +5443,7 @@ function getWeekStart(d) {
 }
 
 function saveState() {
+  if (syncReplacing) return;     // the account's progress has just been put in place and the app is about to reload with it
   // Keep the active language's bucket in step with the live fields. Boot reads
   // progress FROM the bucket, so anything saved without this is silently undone
   // by the next reload — completed passages and favourites vanish.
@@ -5869,8 +5882,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v212';
-const APP_VERSION = '0.14.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v213';
+const APP_VERSION = '0.15.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -14102,17 +14115,33 @@ let cloudSyncTimer = null;
 function initAccountSync() {
   const sb = getSupabase();
   if (!sb) return;
-  sb.auth.onAuthStateChange((event, session) => {
-    currentUser = session?.user || null;
-    renderAccountPanel();
+  // Supabase reports SIGNED_IN again every time the app opens or comes back to the front, so only a change of person counts
+  const setUser = (user, event) => {
+    const before = currentUser && currentUser.id;
+    currentUser = user || null;
+    const changed = (currentUser && currentUser.id) !== before;
+    if (changed || !document.querySelector('#account-panel > *')) renderAccountPanel();
+    if (!changed) return;
     if (communityVisible()) { renderCommunitySignIn(); renderCommunity(); }
-    if (event === 'SIGNED_IN') { handleSignedIn(); returnToCommunityAfterSignIn(); }
+    if (!currentUser) return;
+    setTimeout(syncNow, 0);                  // not inside the callback: Supabase holds its sign-in lock there
+    if (event === 'SIGNED_IN') returnToCommunityAfterSignIn();
+  };
+  sb.auth.onAuthStateChange((event, session) => setUser(session?.user, event));
+  sb.auth.getSession().then(({ data }) => { if (data?.session?.user) setUser(data.session.user); });
+  renderAccountPanel();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { if (cloudSyncTimer) syncNow(); }       // send what is waiting before the app sleeps
+    else if (Date.now() - syncLast > 20000) syncNow();                                  // another device may have saved meanwhile
   });
-  sb.auth.getSession().then(({ data }) => {
-    currentUser = data?.session?.user || null;
-    renderAccountPanel();
-    if (communityVisible()) { renderCommunitySignIn(); renderCommunity(); }
-  });
+  window.addEventListener('online', () => syncNow());
+  // Progress just placed here from the account is tidied as the app opens: that tidying is not new learning
+  try {
+    const m = JSON.parse(localStorage.getItem(SYNC_KEY));
+    if (m && m.placed) { saveState(); m.print = learningIn(localStorage.getItem('kriolu_state_v3')).print; delete m.placed; localStorage.setItem(SYNC_KEY, JSON.stringify(m)); }
+  } catch (e) {}
+  let msg = ''; try { msg = sessionStorage.getItem('kriolu_sync_msg') || ''; sessionStorage.removeItem('kriolu_sync_msg'); } catch (e) {}
+  if (msg) setTimeout(() => showToast(msg), 1800);
 }
 
 async function sendMagicLink(prefix) {
@@ -14168,6 +14197,7 @@ function returnToCommunityAfterSignIn() {
 async function signOutAccount() {
   const sb = getSupabase();
   if (!sb) return;
+  if (cloudSyncTimer) await syncNow();       // what was still waiting to be saved
   await sb.auth.signOut();
   currentUser = null;
   renderAccountPanel();
@@ -14178,83 +14208,218 @@ async function signOutAccount() {
 function renderAccountPanel() {
   const el = document.getElementById('account-panel');
   if (!el) return;
+  const av = document.getElementById('account-val');
   if (currentUser) {
-    const av = document.getElementById('account-val'); if (av) av.textContent = 'Signed in';
+    const paused = !!(syncMem() || {}).paused;
+    if (av) av.textContent = paused ? 'Choose' : 'Signed in';
     el.innerHTML = `
-      <div style="font-size:.82rem;color:var(--text)">Signed in as <b>${escapeHTML(currentUser.email)}</b></div>
-      <div style="font-size:.72rem;color:var(--muted);margin-top:2px" id="sync-status">Synced ✓</div>
-      <button class="due-btn" style="margin-top:8px;background:var(--card);color:var(--accent-text);border:1.5px solid var(--border)" onclick="signOutAccount()">Sign out</button>`;
+      <div style="font-size:.82rem;color:var(--text);overflow-wrap:anywhere">Signed in as <b>${escapeHTML(currentUser.email)}</b></div>
+      <div style="font-size:.8125rem;color:var(--muted);margin-top:2px;line-height:1.4" id="sync-status" role="status">${escapeHTML(paused ? SYNC_PAUSED : syncNote)}</div>
+      ${paused ? '<button type="button" class="acct-btn main" onclick="chooseSync()">Choose which to keep</button>' : ''}
+      <button type="button" class="acct-btn" onclick="signOutAccount()">Sign out</button>
+      <button type="button" class="acct-btn quiet" onclick="askDeleteAccount()">Delete my account</button>`;
   } else {
-    const av = document.getElementById('account-val'); if (av) av.textContent = 'Sign in';
+    if (av) av.textContent = 'Sign in';
     el.innerHTML = `
-      <input type="email" id="account-email-input" class="type-input" style="width:100%" placeholder="you@example.com" autocomplete="email" />
+      <input type="email" id="account-email-input" class="type-input" style="width:100%" placeholder="you@example.com" aria-label="Your email" autocomplete="email" />
       <button class="start-btn" style="margin-top:8px" id="account-send-btn" onclick="sendMagicLink()">Send sign-in email</button>
       <div id="account-message" style="display:none;font-size:.75rem;margin-top:6px;color:var(--muted)"></div>
       ${emailCodeRow('account')}`;
   }
 }
 
-// First sign-in on a device with an existing cloud row means two independent
-// progress histories exist — same all-or-nothing choice the manual Import
-// Backup flow already asks, rather than attempting a field-by-field merge
-// that could double-count XP or otherwise produce a state nothing wrote.
-async function handleSignedIn() {
-  const sb = getSupabase();
-  const { data, error } = await sb.from('user_progress').select('state, updated_at').eq('user_id', currentUser.id).maybeSingle();
-  if (error) return;
-  if (!data) {
-    await pushStateToCloud();
-    showToast('☁️ Progress backed up to your account');
-  } else {
-    showSyncConflictDialog(data.state, data.updated_at);
-  }
+// ── Cloud sync: one saved copy per account (user_progress), used from any number of devices ──
+// Each device remembers, in kriolu_sync, which version of the account's copy it last saw (its updated_at) and what its own
+// learning looked like then. It only ever writes over that version, so progress saved by another device since is never
+// lost: the write is refused and the two are compared.
+//   Nothing new learned here since then → the account's newer progress is put in place.
+//   Both sides have learned something   → the person chooses, once; until then nothing is written on either side.
+const SYNC_KEY = 'kriolu_sync', SYNC_PAUSED = 'Not saving to your account until you choose which progress to keep.';
+let syncRun = null, syncAgain = false, syncLast = 0, syncRetry = null, syncReplacing = false, syncOff = false, syncNote = 'Checking…';
+function syncMem() {
+  try { const m = JSON.parse(localStorage.getItem(SYNC_KEY)); return m && currentUser && m.uid === currentUser.id ? m : null; } catch (e) { return null; }
 }
-
-function showSyncConflictDialog(cloudStateJson, updatedAt) {
-  let cloud; try { cloud = parseJSONSafe(cloudStateJson); } catch (e) { cloud = {}; }
-  const overlay = document.createElement('div');
-  overlay.id = 'sync-conflict-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px';
-  overlay.innerHTML = `
-    <div style="background:var(--card);border-radius:var(--radius);padding:22px;max-width:360px;width:100%;box-shadow:var(--shadow-lg)">
-      <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.1rem;color:var(--accent-text)">Two versions of your progress</div>
-      <div style="font-size:.82rem;color:var(--muted);margin-top:8px;line-height:1.5">This device has progress, and your account already has different progress (last synced ${escapeHTML(new Date(updatedAt).toLocaleDateString())}). Pick which one to keep — the other will be replaced.</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
-        <button class="due-btn" onclick="resolveSyncConflict('device')">Keep this device — ${state.xp || 0} XP · ${state.streak || 0} day streak</button>
-        <button class="due-btn" style="background:var(--card);color:var(--accent-text);border:1.5px solid var(--border)" onclick="resolveSyncConflict('cloud')">Keep my account — ${cloud.xp || 0} XP · ${cloud.streak || 0} day streak</button>
-      </div>
-    </div>`;
-  document.body.appendChild(overlay);
-  window.__pendingCloudState = cloud;
+function keepSyncMem(m) { localStorage.setItem(SYNC_KEY, JSON.stringify({ uid: currentUser.id, ...m })); }
+function setSyncNote(text) { syncNote = text; const el = document.getElementById('sync-status'); if (el && !(syncMem() || {}).paused) el.textContent = text; }
+function syncHash(text) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36) + text.length.toString(36);
 }
-
-async function resolveSyncConflict(choice) {
-  document.getElementById('sync-conflict-overlay')?.remove();
-  if (choice === 'device') {
-    await pushStateToCloud();
-    showToast('☁️ This device’s progress is now saved to your account');
-  } else {
-    localStorage.setItem('kriolu_state_v3', JSON.stringify(window.__pendingCloudState || {}));
-    showToast('☁️ Restoring your account’s progress…');
-    setTimeout(() => location.reload(), 900);
-  }
+// What someone has learned, apart from settings, dates and the like that change by themselves. Null when unreadable.
+function learningIn(text) {
+  let s; try { s = parseJSONSafe(text); } catch (e) { s = null; }
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  const full = v => v && typeof v === 'object' && Object.keys(v).length > 0;
+  const books = { ...(s.langData && typeof s.langData === 'object' ? s.langData : {}) };
+  if (!Object.keys(books).length) books[s.lang || 'kriolu'] = s;
+  const kept = Object.keys(books).sort().map(l => { const b = books[l] || {}; return [l, ...['wordScores', 'lessonsFinished', 'favourites', 'grammarRead', 'storiesRead', 'checkpointsPassed', 'grammarSkillsDone', 'dialoguesDone', 'writingDone', 'shadowDone'].map(k => full(b[k]) || (typeof b[k] === 'number' && b[k]) ? b[k] : null)]; }).filter(b => b.slice(1).some(v => v !== null));
+  const lessons = kept.reduce((n, b) => n + Object.values(b[2] || {}).filter(p => p >= 80).length, 0);
+  const words = kept.reduce((n, b) => n + Object.values(b[1] || {}).filter(scoreIsMastered).length, 0);
+  const xp = Number(s.xp) || 0;
+  return { xp, lessons, words, empty: !xp && !kept.length, print: syncHash(JSON.stringify([s.userName || '', xp, s.chatMessages || 0, kept, full(s.missionsDone) ? s.missionsDone : null, full(s.myLines) ? s.myLines : null])) };
 }
-
 function scheduleCloudSync() {
-  if (!currentUser) return;
+  if (!currentUser || syncOff) return;
   clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(pushStateToCloud, 2000);
+  cloudSyncTimer = setTimeout(syncNow, 4000);
+}
+function syncNow() {
+  clearTimeout(cloudSyncTimer); cloudSyncTimer = null;
+  clearTimeout(syncRetry);
+  if (!currentUser || syncReplacing || syncOff) return Promise.resolve();
+  if (syncRun) { syncAgain = true; return syncRun; }
+  syncLast = Date.now();
+  syncRun = syncOnce().catch(() => {
+    setSyncNote('Could not reach your account. Will try again.');
+    syncRetry = setTimeout(syncNow, 60000);
+  }).finally(() => { syncRun = null; if (syncAgain) { syncAgain = false; scheduleCloudSync(); } });
+  return syncRun;
+}
+async function syncOnce() {
+  const uid = currentUser.id, mine = () => getSupabase().from('user_progress'), same = () => currentUser && currentUser.id === uid && !syncOff;
+  for (let turn = 0; turn < 4; turn++) {
+    const mem = syncMem();
+    if (mem && mem.paused) return;
+    const { data: row, error } = await mine().select('updated_at').eq('user_id', uid).maybeSingle();
+    if (error) throw error;
+    const here = localStorage.getItem('kriolu_state_v3');
+    if (!same() || !here) return;
+    if (!row) {                                                     // the account has no copy yet
+      if (!await writeCloud(here, null)) continue;
+      if (!mem) showToast('☁️ Progress saved to your account');
+      return;
+    }
+    if (mem && mem.at === row.updated_at) {                         // nobody else has saved since this device last did
+      if (mem.all === syncHash(here)) { setSyncNote('Saved to your account ✓'); return; }
+      if (await writeCloud(here, row.updated_at)) return;
+      continue;
+    }
+    const full = await mine().select('state, updated_at').eq('user_id', uid).maybeSingle();
+    if (full.error) throw full.error;
+    if (!same()) return;
+    if (!full.data) continue;
+    const theirs = learningIn(full.data.state), ours = learningIn(here);
+    if (!ours) return;
+    // Nothing learned over there that is not here too (another device may have saved only a setting or a new day)
+    if (theirs && (theirs.empty || theirs.print === ours.print || (mem && theirs.print === mem.print))) {
+      keepSyncMem({ at: full.data.updated_at, print: theirs.print, all: '' });
+      continue;
+    }
+    if (!syncSafe()) { syncRetry = setTimeout(syncNow, 5000); return; }        // not in the middle of a lesson
+    if (theirs && (ours.empty || (mem && mem.print === ours.print))) return useCloud(full.data, 'Your latest progress is here');
+    askSync(full.data);
+    return;
+  }
+  throw new Error('the account copy keeps changing');
+}
+// Saves this device's progress over the version of the account's copy it was compared with (null = there is none yet).
+// False when that is no longer the version there: another device was first, so nothing was written.
+async function writeCloud(text, over) {
+  const sb = getSupabase(), uid = currentUser.id, row = { state: text, updated_at: new Date().toISOString() };
+  const q = over === null ? sb.from('user_progress').insert({ user_id: uid, ...row }) : sb.from('user_progress').update(row).eq('user_id', uid).eq('updated_at', over);
+  const { data, error } = await q.select('updated_at');
+  if (error && error.code === '23505') return false;
+  if (error) throw error;
+  if (!data || !data.length) return false;
+  if (!currentUser || currentUser.id !== uid) return true;
+  keepSyncMem({ at: data[0].updated_at, print: (learningIn(text) || {}).print, all: syncHash(text) });
+  setSyncNote('Saved to your account ✓');
+  return true;
+}
+function syncSafe() {
+  const at = document.activeElement;
+  return !['exercise', 'study', 'sentencelab', 'results'].includes(currentScreen()) && !document.querySelector('.sheet-overlay,#onboard-overlay')
+    && !document.documentElement.classList.contains('splash-on') && !(at && /^(INPUT|TEXTAREA)$/.test(at.tagName) && at.value);
+}
+// Puts the account's progress on this device and starts the app again with it
+async function useCloud(row, msg) {
+  const before = localStorage.getItem('kriolu_state_v3'), clean = JSON.stringify(parseJSONSafe(row.state));
+  syncReplacing = true;            // from here on nothing may save the old progress over it
+  try {
+    localStorage.setItem('kriolu_state_v3', clean);
+    keepSyncMem({ at: row.updated_at, print: learningIn(clean).print, all: syncHash(clean), placed: true });
+  } catch (e) {                    // no room on the device: leave everything as it was
+    try { localStorage.setItem('kriolu_state_v3', before); } catch (e2) {}
+    syncReplacing = false;
+    setSyncNote('There is no room on this device for your account’s progress.');
+    return;
+  }
+  try { sessionStorage.setItem('kriolu_sync_msg', '☁️ ' + msg); } catch (e) {}
+  await Promise.race([writeAppBackup(), new Promise(ok => setTimeout(ok, 1500))]);
+  location.reload();
+}
+// Both sides have progress the other does not. Asked once: put off, or closed without an answer, it waits in Settings.
+function askSync(row) {
+  const theirs = learningIn(row.state), ours = learningIn(localStorage.getItem('kriolu_state_v3'));
+  keepSyncMem({ ...(syncMem() || {}), paused: true });
+  renderAccountPanel();
+  const line = x => `${x.xp.toLocaleString('en-US')} XP · ${x.lessons} lesson${x.lessons === 1 ? '' : 's'} done · ${x.words} word${x.words === 1 ? '' : 's'} mastered`;
+  const ov = openSheet('sync-sheet', 'Which progress do you want to keep?', `
+    <h2 class="acct-title">Which progress do you want to keep?</h2>
+    <p class="acct-text">This device and your account both have progress the other doesn’t. The one you don’t keep is replaced and can’t be brought back.</p>
+    <button type="button" class="acct-pick" data-keep="device"><b>This device</b><span>${line(ours)}</span></button>
+    ${theirs ? `<button type="button" class="acct-pick" data-keep="account"><b>My account</b><span>${line(theirs)}</span><span>Last saved ${escapeHTML(new Date(row.updated_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }))}</span></button>`
+      : '<p class="acct-text">The copy in your account can’t be read, so only this device’s progress can be kept.</p>'}
+    <button type="button" class="acct-btn quiet" data-keep="later">Decide later</button>`);
+  ov.querySelectorAll('[data-keep]').forEach(b => b.addEventListener('click', () => answerSync(b.dataset.keep, row, ov)));
+}
+async function answerSync(keep, row, ov) {
+  if (keep === 'later') { closeSheet(ov); showToast('You can choose any time in Settings, under Account'); return; }
+  if (ov.dataset.busy) return;
+  ov.dataset.busy = '1';
+  try {
+    if (keep === 'account') { closeSheet(ov); await useCloud(row, 'Your account’s progress is on this device now'); return; }
+    const saved = await writeCloud(localStorage.getItem('kriolu_state_v3'), row.updated_at);
+    closeSheet(ov);
+    if (saved) { renderAccountPanel(); showToast('☁️ This device’s progress is saved to your account'); return; }
+    showToast('Your account has changed since. Please choose again.');       // a third device saved while the question was open
+    setTimeout(chooseSync, 400);
+  } catch (e) { delete ov.dataset.busy; showToast('Could not reach your account. Nothing was changed.'); }
+}
+async function chooseSync() {
+  if (!currentUser) return;
+  try {
+    const { data, error } = await getSupabase().from('user_progress').select('state, updated_at').eq('user_id', currentUser.id).maybeSingle();
+    if (error) throw error;
+    if (data) { askSync(data); return; }
+    localStorage.removeItem(SYNC_KEY); renderAccountPanel(); syncNow();
+  } catch (e) { showToast('Could not reach your account. Please try again.'); }
 }
 
-async function pushStateToCloud() {
+// ── Deleting the account ── done by the site's server (netlify/functions/delete-account.mjs), for the signed-in person only
+function askDeleteAccount() {
   if (!currentUser) return;
-  const sb = getSupabase();
-  const payload = localStorage.getItem('kriolu_state_v3');
-  if (!sb || !payload) return;
-  const statusEl = document.getElementById('sync-status');
-  const { error } = await sb.from('user_progress')
-    .upsert({ user_id: currentUser.id, state: payload, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-  if (statusEl) statusEl.textContent = error ? '⚠️ Sync failed — will retry' : 'Synced ✓';
+  const ov = openSheet('delete-account-sheet', 'Delete my account', `
+    <h2 class="acct-title">Delete your account?</h2>
+    <p class="acct-text">This deletes, for good:</p>
+    <ul class="acct-text"><li>your account and email address</li><li>the progress saved in your account</li><li>community posts, replies and likes you made while signed in, and any replies to those posts</li></ul>
+    <p class="acct-text">Your progress on this device stays. Posts made while signed out stay too: you can delete those in Community.</p>
+    <button type="button" class="acct-btn danger" id="delete-account-btn">Delete my account</button>
+    <button type="button" class="acct-btn" id="keep-account-btn">Keep my account</button>
+    <div class="acct-text" id="delete-account-msg" role="status"></div>`);
+  ov.querySelector('#keep-account-btn').addEventListener('click', () => closeSheet(ov));
+  ov.querySelector('#delete-account-btn').addEventListener('click', e => deleteAccount(ov, e.currentTarget));
+}
+async function deleteAccount(ov, btn) {
+  const sb = getSupabase(), msg = ov.querySelector('#delete-account-msg');
+  btn.disabled = true; btn.textContent = 'Deleting…'; msg.textContent = '';
+  syncOff = true;                                       // nothing may be saved to the account while it is being deleted
+  try {
+    if (syncRun) await syncRun;
+    const { data } = await sb.auth.getSession(), token = data?.session?.access_token;
+    const res = token ? await fetch(apiUrl('/api/delete-account'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ confirm: 'delete my account' }) }) : { status: 401 };
+    if (!res.ok) throw new Error(res.status === 401 ? 'Please sign out, sign in again and try once more.' : 'The account could not be deleted right now. Please try again later.');
+    localStorage.removeItem(SYNC_KEY);
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+    currentUser = null;
+    closeSheet(ov); renderAccountPanel();
+    if (communityVisible()) { renderCommunitySignIn(); renderCommunity(); }
+    showToast('Your account is deleted. Your progress stays on this device.');
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Delete my account';
+    msg.textContent = /^(Please|The account)/.test(e.message) ? e.message : 'Could not reach the site. Check your connection and try again.';
+  } finally { syncOff = false; }
 }
 
 const COMMUNITY_AVATAR_COLORS = ['#0A4D68','#C2451A','#12796F','#8A5A0B','#5B3E96','#1B6B93'];

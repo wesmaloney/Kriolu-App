@@ -24,7 +24,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export const env = (k) => (typeof Netlify !== 'undefined' ? Netlify.env.get(k) : process.env[k]);
 
 export const SITE_URL = () => (env('URL') || 'https://aesthetic-centaur-b6af6f.netlify.app').replace(/\/$/, '');
-const SB_URL = () => (env('SUPABASE_URL') || 'https://icnbwjbcpjonzbuyhqvm.supabase.co').replace(/\/$/, '');
+export const SB_URL = () => (env('SUPABASE_URL') || 'https://icnbwjbcpjonzbuyhqvm.supabase.co').replace(/\/$/, '');
 export const dbConfigured = () => !!env('SUPABASE_SERVICE_ROLE_KEY');
 
 // ── The database (PostgREST), with the service key ─────────────────────────
