@@ -7085,7 +7085,7 @@ function goBackOr(id) {
 function getGreeting() {
   const h = new Date().getHours(), pt = isPT();   // the Portuguese course greets in Portuguese
   if (h < 12) return pt ? 'Bom dia' : 'Bon dia';
-  if (h < 18) return pt ? 'Boa tarde' : 'Bon tarde';
+  if (h < 18) return pt ? 'Boa tarde' : 'Bon tardi';
   return pt ? 'Boa noite' : 'Bon noti';
 }
 
@@ -11250,7 +11250,7 @@ function antonioReact(success, statusEl) {
     setTimeout(() => { const el = antonioEl(); if (el && el.classList.contains('happy')) antonioSetState('idle'); }, 1900);
   } else {
     antonioSetState('idle');
-    if (statusEl) statusEl.textContent = isPT() ? 'Não faz mal, tenta outra vez! 💪' : 'Ka faz mal — tenta otu bes! 💪';
+    if (statusEl) statusEl.textContent = isPT() ? 'Não faz mal, tenta outra vez! 💪' : 'Ka fazi mal — tenta otu bes! 💪';
   }
 }
 
@@ -16140,7 +16140,7 @@ The learner was given this task: "${currentWritingPrompt.task}"
 They wrote a response in ${aiLang().name}. Give feedback in this exact structure using simple English:
 1. Start with genuine encouragement (1 sentence).
 2. "✅ What's good:" — name 1-2 specific things they did well.
-3. "📝 Corrections:" — list any errors as "you wrote X → better: Y (brief reason)". If there are no errors, say so warmly. Focus on grammar like ${isPT() ? 'ser/estar, verb endings and tenses, gender and number agreement, articles, contractions (no, na, do, da, ao), the place of pronouns (chamo-me), word order' : 'e/sta, ta/dja/ka, word order'}, and prepositions.
+3. "📝 Corrections:" — list any errors as "you wrote X → better: Y (brief reason)". If there are no errors, say so warmly. Focus on grammar like ${isPT() ? 'ser/estar, verb endings and tenses, gender and number agreement, articles, contractions (no, na, do, da, ao), the place of pronouns (chamo-me), word order' : 'é/sta, ta/dja/ka, word order'}, and prepositions.
 4. "✨ A natural version:" — give one clean, natural ${aiLang().name} version of what they were trying to say.
 Keep it concise, kind, and constructive. Do not be harsh.${aiLang().writing(text)}
 IF this task is marked C1, ALSO assess it as an extended argument rather than as isolated sentences. Add these sections before the natural version:
