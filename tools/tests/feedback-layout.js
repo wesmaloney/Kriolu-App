@@ -24,7 +24,7 @@ for(const w of [390,360])for(const dark of [false,true])for(const size of ['1rem
     else if(c==='fillAlmost'){const f=V.find(([l,v])=>/^\p{L}{7,9}$/u.test(v.k)&&findBlank(v.ex||'',v.k));go('fillBlank',f[0],f[1]);const a=state.fillAnswer;type(a.slice(0,-2)+'w'+a.slice(-1));submitFill();}
     else if(c==='structure'){const s=V.find(([l,v])=>{try{return !!(v.ex&&structureTopics().length&&structureTopics().some(x=>x.test(v.ex)))&&v.ex.split(' ').length>=4}catch(e){return false}});go('structureDrill',s[0],s[1]);const bt=[...document.querySelectorAll('.choice-btn')].find(x=>x.dataset.t);if(!bt)return{skip:1};const d=state.session.questions[0].drill;[...document.querySelectorAll('.choice-btn')].find(x=>x.dataset.t!==d.answer).click();}
     else if(c==='listenWrong'){go('listening',word[0],word[1]);[...document.querySelectorAll('.choice-btn')].find(x=>/false/.test(x.getAttribute('onclick'))).click();}
-    await new Promise(r=>setTimeout(r,450));
+    await new Promise(r=>setTimeout(r,450));await Promise.race([Promise.all(document.getAnimations().filter(a=>a.effect&&a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))),new Promise(r=>setTimeout(r,4000))]);
     const sh=document.querySelector('.fb-sheet');if(!sh)return{none:1,html:document.getElementById('feedback-area')?.innerHTML.slice(0,200)};
     const R=x=>x&&x.getBoundingClientRect(),bar=R(sh.querySelector('.feedback-bar')),btn=R(sh.querySelector('.next-btn')),box=sh.querySelector('.marker-key,.about-card,.skill-why'),B=R(box);
     const over=(a,b)=>a&&b&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
