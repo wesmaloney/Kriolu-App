@@ -1023,7 +1023,7 @@
     .song-focus{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
     .song-focus .sf-label{font-size:.7rem;font-weight:800;color:var(--muted)}
     .sf-chip{background:rgba(10,77,104,.10);border:1px solid var(--border);color:var(--ocean);font-family:'Nunito',sans-serif;
-      font-size:.7rem;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:transform .15s}
+      font-size:.75rem;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:transform .15s}
     .sf-chip:active{transform:scale(.95)}
     [data-theme="dark"] .sf-chip{color:var(--sky);background:rgba(140,195,214,.12);border-color:rgba(140,195,214,.22)}
     .verb-tap{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
@@ -3050,6 +3050,53 @@
     html[data-theme="dark"] .level-A1{background:#1E5A42;color:#C6F7DF}
     html[data-theme="dark"] #screen-community [style*="--grad-sun"] div{opacity:1 !important}
     html[data-theme="dark"] #screen-community [style*="--grad-sun"] button{background:#FFFFFF !important;color:#7E2C18 !important}
+    /* ── WRAPPING ── Reading text keeps at least 60% of the screen; a control that would squeeze it goes beside the title, not the text */
+    .set-card .setting-row:has(.setting-sub:not(:empty)){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:10px 14px}
+    .set-card .setting-row:has(.setting-sub:not(:empty)) > .set-text{display:contents}
+    .set-card .setting-row > .set-text .setting-sub{grid-column:2 / -1;grid-row:2;margin:0}
+    .set-card .setting-row:not(:has(> .set-ic)) > .set-text .setting-label{grid-column:1 / 3}.set-card .setting-row:not(:has(> .set-ic)) > .set-text .setting-sub{grid-column:1 / -1}
+    .set-card .setting-row:has(.setting-sub:not(:empty)) :is(select,.voice-select){max-width:44vw}
+    .achievements-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+    .ach-card{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-content:center;align-items:center;padding:12px 14px;text-align:left}
+    .ach-card .ach-icon{grid-row:1 / span 3;margin:0;font-size:1.9rem}.ach-card.locked .ach-icon{grid-row:1 / span 2}.ach-card .ach-icon :is(.medal,.art){width:64px;height:64px}
+    .ach-card .ach-name{align-self:end;margin:0 0 2px;font-size:1rem}.ach-card .ach-desc{align-self:start;font-size:.875rem;line-height:1.4}.ach-card .ach-earned-label{grid-column:2;margin-top:4px}
+    .pc-long b{font-size:.9375rem;line-height:1.25}
+    @media (max-width:389px){.pc-long b{font-size:.875rem}.pc-pic{width:34px;height:34px;border-radius:10px}.phrase-cat-header{gap:10px;padding:12px}}
+    .note-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 14px;margin-bottom:14px;background:var(--bg);border:1px solid var(--border);border-radius:14px}
+    .nr-title{font-weight:700;font-size:.9375rem;grid-row:1}.nr-sub{grid-column:1 / -1;font-size:.8125rem;line-height:1.45;color:var(--muted)}.note-row .toggle-switch{grid-row:1;grid-column:2}
+    .music-lesson-cta{flex-wrap:wrap}
+    .music-head{flex-wrap:wrap}.music-head > div:nth-child(2){flex:1 1 9em !important}
+    @media (max-width:389px){.daily-card.path-card .d-top{gap:10px}.daily-card.path-card .d-scene{width:52px;height:52px;border-radius:15px}}
+    /* ── Bottom bar: every tab shows its name ── */
+    #bottom-nav .bottom-nav-btn,#bottom-nav .bottom-nav-btn.active{flex:1 1 0;flex-direction:column;gap:3px;min-width:0;height:52px;min-height:52px;padding:0 2px}
+    #bottom-nav .bnav-label{display:block;font-size:.75rem !important;line-height:1;white-space:nowrap}
+    #bottom-nav .bottom-nav-btn.active .bnav-label{font-weight:900}
+    #bottom-nav .bnav-pill{height:52px;margin-top:-26px}
+    /* ── One back button ── */
+    .back-btn,[data-theme="dark"] .back-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:none;border-radius:14px;background:var(--sand);color:var(--text);box-shadow:none}
+    .back-btn .ic{width:20px;height:20px}
+    .screen > .back-btn,.back-btn[style*="margin-bottom"]{margin-bottom:12px}
+    /* ── Drawn icons ── */
+    .di{display:inline-flex;vertical-align:-.18em}.di .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .mic-btn .di .ic{width:20px;height:20px}
+    .lang-dot{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;padding:.2em .35em;border-radius:.5em;background:color-mix(in srgb,currentColor 14%,transparent);font-size:.75rem;font-weight:800;line-height:1;vertical-align:.1em}
+    .ai-ic{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--sand);color:var(--accent-text);font-size:1.0625rem}
+    /* ── Welcome ── */
+    #onboard-overlay #onboard-continue,html[data-theme="dark"] #onboard-overlay #onboard-continue{background:#B8482F !important;color:#FFFFFF !important;box-shadow:0 4px 0 #7E3321 !important}
+    /* ── Lesson plan ── */
+    .roadmap-cta{position:fixed;left:50%;bottom:0;z-index:20;width:100%;max-width:780px;margin-left:calc(min(100vw,780px) / -2);padding:18px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 72%,transparent)}
+    #sentencelab-content:has(.roadmap-cta){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    #sentencelab-content > .roadmap-cta{animation:kFade .3s ease both !important}
+    .ladder-card > summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:-8px 0;list-style:none;cursor:pointer;font-size:.875rem;color:var(--text)}
+    .ladder-card > summary::-webkit-details-marker{display:none}.ladder-card > summary .ic{width:18px;height:18px;transition:transform .2s}.ladder-card[open] > summary .ic{transform:rotate(90deg)}
+    .ladder-card[open] > .ladder-bar{margin-top:14px}
+    /* ── Language tracks ── */
+    .track-pair{display:flex;gap:28px;margin-top:8px}.track-pair b{display:block;font:600 1.4rem/1.2 'Outfit','Nunito',sans-serif;color:var(--accent-text)}.track-pair span{font-size:.8125rem;color:var(--muted)}
+    .track-card-sub{font-size:.875rem}
+    /* ── Tutor settings: the dialect name is never cut ── */
+    .chat-tools-row{flex-wrap:wrap}.set-card .setting-row select:not(#_){max-width:52vw}.set-card .setting-row > .set-text + select:not(#_){field-sizing:content}.set-card .setting-row:has(> .set-text + select):not(:has(.setting-sub:not(:empty))){flex-wrap:wrap}.set-card .setting-row > .set-text:has(+ select){flex:1 1 34%}.set-card .setting-row > .set-text + select{margin-left:auto}.chat-tools-row .difficulty-dial{flex:1 1 100%;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}.chat-tools-row .difficulty-dial select{max-width:none;flex:0 1 auto}
+    /* ── Nothing smaller than 12 px ── */
+    .study-ex-label,.anat-order,.readtab-btn,.verb-chip,.translate-label,.story-rate-chip,.dlg-speaker,.level-chip,.music-tag,.artist-sp,.music-more,.checkpoint-topics-label,.wotd-pron{font-size:.75rem !important}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js" integrity="sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+" crossorigin="anonymous"></script>
 </head>
@@ -3073,7 +3120,7 @@
   <button class="bottom-nav-btn active" data-tab="home" onclick="showMainTab('home')" aria-label="Home"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg></span><span class="bnav-label" aria-hidden="true">Home</span></button>
   <button class="bottom-nav-btn" data-tab="learn" onclick="showMainTab('learn')" aria-label="Learn"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2zM22 4h-7a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg></span><span class="bnav-label" aria-hidden="true">Learn</span></button>
   <button class="bottom-nav-btn" data-tab="talk" onclick="showMainTab('talk')" aria-label="Talk"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg></span><span class="bnav-label" aria-hidden="true">Talk</span></button>
-  <button class="bottom-nav-btn" data-tab="words" onclick="showMainTab('words')" aria-label="Words"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 9h8M8 13h6"/></svg></span><span class="bnav-label" aria-hidden="true">Words</span></button>
+  <button class="bottom-nav-btn" data-tab="words" onclick="showMainTab('words')" aria-label="Words"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 18 7.500 6l5 12M4.300 14h6.400M21 10.500V18M21 14.250a3.250 3.750 0 1 1-6.500 0 3.250 3.750 0 0 1 6.500 0z"/></svg></span><span class="bnav-label" aria-hidden="true">Words</span></button>
   <button class="bottom-nav-btn" data-tab="me" onclick="showMainTab('me')" aria-label="Me"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg></span><span class="bnav-label" aria-hidden="true">Me</span></button>
 </nav>
 
@@ -3249,7 +3296,7 @@
       </div>
       <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;text-align:center">
       <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;color:var(--accent-text);font-size:calc(var(--fs, 1rem) * 1.7)">sodadi</div>
-      <div style="font-weight:800;letter-spacing:.05em;color:var(--coral);margin-top:6px;font-size:calc(var(--fs, 1rem) * .68)">/so·DA·di/</div>
+      <div style="font-weight:800;letter-spacing:.05em;color:var(--coral);margin-top:6px;font-size:calc(var(--fs, 1rem) * .8)">/so·DA·di/</div>
       <div style="font-weight:700;margin-top:12px;font-size:calc(var(--fs, 1rem) * .9)">a deep longing for someone absent</div>
       <div style="font-style:italic;color:var(--muted);margin-top:8px;font-size:calc(var(--fs, 1rem) * .78)">N ten sodadi di nha mai.</div>
     </div></div></details>
@@ -3429,7 +3476,7 @@
 
     <div class="translate-card">
       <div class="translate-label" id="input-label">Kriolu</div>
-      <textarea class="translate-input" id="translate-input" rows="3" placeholder="Type or tap 🎤 to speak…"></textarea>
+      <textarea class="translate-input" id="translate-input" rows="3" placeholder="Type or tap the microphone to speak…"></textarea>
       <div class="translate-controls">
         <button class="mic-btn" id="trans-mic-btn" onclick="toggleTransMic()" title="Speak">🎤</button>
         <button class="trans-btn" id="translate-btn" onclick="doTranslate()">Translate →</button>
@@ -3440,9 +3487,9 @@
     <div class="translate-card" id="translate-result-card" style="display:none">
       <div class="translate-label" id="output-label">English</div>
       <div class="translate-output" id="translate-output"></div>
-      <div id="translate-variant" style="display:none;font-size:.72rem;color:var(--ocean-2);margin-top:6px"></div>
+      <div id="translate-variant" style="display:none;font-size:.75rem;color:var(--ocean-2);margin-top:6px"></div>
       <div class="translate-note" id="translate-note"></div>
-      <div id="translate-cache-note" style="font-size:.72rem;color:var(--muted);margin-top:6px"></div>
+      <div id="translate-cache-note" style="font-size:.75rem;color:var(--muted);margin-top:6px"></div>
       <div class="translate-controls">
         <button class="mic-btn" id="trans-speak-btn" onclick="speakTranslation()" title="Listen">🔊</button>
         <button class="mic-btn" onclick="copyTranslation()" title="Copy">📋</button>
@@ -3458,7 +3505,7 @@
 
   <!-- ACHIEVEMENTS -->
   <div id="screen-achievements" class="screen">
-    <button class="back-btn" style="margin-bottom:10px" onclick="exitExercise()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="exitExercise()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 class="section-heading">Achievements</h2>
     <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px">Earn badges by completing challenges</p>
     <div class="achievements-grid" id="achievements-grid"></div>
@@ -3505,7 +3552,7 @@
         </select>
         <button class="start-btn" style="margin:0" onclick="postCommunityMessage()">Post</button>
       </div>
-      <div id="community-compose-name" style="font-size:.72rem;color:var(--muted);margin-top:6px"></div>
+      <div id="community-compose-name" style="font-size:.75rem;color:var(--muted);margin-top:6px"></div>
       <div id="community-compose-error" style="display:none;color:var(--wrong);font-size:.75rem;margin-top:6px"></div>
     </div>
     <div id="community-content"></div>
@@ -3513,48 +3560,44 @@
 
   <!-- LANGUAGE TRACK -->
   <div id="screen-track" class="screen">
-    <button class="back-btn" style="margin-bottom:10px" onclick="showScreen('home')">←</button>
+    <button class="back-btn" aria-label="Back" onclick="showScreen('home')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 class="section-heading">Which language today?</h2>
     <p style="font-size:.85rem;color:var(--muted);line-height:1.5;margin-bottom:16px">Cabo Verde runs on both. Kriolu is what people speak; Portuguese is what school, paperwork and the news are written in.</p>
     <div id="track-cards"></div>
-    <div style="display:flex;align-items:center;gap:14px;margin-top:14px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow)">
-      <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.85rem">Show both in the preview below</div><div style="font-size:.72rem;color:var(--muted);line-height:1.45;margin-top:2px">Adds a Portuguese line to the preview card here. (This app teaches one active course at a time — it doesn't yet add a Portuguese line under every word screen-wide.)</div></div>
-      <label class="toggle-switch"><input type="checkbox" id="track-both-toggle" aria-label="Show both languages in the preview" onchange="renderLanguageTrack()"><span class="toggle-slider"></span></label>
-    </div>
     <div id="track-preview" class="grammar-detail-card" style="margin-top:12px"></div>
   </div>
 
   <!-- AI TUTOR SETUP -->
   <div id="screen-ai" class="screen">
-    <button class="back-btn" style="margin-bottom:10px" onclick="showScreen('home')">←</button>
+    <button class="back-btn" aria-label="Back" onclick="showScreen('home')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 class="section-heading">AI tutor setup</h2>
     <div id="ai-status-card" style="border-radius:16px;padding:14px 16px;margin-bottom:16px"></div>
     <div id="ai-listen-card" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)"></div>
     <div class="checkpoint-topics-label" style="margin-bottom:8px">What the AI powers</div>
     <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:2px 16px;box-shadow:var(--shadow);margin-bottom:16px">
-      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)"><div style="font-size:17px">💬</div><div><div style="font-weight:700;font-size:.85rem">Conversation with your tutor</div><div style="font-size:.7rem;color:var(--muted);margin-top:1px">Sôr António, in Kriolu and Portuguese</div></div></div>
-      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)"><div style="font-size:17px">✍️</div><div><div style="font-weight:700;font-size:.85rem">Writing feedback</div><div style="font-size:.7rem;color:var(--muted);margin-top:1px">Gentle corrections on what you write</div></div></div>
-      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)"><div style="font-size:17px">🔊</div><div><div style="font-weight:700;font-size:.85rem">Natural voice</div><div style="font-size:.7rem;color:var(--muted);margin-top:1px">Falls back to your device voice offline</div></div></div>
-      <div style="display:flex;align-items:center;gap:12px;padding:13px 0"><div style="font-size:17px">🧠</div><div><div style="font-weight:700;font-size:.85rem">Tutor memory</div><div style="font-size:.7rem;color:var(--muted);margin-top:1px">Remembers what you struggle with</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)"><div class="ai-ic">💬</div><div><div style="font-weight:700;font-size:.85rem">Conversation with your tutor</div><div style="font-size:.8125rem;color:var(--muted);margin-top:1px">Sôr António, in Kriolu and Portuguese</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)"><div class="ai-ic">✍️</div><div><div style="font-weight:700;font-size:.85rem">Writing feedback</div><div style="font-size:.8125rem;color:var(--muted);margin-top:1px">Gentle corrections on what you write</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)"><div class="ai-ic">🔊</div><div><div style="font-weight:700;font-size:.85rem">Natural voice</div><div style="font-size:.8125rem;color:var(--muted);margin-top:1px">Falls back to your device voice offline</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 0"><div class="ai-ic">🧠</div><div><div style="font-weight:700;font-size:.85rem">Tutor memory</div><div style="font-size:.8125rem;color:var(--muted);margin-top:1px">Remembers what you struggle with</div></div></div>
     </div>
     <div class="checkpoint-topics-label own-key-section" style="margin-bottom:8px">Your own API key · optional</div>
     <div class="own-key-section" style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px">
-      <div style="font-size:.78rem;line-height:1.55">Leave this blank and the app uses the shared connection. Add your own key for higher limits — it is stored on this device only and never sent anywhere but the model.</div>
+      <div style="font-size:.875rem;line-height:1.55">Leave this blank and the app uses the shared connection. Add your own key for higher limits — it is stored on this device only and never sent anywhere but the model.</div>
       <div style="display:flex;align-items:center;gap:9px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:12px">
         <input type="password" id="ai-setup-key-input" style="flex:1;border:none;outline:none;background:transparent;font:600 .8rem/1 ui-monospace,Menlo,monospace;color:var(--text)" placeholder="sk-ant-..." />
-        <span onclick="toggleAiKeyVisibility(this)" style="font:800 .68rem/1 'Nunito',sans-serif;color:var(--ocean-2);cursor:pointer;flex-shrink:0">SHOW</span>
+        <span onclick="toggleAiKeyVisibility(this)" style="font:800 .75rem/1 'Nunito',sans-serif;color:var(--ocean-2);cursor:pointer;flex-shrink:0">SHOW</span>
       </div>
       <div style="display:flex;gap:9px;margin-top:11px">
         <button style="flex:1;background:var(--ocean-fill,var(--ocean));color:#fff;border:none;border-radius:12px;padding:13px;font:800 .78rem/1 'Nunito',sans-serif;cursor:pointer" onclick="saveApiKeyFromAiSetup()">Save key</button>
         <button style="flex:none;background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:12px;padding:13px 16px;font:800 .78rem/1 'Nunito',sans-serif;cursor:pointer" onclick="clearApiKeyFromAiSetup()">Clear</button>
       </div>
     </div>
-    <div id="ai-server-note" style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px;font-size:.78rem;line-height:1.55"></div>
+    <div id="ai-server-note" style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px;font-size:.875rem;line-height:1.55"></div>
     <div style="display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)">
-      <div style="font-size:1.1rem">📡</div>
-      <div style="font-size:.75rem;color:var(--muted);line-height:1.5">Lessons, review and the phrasebook all run without a connection — only the tutor chat, translate and writing feedback need one.</div>
+      <div class="ai-ic">📡</div>
+      <div style="font-size:.8125rem;color:var(--muted);line-height:1.5">Lessons, review and the phrasebook all run without a connection — only the tutor chat, translate and writing feedback need one.</div>
     </div>
-    <div style="text-align:center;font-size:.68rem;color:var(--muted);margin-top:16px;line-height:1.6">Nothing you write is used for training.<br>Clearing the key stops all AI features immediately.</div>
+    <div style="text-align:center;font-size:.8125rem;color:var(--muted);margin-top:16px;line-height:1.6">Nothing you write is used for training.<br>Clearing the key stops all AI features immediately.</div>
   </div>
 
   <!-- CONVERSATION -->
@@ -4771,16 +4814,10 @@ function renderLanguageTrack() {
     trackCard('kriolu', 'Kriolu', 'Cape Verdean Creole · Santiago &amp; S. Vicente', 'track-card-kr') +
     trackCard('portuguese', 'Português', 'European Portuguese · the written language of the islands', 'track-card-pt');
 
-  const both = document.getElementById('track-both-toggle')?.checked;
   const preview = document.getElementById('track-preview');
-  if (preview) {
-    preview.innerHTML = `
-      <div class="checkpoint-topics-label">Preview</div>
-      <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.4rem;color:var(--accent-text);margin-top:8px">sodadi</div>
-      <div style="font-size:.85rem;margin-top:6px">a deep longing for someone absent</div>
-      ${both ? `<div style="font-size:.85rem;color:var(--ocean-2);margin-top:3px">saudade · <span style="color:var(--muted)">substantivo feminino</span></div>` : ''}
-    `;
-  }
+  if (preview) preview.innerHTML = `<div class="checkpoint-topics-label">One feeling, two languages</div>
+    <div class="track-pair"><div><b lang="kea">sodadi</b><span>Kriolu</span></div><div><b lang="pt">saudade</b><span>Português</span></div></div>
+    <div style="font-size:.85rem;margin-top:8px">A deep longing for someone absent</div>`;
 }
 // Rebuild progress that is DERIVED from word scores, against the active language's
 // content. Must run after pointContentAt(), never before.
@@ -4934,9 +4971,9 @@ fruit:'🍊 🥭 🍓 🍍 🥦 🥕 🍄 🍌 🍈 🍑 🍉 🥥 🍎 🌽',
 home:'🏠 🛋️ 🧹 📦 🔑 🪑 🔌 🧴 🔒 🏡 🚪 🛏 🛏️ 🛌 🧺 🪣 🗃️ 🛁 🧼 🧻 🛖 🪞 🚿 🗑️ 🔐 🏚️ 🏘️ 🏘',
 family:'👨‍👩‍👧 👵 🧸 🤰 👶 👴 👩 🧒 🍼 👨‍👩‍👧‍👦 🧓 👣 🫂 👥 🫱 💑 👰 💍 🙋 🧔🏾 👑',
 talk:'💬 🗣️ 🤝 👋 ❓ 🗨️ 🎤 📞 ☎️ 🙌 🤫 🤟 😎 🎩 🛎️ 🤲 📣 ✊ 🫵 🚫 😗 🤏',
-lang:'🔤 🏷️ 🔠 🅰️ 🅱️ ✂️ ✂ 🔗 🎚️ 🧮 ➕ 💯 🔁 🔄 ⏱️ ⏪ ⏩ 🗺️ 🖐️ 👅 👃 👂 👁️ 🙆 🦴 🧍 🦶 🤚',
+lang:'🔤 🏷️ 🔠 🅰️ 🅱️ ✂️ ✂ 🔗 🎚️ 🧮 ➕ 💯 🔁 🔄 🖐️ 👅 👃 👂 👁️ 🙆 🦴 🧍 🦶 🤚',
 book:'📖 📚 🎓 📜 🏫 🎒 🌟 🗝️ 📗 📘 📕 📓 🍀 🐉 🧙 🐺 💥',
-time:'📅 ⏰ 🕰️ 🕐 ⏳ 📆 🗓️ ⌚ 🌅 😴',
+time:'⏱️ ⏪ ⏩ 📅 ⏰ 🕰️ 🕐 ⏳ 📆 🗓️ ⌚ 🌅 😴',
 numbers:'🔢 📐 📏 📊 📈 📉 🔷 🟦 🔵 🔴 🟤 ⭕',
 health:'🏥 🩺 💊 🦷 💉 🤒 🤧 🩹 ⚕️ 🧘 💆 💈 💇 💇‍♀️ 👓 ♿ 🦯 🚨 🆘 🚒 🧬 💄 🪮',
 sport:'⚽ 🤸 🏊 🏅 🥋 🛹 🏋️ ⛳ 🏉 🏹 🎾 🤾 🏀 ⛷️ 🪂 🏟️ 🏃 🏃‍♂️ 🚴 🤿 🥾 🛝',
@@ -4952,7 +4989,7 @@ farm:'🌾 🐐 🐓 🐄 🚜 🐴 🐷 🐂 ⛰ 🌬 🐝',
 animal:'🐕 🐦 🐾 🦁 🦎 🕊️ 🦉 🦅 🐶 🐱 🐈 🐞 🦔 🐛 🐆 🐼 🦘 🐜 🦡 🦝 🐕‍🦺 🐸 🦜 🙈',
 sea:'🐟 🌊 🎣 🐋 🐠 🐚 🐡 🦞 🐢 🦀 🐬 🪸',
 boat:'⛵ ⚓ ⛴ 🚢 🚣',
-travel:'✈️ 🧳 🧭 🛂 🛃 🏨 🛫 🛬 🎫 🌍 📍',
+travel:'🗺️ ✈️ 🧳 🧭 🛂 🛃 🏨 🛫 🛬 🎫 🌍 📍',
 transport:'🚲 🚗 🚌 🚐 🚚 🚕 🚇 🚙 🚘 🚆 🚂 🚡 🛴 🛵 🏍️ 🏍 🚏 🚋 🚔 🚁',
 island:'🏝️ 🏝 🏖️ 🏔️ ⛰️ 🗻 🇵🇹 🌇 🌆',
 city:'🏙️ 🏪 🏢 🏬 🏛️',
@@ -5071,6 +5108,42 @@ const IC = {
 };
 // Sôr António's painted poses (img/poses) and the pictures for screens with nothing on them yet (img/empty)
 const pose = (name, cls) => `<img class="pose${cls ? ' ' + cls : ''}" src="img/poses/${name}.webp" alt="" width="400" height="400" decoding="async">`;
+// ── DRAWN ICONS ── On these screens the small emoji are swapped for the app's own line icons as text is drawn,
+// so a button whose label changes (mic → listening) keeps the same style. Flags become the course's two letters.
+const DRAWN = {
+  '🔊': 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11', '🎤': 'M12 15a3.500 3.500 0 0 0 3.500-3.500v-5a3.500 3.500 0 0 0-7 0v5A3.500 3.500 0 0 0 12 15zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3', '👂': 'M7 9.500a5 5 0 0 1 10 0c0 3-2.500 3.700-3.200 5.800-.6 2-1.600 4.700-4 4.700A2.800 2.800 0 0 1 7 17.200M10 9.800a2 2 0 0 1 4 0',
+  '⏳': 'M7 3h10M7 21h10M8 3v3.500L12 12l4-5.500V3M8 21v-3.500L12 12l4 5.500V21', '🗑️': 'M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5', '📋': 'M9 4h6v3H9zM9 5.500H6V21h12V5.500h-3', '🤍': 'M12 20.500S4.500 16 3 11.500C2 8 4 5 7.200 5c2 0 3.700 1.100 4.800 2.900C13.100 6.100 14.800 5 16.800 5 20 5 22 8 21 11.500 19.500 16 12 20.500 12 20.500z', '❤️': 'M12 20.500S4.500 16 3 11.500C2 8 4 5 7.200 5c2 0 3.700 1.100 4.800 2.900C13.100 6.100 14.800 5 16.800 5 20 5 22 8 21 11.500 19.500 16 12 20.500 12 20.500z',
+  '💡': 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.5.9 1.200.9 2.200h5.400c0-1 .3-1.700.9-2.200A6 6 0 0 0 12 3z', '🗣️': 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M17 8.500a4 4 0 0 1 0 5M19.500 6a8 8 0 0 1 0 10', '💬': 'M21 12a8 8 0 0 1-11.600 7.100L3 21l1.900-6.400A8 8 0 1 1 21 12z', '✍️': 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500',
+  '🧠': 'M12 5.500A3 3 0 0 0 6.500 7 3.500 3.500 0 0 0 5 13a3.500 3.500 0 0 0 4 5.200A2.500 2.500 0 0 0 12 17zM12 5.500A3 3 0 0 1 17.500 7a3.500 3.500 0 0 1 1.500 6 3.500 3.500 0 0 1-4 5.200A2.500 2.500 0 0 1 12 17z', '📡': 'M4.500 10a11 11 0 0 1 15 0M7.500 13.500a6.500 6.500 0 0 1 9 0M12 18.500v.01', '🐢': 'M3 9h4v6H3zM10 9h4v6h-4zM17 9h4v6h-4z', '🚩': 'M6 21V4h11l-2.500 4L17 12H6', '📖': 'M2 4h7a3 3 0 0 1 3 3v13a2.500 2.500 0 0 0-2.500-2.500H2zM22 4h-7a3 3 0 0 0-3 3v13a2.500 2.500 0 0 1 2.500-2.500H22z',
+  '🧩': 'M4 13h7v7H4zM13 13h7v7h-7zM8.500 4h7v7h-7z', '🎬': 'M4 9h16v11H4zM4 9l1-4.500 15 1.500V9M9 5l1.500 4M14 5.500 15.500 9', '🧭': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z', '🔍': 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', '💪': 'M13 3 5 13.500h6L10 21l8-10.500h-6z', '🔄': 'M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5',
+  '🎉': 'm12 2.800 2.800 5.900 6.400.8-4.700 4.500 1.200 6.400L12 17.300l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.8z', '✨': 'm12 2.800 2.800 5.900 6.400.8-4.700 4.500 1.200 6.400L12 17.300l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.8z', '📍': 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', '✈️': 'M10.500 13.500 3 11l1.500-1.500 7 .5L16 5.500c1-1 2.700-1.300 3.300-.8.500.6.200 2.300-.8 3.300L14 12.500l.5 7L13 21z',
+  '👨‍👩‍👧': 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16.500 11a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM2.500 19a5.500 5.500 0 0 1 11 0M15 14.500a4.500 4.500 0 0 1 6.500 4.500', '🌍': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', '🌱': 'M12 21v-8M12 13c0-4-2.500-6-7-6 0 4 2.500 6 7 6zM12 11c0-3 2-5 6.500-5 0 3.500-2.500 5-6.500 5z', '🌿': 'M6 20C7 12 11 6 20 4c0 9-5 13-11.500 13M8 16l5-5M10.500 13.500V9M13 11h4', '🌳': 'M12 21v-6M12 15a6 6 0 1 0-5-9.500A4.500 4.500 0 0 0 7.500 15z',
+};
+const DRAWN_FLAGS = { '🇨🇻': 'KV', '🇵🇹': 'PT', '🇬🇧': 'EN' };
+const DRAWN_KEYS = [...Object.keys(DRAWN), ...Object.keys(DRAWN_FLAGS)].sort((a, b) => b.length - a.length);
+const DRAWN_RE = new RegExp('(' + DRAWN_KEYS.map(k => k.replace(/\uFE0F/g, '\\uFE0F?')).join('|') + ')', 'u');
+function drawIcons(root) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = [];
+  while (walk.nextNode()) { const n = walk.currentNode, tag = n.parentNode && n.parentNode.nodeName; if (!/^(OPTION|TEXTAREA|SCRIPT|STYLE|title)$/.test(tag) && DRAWN_RE.test(n.data)) hits.push(n); }
+  hits.forEach(n => {
+    const out = document.createDocumentFragment();
+    n.data.split(DRAWN_RE).forEach((bit, i) => {
+      if (!(i % 2)) { if (bit) out.append(bit); return; }
+      const key = DRAWN_KEYS.find(k => k.replace(/\uFE0F/g, '') === bit.replace(/\uFE0F/g, '')), el = document.createElement('span');
+      if (DRAWN_FLAGS[key]) { el.className = 'lang-dot'; el.setAttribute('aria-hidden', 'true'); el.textContent = DRAWN_FLAGS[key]; }
+      else { el.className = 'di'; el.innerHTML = icSVG(DRAWN[key]); }
+      out.append(el);
+    });
+    n.replaceWith(out);
+  });
+}
+function keepDrawn(root) {
+  if (!root) return;
+  drawIcons(root);
+  new MutationObserver(list => list.forEach(m => { if (m.type === 'characterData') { if (m.target.parentNode) drawIcons(m.target.parentNode); } else m.addedNodes.forEach(n => { if (n.nodeType === 1) drawIcons(n); else if (n.nodeType === 3 && n.parentNode) drawIcons(n.parentNode); }); })).observe(root, { childList: true, subtree: true, characterData: true });
+}
+const startDrawn = () => ['screen-translate', 'screen-strengthen', 'screen-study', 'screen-ai'].forEach(id => keepDrawn(document.getElementById(id)));
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startDrawn); else startDrawn();
 const emptyState = (pic, title, text, extra) => `<div class="empty-state"><img src="img/empty/${pic}.webp" alt="" width="512" height="512" decoding="async"><h2>${title}</h2><p>${text}</p>${extra || ''}</div>`;
 const ICON_FLAME = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-fill" d="M12 2.5c.6 3.4 2.3 5 3.9 6.8 1.5 1.7 2.6 3.4 2.6 5.700A6.5 6.5 0 0 1 12 21.5 6.5 6.5 0 0 1 5.5 15c0-1.9.8-3.5 2-4.8.3 1.4 1 2.3 2 2.8-.300-3.7.5-7.3 2.5-10.500z"/></svg>';
 const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>';
@@ -5673,6 +5746,7 @@ function addXP(amount) {
 // A distinct celebration for crossing a level boundary — until now, crossing
 // from e.g. 90 to 110 XP just silently updated the number on screen.
 function showLevelUpToast(levelNum) {
+  if (midStage()) { heldToasts.push(() => showLevelUpToast(levelNum)); return; }
   if (quietNow()) { setTimeout(() => showLevelUpToast(levelNum), quietUntil - Date.now() + 50); return; }
   celebrate();
   const toast = document.createElement('div');
@@ -5944,8 +6018,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v220';
-const APP_VERSION = '0.15.7';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v221';
+const APP_VERSION = '0.15.8';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -6658,8 +6732,7 @@ function checkAchievements() {
   });
   if (newBadges.length) {
     saveState();
-    playSound('badge');
-    if (typeof celebrate === 'function') celebrate();
+    if (!midStage()) { playSound('badge'); if (typeof celebrate === 'function') celebrate(); }
     newBadges.forEach(b => showBadgePopup(b));
     renderHomeBadges();
     renderAchievements();
@@ -6695,7 +6768,12 @@ function showBadgePopup(ach) {
   if (!badgeToastShowing) showNextBadgeToast();
 }
 
+// A banner would cover the close button and the progress bar, so it waits until the questions are over
+const midStage = () => ['exercise', 'study'].includes(currentScreen());
+let heldToasts = [];
+function showHeldToasts() { const list = heldToasts; heldToasts = []; list.forEach((show, i) => setTimeout(show, 600 + i * 3700)); }
 function showNextBadgeToast() {
+  if (midStage()) { badgeToastShowing = true; heldToasts.push(() => { playSound('badge'); showNextBadgeToast(); }); return; }
   if (quietNow()) { badgeToastShowing = true; setTimeout(showNextBadgeToast, quietUntil - Date.now() + 50); return; }
   const ach = badgeToastQueue.shift();
   if (!ach) { badgeToastShowing = false; return; }
@@ -6827,6 +6905,7 @@ function activateScreen(id) {
   document.getElementById('screen-'+id)?.classList.add('active');
   updateNavChrome(id);
   if (changed) {
+    if (heldToasts.length && !midStage()) showHeldToasts();
     const back = document.body.dataset.nav === 'back';
     window.scrollTo(0, back ? (screenScroll[id] || 0) : 0);
     checkNight();
@@ -8178,7 +8257,7 @@ function renderStageRoadmap() {
       document.getElementById('sentencelab-content').insertAdjacentHTML('afterbegin',
         `<div style="background:var(--card);border:1px solid var(--border);border-left:4px solid var(--coral);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:.88rem">
           🔥 <b>${dueN} words</b> are waiting for review — a quick warm-up first makes new material stick better.
-          <button class="due-btn" style="margin-top:8px" onclick="startWarmupSession()">2-min warm-up →</button>
+          <button class="due-btn" style="display:block;margin-top:10px" onclick="startWarmupSession()">2-min warm-up →</button>
         </div>`);
     }, 0);
   }
@@ -8207,8 +8286,8 @@ function renderStageRoadmap() {
     ${!allDone ? `<div class="hearts-note"><span class="hearts-note-icon">${IC.heart}</span><span>No hearts while you learn. They turn on for the Mastery Challenge.</span></div>` : ''}
     ${ladderSummaryHTML()}
     <div class="stage-list">${items}</div>
-    ${!allDone ? `<button class="lab-continue sun" onclick="playStage(${nextIdx})">${isStart ? 'Start Stage 1 →' : 'Continue: ' + escapeHTML(nextStage.label) + ' →'}</button>`
-               : `<button class="lab-continue" onclick="finishSession()">See your results →</button>`}
+    <div class="roadmap-cta">${!allDone ? `<button class="lab-continue sun" onclick="playStage(${nextIdx})">${isStart ? 'Start Stage 1 →' : 'Continue: ' + escapeHTML(nextStage.label) + ' →'}</button>`
+               : `<button class="lab-continue" onclick="finishSession()">See your results →</button>`}</div>
   `;
   growScene(container.querySelector('.roadmap-scene .scene-img'));
 }
@@ -8220,7 +8299,8 @@ function ladderSummaryHTML() {
   Object.values(L).forEach(r => counts[Math.min(LADDER_TOP, r)]++);
   const total = Object.keys(L).length;
   const seg = (n, cls) => n ? `<div class="ladder-seg ${cls}" style="flex:${n}"></div>` : '';
-  return `<div class="ladder-card">
+  return `<details class="ladder-card"${ladderCardOpen || ladderOpenGroup ? ' open' : ''} ontoggle="ladderCardOpen=this.open">
+    <summary><span><b>Word progress</b> · ${counts[LADDER_TOP]} of ${total} mastered</span>${IC.chev}</summary>
     <div class="ladder-bar">${seg(counts[4], 'r4')}${seg(counts[3], 'r3')}${seg(counts[2], 'r2')}${seg(counts[1], 'r1')}${seg(counts[0], 'r0')}</div>
     <div class="ladder-legend">${LADDER_GROUPS.map(g => {
       const n = g.rungs.reduce((a, r) => a + counts[r], 0);
@@ -8228,7 +8308,7 @@ function ladderSummaryHTML() {
     }).join('')}</div>
     <div class="ladder-note">Each word gets a harder task every time it comes back. Words you already know (${counts[4]} of ${total}) skip ahead. Tap a group to see its words.</div>
     <div class="ladder-words" id="ladder-words"${ladderOpenGroup ? '' : ' hidden'}>${ladderOpenGroup ? ladderGroupHTML(ladderOpenGroup) : ''}</div>
-  </div>`;
+  </details>`;
 }
 // The ladder groups shown under a lesson plan; each can be opened to list its words
 const LADDER_GROUPS = [
@@ -8237,7 +8317,7 @@ const LADDER_GROUPS = [
   { id: 'use', label: 'use it', cls: 'r2', rungs: [2] },
   { id: 'recognise', label: 'recognise / recall', cls: 'r1', rungs: [1, 0] },
 ];
-let ladderOpenGroup = null;
+let ladderOpenGroup = null, ladderCardOpen = false;
 function ladderGroupHTML(id) {
   const g = LADDER_GROUPS.find(x => x.id === id), L = lessonPlan && lessonPlan.ladder;
   if (!g || !L) return '';
@@ -9388,7 +9468,7 @@ const SPEED_SECONDS = 30;
 let speedTimer = null;
 function speedRoundFor(words) {
   words = words.map(drillView);
-  const short = words.filter(v => v.k && v.e && keyWordCount(v) <= 4 && !(typeof ALPHABET_KEYS !== 'undefined' && ALPHABET_KEYS.has(v.k)));
+  const short = words.filter(v => fitsColumn(v) && !(typeof ALPHABET_KEYS !== 'undefined' && ALPHABET_KEYS.has(v.k)));
   const uniq = []; const seenE = new Set();
   short.forEach(v => { if (!seenE.has(v.e)) { seenE.add(v.e); uniq.push(v); } });
   return uniq.length >= 4 ? { item: uniq[0], type: 'speedMatch', words: shuffle(uniq).slice(0, 5), lessonId: lessonPlan && lessonPlan.lessonId } : null;
@@ -10217,7 +10297,7 @@ function fcAnswer(correct) {
 // — Multiple Choice —
 // The wrong choices for a question: from the same lesson if it has enough, then its unit, then its level. A word goes
 // with words and a phrase with phrases of about the same length, and no choice means the same as (or sounds like) the answer.
-function pickDistractors(item, n) {
+function pickDistractors(item, n, allow) {
   const src = (item && item._src) || item, lesson = lessonOfItem(item), id = lesson && lesson.id;
   const isAlpha = ALPHABET_KEYS.has(src.k), view = v => item._key ? drillView(v) : v;
   const first = v => withoutNote(v.k).split('/')[0].trim();      // Mai / Mamai counts as one word
@@ -10237,7 +10317,7 @@ function pickDistractors(item, n) {
     if (picked.length >= n) return;
     if (raw === src) continue;
     const v = view(raw);
-    if (!v || !v.k || !v.e || !ok(v) || !fits(v)) continue;
+    if (!v || !v.k || !v.e || (allow && !allow(v)) || !ok(v) || !fits(v)) continue;
     picked.push(v); taken.push({ k: key(v), e: core(v.e), i: normalizeText(v.k) });
   } };
   draw(pools);
@@ -12237,9 +12317,13 @@ function checkSentence() {
 // — Word Matching —
 let matchState = { selected: null, matched: new Set(), pairs: [] };
 
+// Both sides of a pair must fit a narrow column: 20 letters at most, and no very long single word
+const fitsColumn = v => [v.k, v.e].every(t => { const x = String(t || '').trim(); return x && x.length <= 20 && x.split(/\s+/).every(w => w.length <= 14); });
 function renderMatching(q, container) {
   // Pick 4 word pairs including this question's item
-  const pairs = shuffle([q.item, ...pickDistractors(q.item, 3)]);
+  const others = fitsColumn(q.item) ? pickDistractors(q.item, 3, fitsColumn) : [];
+  if (others.length < 3) { renderMultiChoice(q, container, false); return; }
+  const pairs = shuffle([q.item, ...others]);
   const leftOrder = shuffle(pairs.map((_, i) => i));
   const rightOrder = shuffle(pairs.map((_, i) => i));
 
@@ -12791,7 +12875,7 @@ function renderReview() {
 
   dueBanner += `<button class="due-btn" style="width:100%;text-align:left;margin-bottom:14px;padding:13px 16px" onclick="showTab('strengthen')">💪 Word Strengthening <span style="font-weight:600;opacity:.85;font-size:.78rem">— see how well each word has stuck</span></button>`;
   // Practice Toolkit — the "apply your training" hub (#2 #6 #7)
-  const focusChips = (state.grammarFocus || []).map(f => `<span style="display:inline-block;background:var(--border);border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:700;margin:2px 3px 0 0">📝 ${escapeHTML(f)}</span>`).join('');
+  const focusChips = (state.grammarFocus || []).map(f => `<span style="display:inline-block;background:var(--border);border-radius:99px;padding:3px 10px;font-size:.75rem;font-weight:700;margin:2px 3px 0 0">📝 ${escapeHTML(f)}</span>`).join('');
   dueBanner += `<div class="home-block" data-wm="🧰" style="padding:16px 18px">
     <div class="hb-title" style="margin-bottom:10px">Practice toolkit</div>
     <div style="display:flex;flex-direction:column;gap:8px">
@@ -12828,7 +12912,7 @@ function renderReview() {
           <div class="review-word-ex">"${escapeHTML(v.ex)}"</div></div>
         <div style="text-align:right;flex-shrink:0">
           <div class="difficulty-dot" style="background:${color};margin-left:auto;margin-bottom:4px"></div>
-          <div style="font-size:.68rem;color:var(--muted)">${s.correct}✓ ${s.wrong}✗</div>
+          <div style="font-size:.75rem;color:var(--muted)">${s.correct}✓ ${s.wrong}✗</div>
           <div style="margin-top:4px" title="${streak}/${REVIEW_CLEAR_STREAK} to clear">${dots}</div>
         </div>
       </div>`;
@@ -13122,7 +13206,7 @@ function flagContentIssue(where) {
 function showErrorReports() {
   const reports = state.errorReports || [];
   const rows = reports.length
-    ? reports.map(r => `<div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem"><b>${escapeHTML(r.k)}</b> <span style="color:var(--muted)">(${escapeHTML(r.e || '')})</span>${r.note ? `<div style="font-size:.78rem;color:var(--muted)">“${escapeHTML(r.note)}”</div>` : ''}<div style="font-size:.7rem;color:var(--muted)">${r.where} · ${r.date}</div></div>`).join('')
+    ? reports.map(r => `<div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem"><b>${escapeHTML(r.k)}</b> <span style="color:var(--muted)">(${escapeHTML(r.e || '')})</span>${r.note ? `<div style="font-size:.78rem;color:var(--muted)">“${escapeHTML(r.note)}”</div>` : ''}<div style="font-size:.75rem;color:var(--muted)">${r.where} · ${r.date}</div></div>`).join('')
     : '<div style="color:var(--muted);font-size:.88rem;padding:14px 0">Nothing reported yet. Use "Report an issue" under any answer to flag a word.</div>';
   openSheet('error-report-overlay', 'Reported errors', `<h2 class="sheet-title">Reported errors (${reports.length})</h2>
     <p class="sheet-sub">Show these to a native speaker, or copy the list to send it on.</p>
@@ -13231,10 +13315,7 @@ function renderStrengthen() {
   if (!box) return;
   const pool = strengthPool();
   if (!pool.length) {
-    box.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--muted)"><div style="font-size:3rem;margin-bottom:12px">🌱</div>
-      <div style="font-weight:800;font-size:1.1rem;color:var(--accent-text)">Nothing to strengthen yet</div>
-      <div style="font-size:.85rem;margin:6px 0 14px">Words show up here once you have started a lesson.</div>
-      <button class="start-btn" onclick="showTab('path')">Go to your path →</button></div>`;
+    box.innerHTML = emptyState('saved', 'Nothing to strengthen yet', 'Words show up here once you have started a lesson.', `<button class="start-btn" onclick="showTab('path')">Go to your path →</button>`);
     return;
   }
   const groups = STRENGTH_LEVELS.map(() => []);
@@ -13374,7 +13455,7 @@ function dictCategoryHTML(lesson, rowsHTML, open, count) {
   const li = LESSONS.indexOf(lesson);
   return `<div class="phrase-category">
       <button type="button" class="phrase-cat-header" aria-expanded="${!!open}" aria-controls="pc-${li}" onclick="togglePhraseCat(${li},this)">
-        <span class="pc-pic">${scene(lesson.icon)}</span><span class="pc-text"><b>${escapeHTML(lesson.title)}</b><span>${escapeHTML(lesson.titleKriolu || '')}${lesson.titleKriolu ? ' · ' : ''}${countOf(count, 'word', 'words')}</span></span>${IC.chev}
+        <span class="pc-pic">${scene(lesson.icon)}</span><span class="pc-text${lesson.title.length > 32 ? ' pc-long' : ''}"><b>${escapeHTML(lesson.title)}</b><span>${escapeHTML(lesson.titleKriolu || '')}${lesson.titleKriolu ? ' · ' : ''}${countOf(count, 'word', 'words')}</span></span>${IC.chev}
       </button>
       <div class="phrase-cat-body${open ? ' open' : ''}" id="pc-${li}"${rowsHTML ? ' data-filled="1"' : ''}>${rowsHTML}</div>
     </div>`;
@@ -13989,7 +14070,7 @@ function untangleThinking() {
   const ant = antonioEl();
   if (ant && ant.classList.contains('thinking') && !document.getElementById('typing-indicator')) antonioSetState('idle');
   const st = document.getElementById('antonio-chat-status');
-  if (st && st.textContent.includes('pensa')) st.textContent = `Your ${aiLang().name} tutor • Powered by Claude`;
+  if (st && st.textContent.includes('pensa')) st.textContent = 'Your tutor • Powered by Claude';
 }
 const chatPlaceholder = () => isPT() ? 'Fala comigo…' : 'Fla ku mi…';
 function stopListening() {
@@ -14001,7 +14082,7 @@ function stopListening() {
   const ant = antonioEl();
   if (ant && ant.classList.contains('listening')) antonioSetState('idle');
   const lst = document.getElementById('antonio-chat-status');
-  if (lst && /obi…|ouvir…/.test(lst.textContent)) lst.textContent = lst.dataset.prev || `Your ${aiLang().name} tutor • Powered by Claude`;
+  if (lst && /obi…|ouvir…/.test(lst.textContent)) lst.textContent = lst.dataset.prev || 'Your tutor • Powered by Claude';
   if (recognition) { try { recognition.stop(); } catch(e){} }
   stopActiveClip();
 }
@@ -14055,7 +14136,7 @@ function resetChatForCourse() {
   chatPrompt = plainChat;
   const win = document.getElementById('chat-window'); if (win) win.innerHTML = '';
   const st = document.getElementById('antonio-chat-status');
-  if (st) { st.textContent = `Your ${aiLang().name} tutor • Powered by Claude`; delete st.dataset.prev; }
+  if (st) { st.textContent = 'Your tutor • Powered by Claude'; delete st.dataset.prev; }
   const send = document.getElementById('send-btn'); if (send) send.disabled = false;
 }
 // The saved chat fields of a course. An answer that arrives after a switch goes to the course it was asked in.
@@ -14703,7 +14784,7 @@ async function renderCommunity() {
         const likeCount = likeCounts[p.id] || 0;
         return `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)">
           <div style="display:flex;align-items:center;gap:10px">
-            <div style="width:34px;height:34px;flex:none;border-radius:50%;background:${communityAvatarColor(p.author)};color:#fff;display:flex;align-items:center;justify-content:center;font:800 .72rem/1 'Nunito',sans-serif">${communityInitials(p.author)}</div>
+            <div style="width:34px;height:34px;flex:none;border-radius:50%;background:${communityAvatarColor(p.author)};color:#fff;display:flex;align-items:center;justify-content:center;font:800 .75rem/1 'Nunito',sans-serif">${communityInitials(p.author)}</div>
             <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.8rem">${escapeHTML(p.author)}</div><div style="font-size:.75rem;color:var(--muted);margin-top:1px">${communityTimeAgo(p.created_at)}</div></div>
           </div>
           <div style="font-size:.85rem;line-height:1.55;margin-top:10px">${escapeHTML(p.body)}</div>
@@ -14722,7 +14803,7 @@ async function renderCommunity() {
       <div style="flex:1;min-width:0">
         <div style="font:800 .8125rem/1.2 'Nunito',sans-serif;color:var(--muted)">This week's playlist</div>
         <div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:.95rem;color:var(--accent-text);margin-top:3px">Learn songs & lyrics</div>
-        <div style="font-size:.7rem;color:var(--muted);margin-top:1px">${MUSIC_VOCAB.length} key words from Cape Verdean music</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:1px">${MUSIC_VOCAB.length} key words from Cape Verdean music</div>
       </div>
       <div style="font-size:1rem;color:var(--ocean-2)">›</div>
     </div>
@@ -14777,14 +14858,14 @@ const communityOpenThreads = new Set();   // posts whose replies are showing
 function communityThreadHTML(postId, replies, myHash) {
   return `<div style="margin-top:11px;padding-left:12px;border-left:2px solid var(--border)">
     ${replies.map(r => `<div style="margin-bottom:10px">
-      <div style="display:flex;align-items:center;gap:8px"><div style="font-weight:800;font-size:.74rem">${escapeHTML(r.author)}</div><div style="font-size:.62rem;color:var(--muted)">${communityTimeAgo(r.created_at)}</div>
-        <div style="margin-left:auto;display:flex;gap:12px;font-size:.68rem;color:var(--muted)">${myHash && r.owner_hash === myHash ? `<button type="button" class="cm-act cm-icon" aria-label="Delete your reply" title="Delete your reply" onclick="deleteCommunityItem('reply','${r.id}')">🗑️</button>` : ''}<button type="button" class="cm-act cm-icon" aria-label="Report this reply" title="Report" onclick="reportCommunityReply('${r.id}')">🚩</button></div></div>
+      <div style="display:flex;align-items:center;gap:8px"><div style="font-weight:800;font-size:.75rem">${escapeHTML(r.author)}</div><div style="font-size:.75rem;color:var(--muted)">${communityTimeAgo(r.created_at)}</div>
+        <div style="margin-left:auto;display:flex;gap:12px;font-size:.75rem;color:var(--muted)">${myHash && r.owner_hash === myHash ? `<button type="button" class="cm-act cm-icon" aria-label="Delete your reply" title="Delete your reply" onclick="deleteCommunityItem('reply','${r.id}')">🗑️</button>` : ''}<button type="button" class="cm-act cm-icon" aria-label="Report this reply" title="Report" onclick="reportCommunityReply('${r.id}')">🚩</button></div></div>
       <div style="font-size:.8rem;line-height:1.5;margin-top:2px">${escapeHTML(r.body)}</div></div>`).join('') || '<div style="font-size:.75rem;color:var(--muted);margin-bottom:9px">No replies yet. Be the first.</div>'}
     <div style="display:flex;gap:8px;align-items:center">
       <input type="text" class="type-input" data-reply-input="1" data-post="${postId}" maxlength="300" placeholder="Write a reply…" autocomplete="off" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter'){event.preventDefault();postCommunityReply('${postId}')}" />
       <button class="due-btn" style="flex:none;padding:8px 14px;font-size:.76rem" onclick="postCommunityReply('${postId}')">Reply</button>
     </div>
-    <div id="reply-error-${postId}" style="display:none;font-size:.72rem;color:var(--wrong);margin-top:5px"></div>
+    <div id="reply-error-${postId}" style="display:none;font-size:.75rem;color:var(--wrong);margin-top:5px"></div>
   </div>`;
 }
 function toggleCommunityThread(id) {
@@ -15037,7 +15118,7 @@ function sttLogHTML() {
   let log = []; try { log = JSON.parse(localStorage.getItem('kriolu_stt_log') || '[]'); } catch (e) {}
   if (!log.length) return '';
   const line = e => escapeHTML([e.at, e.secs != null ? e.secs + 's' : '', e.kb != null ? e.kb + ' KB' : '', e.chars != null ? (e.chars ? e.chars + ' letters' : 'no words') : '', e.none ? 'no audio' : '', e.peak != null ? 'level ' + e.peak : '', e.mode || '', e.dead ? 'silent mic' : '', e.err ? 'problem: ' + e.err : ''].filter(Boolean).join(' · '));
-  return `<div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:.68rem;color:var(--muted);line-height:1.6"><b>Last tries on this phone</b><br>${log.slice().reverse().map(line).join('<br>')}</div>`;
+  return `<div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted);line-height:1.6"><b>Last tries on this phone</b><br>${log.slice().reverse().map(line).join('<br>')}</div>`;
 }
 function renderListenCard() {
   const el = document.getElementById('ai-listen-card');
@@ -15047,7 +15128,7 @@ function renderListenCard() {
   const on = voiceChoice() === 'yes';
   el.innerHTML = `<div style="display:flex;align-items:center;gap:12px">
     <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.85rem">Kriolu listening ${on ? '· on' : voiceChoice() === 'no' ? '· off' : ''}</div>
-    <div style="font-size:.74rem;color:var(--muted);line-height:1.45;margin-top:3px">The phone's own recognizer only knows Portuguese. With this on, the mic sends a short recording of your voice to a speech service (ElevenLabs) that knows Kriolu. The app does not keep recordings. Used in the Kriolu course only.</div></div>
+    <div style="font-size:.75rem;color:var(--muted);line-height:1.45;margin-top:3px">The phone's own recognizer only knows Portuguese. With this on, the mic sends a short recording of your voice to a speech service (ElevenLabs) that knows Kriolu. The app does not keep recordings. Used in the Kriolu course only.</div></div>
     <button class="due-btn" style="flex:none;padding:8px 14px;font-size:.76rem" onclick="setVoiceChoice('${on ? 'no' : 'yes'}');renderListenCard()">${on ? 'Turn off' : 'Turn on'}</button>
   </div>${sttLogHTML()}`;
 }
@@ -15060,7 +15141,7 @@ function renderAiSetup() {
     card.innerHTML = `<div style="display:flex;align-items:center;gap:12px">
       <div style="width:10px;height:10px;flex:none;border-radius:50%;background:${connected ? 'var(--correct)' : 'var(--muted)'}"></div>
       <div><div style="font-weight:800;font-size:.85rem;color:${connected ? '#0F5C52' : 'var(--text)'}">${connected ? 'Connected' : 'Not connected'}</div>
-      <div style="font-size:.72rem;color:${connected ? '#0F5C52' : 'var(--muted)'};margin-top:1px">${sub}</div></div>
+      <div style="font-size:.75rem;color:${connected ? '#0F5C52' : 'var(--muted)'};margin-top:1px">${sub}</div></div>
     </div>`;
   }
   renderListenCard();
@@ -15165,13 +15246,13 @@ function showOnboarding() {
       <div id="onboard-step-dialect" style="display:none">
         <div style="font-size:1.25rem;font-weight:800;color:var(--accent-text);margin-bottom:4px">Which Kriolu do you want to learn?</div>
         <div style="font-size:.9rem;color:var(--muted);margin-bottom:14px">We'll always show you both, and you can switch any time.</div>
-        <button class="due-btn" id="onboard-dialect-santiago" style="display:block;width:100%;margin-bottom:8px;text-align:left" onclick="onboardDialectPick('santiago')">🇨🇻 Santiago · Badiu — Praia · Tarrafal · Assomada</button>
-        <button class="due-btn" id="onboard-dialect-visente" style="display:block;width:100%;margin-bottom:12px;text-align:left" onclick="onboardDialectPick('saovicente')">🇨🇻 São Vicente — Mindelu · Baía das Gatas</button>
-        <div style="display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:14px">
-          <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.85rem">ALUPEC spelling</div><div style="font-size:.75rem;color:var(--muted);margin-top:2px">The official spelling system. Turn off to see Portuguese-style spelling too.</div></div>
+        <button class="due-btn" id="onboard-dialect-santiago" style="display:block;width:100%;margin-bottom:8px;text-align:left" onclick="onboardDialectPick('santiago')">📍 Santiago · Badiu — Praia · Tarrafal · Assomada</button>
+        <button class="due-btn" id="onboard-dialect-visente" style="display:block;width:100%;margin-bottom:12px;text-align:left" onclick="onboardDialectPick('saovicente')">📍 São Vicente — Mindelu · Baía das Gatas</button>
+        <div class="note-row">
+          <div class="nr-title">ALUPEC spelling</div><div class="nr-sub">The official spelling system. Turn off to see Portuguese-style spelling too.</div>
           <label class="toggle-switch"><input type="checkbox" id="onboard-alupec-toggle" checked onchange="state.alupecSpelling=this.checked"><span class="toggle-slider"></span></label>
         </div>
-        <button class="due-btn" style="display:block;width:100%;text-align:center;background:var(--grad-sun)" onclick="onboardDialectContinue()">Continue</button>
+        <button class="due-btn" style="display:block;width:100%;text-align:center" id="onboard-continue" onclick="onboardDialectContinue()">Continue</button>
       </div>
       <div id="onboard-step1" style="display:none">
         <div style="font-size:1.25rem;font-weight:800;color:var(--accent-text);margin-bottom:4px" id="onboard-goal-title">Ben-vindu!</div>
@@ -15187,6 +15268,7 @@ function showOnboarding() {
       </div>
     </div>`;
   document.body.appendChild(ov);
+  keepDrawn(ov);
 }
 async function onboardLang(lang) {
   if (lang !== currentLang()) { if ((await switchLanguage(lang)) === false) return; }
@@ -15398,7 +15480,7 @@ function awardChatXP() {
 function useStarter(text) { document.getElementById('chat-input').value = text; document.getElementById('chat-input').focus(); }
 
 // When what we show was reworded by sound, say what the recognizer actually heard, so nothing is hidden from the learner
-const heardLineHTML = heard => `<div style="font-size:.66rem;opacity:.7;margin-top:3px">heard: “${escapeHTML(heard)}”</div>`;
+const heardLineHTML = heard => `<div style="font-size:.75rem;opacity:.7;margin-top:3px">heard: “${escapeHTML(heard)}”</div>`;
 function appendUserMessage(text, wasSpeech, heard, unsure) {
   const win = document.getElementById('chat-window');
   const div = document.createElement('div');
@@ -15575,7 +15657,7 @@ function antonioChatSpeak(text, btnEl) {
   const prevStatus = status ? status.textContent : '';
   if (antonioEl()) {
     antonioSpeak(text, null, () => {
-      if (status) status.textContent = prevStatus || `Your ${aiLang().name} tutor • Powered by Claude`;
+      if (status) status.textContent = prevStatus || 'Your tutor • Powered by Claude';
     });
     if (status) status.textContent = 'Speaking…';
   } else {
@@ -15678,7 +15760,7 @@ function hideTyping() {
 // The line under his name stops saying he is thinking
 function doneThinking() {
   const status = document.getElementById('antonio-chat-status');
-  if (status && status.textContent.includes('pensa')) status.textContent = `Your ${aiLang().name} tutor • Powered by Claude`;
+  if (status && status.textContent.includes('pensa')) status.textContent = 'Your tutor • Powered by Claude';
 }
 
 // For model output: escape first, then apply the light **bold** / *italic* formatting
@@ -15821,8 +15903,8 @@ function updateTranslateUI() {
   document.getElementById('input-label').textContent  = k2e ? L.label : 'English';
   document.getElementById('output-label').textContent = k2e ? 'English' : L.label;
   document.getElementById('translate-input').placeholder = k2e
-    ? (isPT() ? 'Escreva em português ou toque 🎤…' : 'Skrebi na Kriolu o toka 🎤…')
-    : 'Type in English or tap 🎤…';
+    ? (isPT() ? 'Escreva em português…' : 'Skrebi na Kriolu…')
+    : 'Type in English…';
   // Show the key panel only if no key is saved yet
   const panel = document.getElementById('translate-key-panel');
   if (panel) panel.style.display = getApiKey() ? 'none' : 'flex';
@@ -15991,7 +16073,7 @@ function showTranslation(text, note, variant, fromCache) {
   else { variantEl.style.display = 'none'; variantEl.innerHTML = ''; }
   const cacheEl = document.getElementById('translate-cache-note');
   if (cacheEl) cacheEl.innerHTML = fromCache
-    ? `Saved translation — the same text always gets the same answer. <button class="skip-btn" style="font-size:.72rem;padding:2px 6px" onclick="doTranslate(true)">↻ Translate again</button>`
+    ? `Saved translation — the same text always gets the same answer. <button class="skip-btn" style="font-size:.75rem;padding:2px 6px" onclick="doTranslate(true)">↻ Translate again</button>`
     : '';
   document.getElementById('translate-result-card').style.display = 'block';
 }
@@ -16179,7 +16261,7 @@ function openVerb(inf) {
   detail.style.display = 'block';
   const tables = conjugate(verb);
   detail.innerHTML = `
-    <button class="back-btn" style="margin-bottom:14px" onclick="renderVerbList()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="renderVerbList()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
         <div style="font-family:'Outfit','Nunito',sans-serif;font-size:1.6rem;color:var(--accent-text);font-weight:700">${escapeHTML(verb.inf)}</div>
@@ -16219,7 +16301,7 @@ function openWritingPrompt(i) {
   const p = currentWritingPrompt;
   const container = document.getElementById('writing-content');
   container.innerHTML = `
-    <button class="back-btn" style="margin-bottom:14px" onclick="renderWriting()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="renderWriting()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
         <div style="font-size:2rem">${art(p.icon)}</div>
@@ -16326,7 +16408,7 @@ function openGrammar(id) {
   const detail = document.getElementById('grammar-detail');
   detail.style.display = 'block';
   detail.innerHTML = `
-    <button class="back-btn" style="margin-bottom:14px" onclick="renderGrammar()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="renderGrammar()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="grammar-detail-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <div style="font-size:2.2rem">${art(g.icon)}</div>
@@ -16400,11 +16482,11 @@ function renderDialogueLibrary() {
   document.getElementById('dlg-lib-detail').style.display = 'none';
   const list = document.getElementById('dlg-lib-list');
   list.style.display = 'block';
-  const levels = ['All', ...new Set(DIALOGUES.map(d => d.level))];
+  const levels = ['All', ...PATH_LEVELS.filter(l => DIALOGUES.some(d => d.level === l))];
   const shown = DIALOGUES.filter(d => dlgLibLevelFilter === 'All' || d.level === dlgLibLevelFilter);
   list.innerHTML = `
     <div style="font-size:.78rem;color:var(--muted);margin-bottom:11px">${DIALOGUES.length} scenes · every line with audio</div>
-    ${levels.length > 2 ? `<div id="dlg-lib-chips" style="display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px">
+    ${levels.length > 2 ? `<div id="dlg-lib-chips" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;padding-bottom:2px">
         ${levels.map(l => `<button type="button" class="dict-chip${dlgLibLevelFilter === l ? ' active' : ''}" onclick="setDlgLibLevelFilter('${escapeJS(l)}',this)">${escapeHTML(l)}</button>`).join('')}
       </div>` : ''}
     ${shown.map(d => {
@@ -16468,7 +16550,7 @@ function openPassage(id) {
   }));
 
   det.innerHTML = `
-    <button class="back-btn" onclick="stopPzReadAloud();renderReadingList()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="stopPzReadAloud();renderReadingList()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 style="margin:8px 0 2px">${art(pz.icon)} ${pz.title}</h2>
     <div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">${pz.titleE} · ${pz.level}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
@@ -16477,7 +16559,7 @@ function openPassage(id) {
     </div>
     <div style="display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin-bottom:12px">
       <div style="font-size:15px">👆</div>
-      <div style="flex:1;min-width:0;font-size:.72rem;line-height:1.45;color:var(--accent-text)">Tap any word you don't know — it translates in place and saves to review.</div>
+      <div style="flex:1;min-width:0;font-size:.75rem;line-height:1.45;color:var(--accent-text)">Tap any word you don't know — it translates in place and saves to review.</div>
     </div>
     <div class="story-detail-card">
       ${pz.paras.map((para, i) => `
@@ -16489,7 +16571,7 @@ function openPassage(id) {
           <div class="pz-en" style="display:none;font-size:.82rem;color:var(--muted);margin-top:8px;padding-left:34px;line-height:1.6">${escapeHTML(para.e)}</div>
         </div>`).join('')}
     </div>
-    <div id="pz-saved-count" data-pz-id="${pz.id}" style="text-align:center;font-size:.68rem;color:var(--muted);margin-top:10px"></div>
+    <div id="pz-saved-count" data-pz-id="${pz.id}" style="text-align:center;font-size:.75rem;color:var(--muted);margin-top:10px"></div>
     <div style="font-weight:800;color:var(--accent-text);margin:16px 0 8px">❓ Comprehension & vocabulary</div>
     <div id="pz-quiz">
       ${pz.quiz.map((qq, qi) => `
@@ -16803,7 +16885,7 @@ function renderLongform() {
 function lfRenderBrief(d, meta) {
   const b = meta.brief;
   return `
-    <button class="back-btn" onclick="lfBack()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="lfBack()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="lab-card" style="margin-top:8px">
       <div style="display:flex;align-items:center;gap:10px">
         <div style="font-size:1.7rem">${art(d.icon)}</div>
@@ -16816,7 +16898,7 @@ function lfRenderBrief(d, meta) {
       <div class="checkpoint-topics-label">Who is speaking</div>
       ${b.speakers.map(sp => `<div style="display:flex;gap:11px;align-items:center;margin-top:10px">
         <div style="width:34px;height:34px;flex:none;border-radius:50%;background:${sp.tone};color:${sp.tone === 'var(--ocean)' ? '#fff' : 'var(--on-tone,#fff)'};display:flex;align-items:center;justify-content:center;font-weight:800">${escapeHTML(sp.name[0])}</div>
-        <div style="min-width:0"><div style="font-weight:800;font-size:.85rem">${escapeHTML(sp.name)}</div><div style="font-size:.72rem;color:var(--muted)">${escapeHTML(sp.blurb)}</div></div>
+        <div style="min-width:0"><div style="font-weight:800;font-size:.85rem">${escapeHTML(sp.name)}</div><div style="font-size:.75rem;color:var(--muted)">${escapeHTML(sp.blurb)}</div></div>
       </div>`).join('')}
       <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
       <div class="checkpoint-topics-label">What ${d.level} asks of you here</div>
@@ -16834,7 +16916,7 @@ function lfRenderReader(d, meta) {
   const pct = Math.round(((st.at + 1) / n) * 100);
   const playing = lfPlayer.playing && lfPlayer.id === d.id;
   return `
-    <button class="back-btn" onclick="lfBack()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="lfBack()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 style="margin:8px 0 2px">${art(d.icon)} ${d.title}</h2>
     <div style="color:var(--muted);font-size:.85rem;margin-bottom:10px">${d.titleE} · ${d.level}</div>
     <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
@@ -16873,7 +16955,7 @@ function lfRenderReader(d, meta) {
 function lfRenderRecap(d, meta) {
   const r = meta.recap;
   return `
-    <button class="back-btn" onclick="lfSetView('reader')">←</button>
+    <button class="back-btn" aria-label="Back" onclick="lfSetView('reader')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 style="margin:8px 0 12px">How the conversation moved</h2>
     <p style="font-size:.82rem;color:var(--muted);line-height:1.55">${escapeHTML(r.intro)}</p>
     <div class="lab-card" style="margin-top:12px">
@@ -16882,7 +16964,7 @@ function lfRenderRecap(d, meta) {
         <div style="min-width:0">
           <div style="font:800 .68rem/1 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${b.tone === 'var(--ocean)' ? 'var(--accent-text)' : b.tone}">${escapeHTML(b.sp)}</div>
           <div style="font-size:.85rem;margin-top:3px">${escapeHTML(b.t)}</div>
-          <div style="font-size:.72rem;color:var(--muted);font-style:italic;margin-top:3px">${escapeHTML(b.move)}</div>
+          <div style="font-size:.75rem;color:var(--muted);font-style:italic;margin-top:3px">${escapeHTML(b.move)}</div>
         </div>
       </div>`).join('')}
     </div>
@@ -16892,7 +16974,7 @@ function lfRenderRecap(d, meta) {
     </div>
     <div class="checkpoint-topics-label" style="margin:16px 0 8px">Phrases that did the work</div>
     ${r.phrases.map(p => `<div style="display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin-bottom:8px">
-      <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.85rem;color:var(--accent-text)">${escapeHTML(p.k)}</div><div style="font-size:.72rem;color:var(--muted);margin-top:2px">${escapeHTML(p.e)}</div></div>
+      <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.85rem;color:var(--accent-text)">${escapeHTML(p.k)}</div><div style="font-size:.75rem;color:var(--muted);margin-top:2px">${escapeHTML(p.e)}</div></div>
       <button class="speak-btn" style="margin:0" onclick="speakText('${escapeJS(p.k)}',this)">🔊</button>${wordByWordBtn(p.k)}
     </div>`).join('')}
     <button class="due-btn" style="width:100%;margin-top:8px" onclick="lfSetView('reader');setTimeout(()=>document.getElementById('dlg-quiz-heading')?.scrollIntoView({behavior:'smooth'}),50)">❓ ${d.quiz.length} questions</button>`;
@@ -16916,7 +16998,7 @@ function openDialogue(id, from) {
   const det = document.getElementById(detailId);
   det.style.display = 'block';
   det.innerHTML = `
-    <button class="back-btn" onclick="dlgPlaying=false;rolePlay=null;${backCall}">←</button>
+    <button class="back-btn" aria-label="Back" onclick="dlgPlaying=false;rolePlay=null;${backCall}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 style="margin:8px 0 2px">${art(d.icon)} ${d.title}</h2>
     <div style="color:var(--muted);font-size:.85rem;margin-bottom:12px">${d.titleE} — listen first, then take the quiz</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -17092,7 +17174,7 @@ function renderReadingList() {
   const shownStories = STORIES.filter(s => storyLevelFilter === 'All' || s.level === storyLevelFilter);
   list.innerHTML = renderDialogueCards() + renderPassageCards()
     + `<div style="font-weight:800;color:var(--accent-text);margin:18px 0 10px">📚 Stories</div>`
-    + (levels.length > 2 ? `<div id="story-level-chips" style="display:flex;gap:7px;overflow-x:auto;margin-bottom:11px;padding-bottom:2px">
+    + (levels.length > 2 ? `<div id="story-level-chips" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px;padding-bottom:2px">
         ${levels.map(l => `<button type="button" class="dict-chip${storyLevelFilter === l ? ' active' : ''}" onclick="setStoryLevelFilter('${escapeJS(l)}',this)">${escapeHTML(l)}</button>`).join('')}
       </div>` : '')
     + shownStories.map(s => {
@@ -17156,7 +17238,7 @@ function openListening(id) {
   const det = document.getElementById('listening-detail');
   det.style.display = 'block';
   det.innerHTML = `
-    <button class="back-btn" style="margin-bottom:14px" onclick="stopListeningExercise();renderListeningList()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="stopListeningExercise();renderListeningList()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 style="font-family:'Outfit','Nunito',sans-serif;margin:0 0 4px">${art(l.icon || '🎧')} ${l.title}</h2>
     <div style="font-size:.82rem;color:var(--muted);margin-bottom:4px">${l.titleE} · ${l.level}</div>
     <div style="font-size:.85rem;margin-bottom:14px">${l.intro || ''}</div>
@@ -17255,7 +17337,7 @@ function checkListening() {
   tr.innerHTML = `<div style="background:var(--card);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)">
       <div style="font-weight:800;margin-bottom:8px">${score}/${l.quiz.length} correct · transcript</div>
       ${l.script.map(x => `<div style="margin-bottom:10px">
-        <div style="font-size:.72rem;color:var(--muted)">${x.sp}</div>
+        <div style="font-size:.75rem;color:var(--muted)">${x.sp}</div>
         <div style="font-size:.9rem">${x.k}</div>
         <div style="font-size:.8rem;color:var(--muted)">${x.e}</div>
       </div>`).join('')}
@@ -17285,7 +17367,7 @@ function openShadow(id) {
   const detail = document.getElementById('shadow-detail');
   detail.style.display = 'block';
   detail.innerHTML = `
-    <button class="back-btn" style="margin-bottom:14px" onclick="renderShadowList()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="renderShadowList()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
       <div style="font-size:2rem">${art(set.icon)}</div>
       <div><div style="font-family:'Outfit','Nunito',sans-serif;font-size:1.3rem;color:var(--accent-text);font-weight:700">${set.title}</div>
@@ -17372,7 +17454,7 @@ function renderMusic() {
   if (!list) return;
   const done = state.musicLessonDone;
   const lessonCard = `<div class="music-lesson-cta">
-    <div style="flex:1"><div style="font-weight:800;font-size:1rem;margin-bottom:2px">🎶 Music Vocabulary Lesson ${done ? '✓' : ''}</div>
+    <div style="flex:1 1 60vw;min-width:0"><div style="font-weight:800;font-size:1rem;margin-bottom:2px">🎶 Music Vocabulary Lesson ${done ? '✓' : ''}</div>
       <div style="font-size:.82rem;opacity:.92">Learn the ${MUSIC_VOCAB.length} key words that fill Cape Verdean songs — sodadi, mar, kurason…</div></div>
     <button class="ml-btn" onclick="startMusicLesson()">${done ? 'Practice Again' : 'Start →'}</button>
   </div>`;
@@ -17520,7 +17602,7 @@ function openStory(id) {
 
   storyPlayer = { id, lineIdx: 0, playing: false, rate: 1, lineCount: story.lines.length };
   detail.innerHTML = `
-    <button class="back-btn" style="margin-bottom:14px" onclick="stopStoryPlayback();renderReadingList()">←</button>
+    <button class="back-btn" aria-label="Back" onclick="stopStoryPlayback();renderReadingList()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="story-detail-card">
       <div class="story-cover">${art(story.icon)}</div>
       <div style="text-align:center;margin-top:10px">
@@ -17850,7 +17932,7 @@ function getMistakeInsights() {
     .filter(([k]) => (state.wordScores[k]?.streak || 0) < 3)
     .sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
   if (stillTricky.length) {
-    insights.push(`📌 Tricky this week: <b>${escapeHTML(stillTricky.join(', '))}</b> <button class="due-btn" style="padding:4px 10px;font-size:.7rem;margin-left:6px" onclick="startMicroFix()">Fix-It →</button>`);
+    insights.push(`📌 Tricky this week: <b>${escapeHTML(stillTricky.join(', '))}</b> <button class="due-btn" style="padding:4px 10px;font-size:.75rem;margin-left:6px" onclick="startMicroFix()">Fix-It →</button>`);
   }
   // ✅ Celebrate recently-conquered words
   const fixed = [...new Set(recent.map(r => r.k))].filter(k => (state.wordScores[k]?.streak || 0) >= 3).slice(0, 2);
