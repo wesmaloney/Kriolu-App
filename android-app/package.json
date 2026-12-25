@@ -5,7 +5,8 @@
   "description": "Android test build of the Kriolu app: the same web app, wrapped with Capacitor. Not used by the website.",
   "scripts": {
     "prepare-www": "node scripts/prepare-www.js",
-    "android:init": "node scripts/prepare-www.js && (test -d android || cap add android) && node scripts/patch-android.js && cap sync android"
+    "android:init": "node scripts/prepare-www.js && (test -d android || cap add android) && node scripts/patch-android.js && cap sync android",
+    "android:store": "KRIOLU_STORE=1 npm run android:init"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",

@@ -2,8 +2,8 @@
 // The app's version, MAJOR.MINOR.PATCH (see VERSIONING.md), and its build number. Every release bumps the build by one
 // (it names this cache, so phones pick up the new files, and it is the Android app's versionCode); the version says what
 // kind of change it was. Bump both with: node bump-version.js patch|minor|major
-const APP_VERSION = '0.15.8';
-const CACHE_NAME = 'kriolu-v221';
+const APP_VERSION = '0.16.0';
+const CACHE_NAME = 'kriolu-v222';
 const APP_SHELL = [
   './',
   './index.html',

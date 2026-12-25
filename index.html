@@ -409,7 +409,6 @@
     .lab-pattern{font-family:'Outfit','Nunito',sans-serif;font-size:1.25rem;font-weight:600;color:var(--ocean);margin-bottom:5px;letter-spacing:-.01em}
     [data-theme="dark"] .lab-pattern{color:var(--sky)}
     .lab-explain{font-size:.85rem;color:var(--muted);margin-bottom:12px;line-height:1.45}
-    select.ai-dialect-select{max-width:min(240px,100%)}
     .ai-dialect-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px;font-size:.78rem;font-weight:700;color:var(--muted)}
     .story-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
     .story-icon{font-size:2.2rem}
@@ -1831,7 +1830,7 @@
     .tts-loading::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2.5px solid transparent;border-top-color:var(--coral);animation:antonio-spin .7s linear infinite;pointer-events:none}
 
     /* When the app provides the tutor itself no key is asked for anywhere */
-    html.tutor-server .own-key-section,html.tutor-server .api-key-panel,html.tutor-server #translate-key-panel{display:none !important}
+    html.tutor-server .own-key-section,html.tutor-server .api-key-panel,html.tutor-server #translate-key-panel,html.store-build :is(.own-key-section,.api-key-panel,.dev-only){display:none !important}
     html:not(.tutor-server) #ai-server-note{display:none}
 
     /* Header: the logo gives way before the chips do, on any phone width or text size */
@@ -1839,7 +1838,7 @@
     .logo-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .header-right{flex:0 0 auto}
     @media (max-width:430px){.header-right{gap:6px}.stat-chip{padding:4px 9px;gap:5px}}
-    html.tutor-server .ts-key-only{display:none}
+    html.tutor-server .ts-key-only,html.store-build .ts-key-only{display:none}
 
     /* ══════════════════════════════════════════════════════════════════
        DESIGN 0.10 — "Morabeza, brighter"
@@ -3082,7 +3081,6 @@
     .lang-dot{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;padding:.2em .35em;border-radius:.5em;background:color-mix(in srgb,currentColor 14%,transparent);font-size:.75rem;font-weight:800;line-height:1;vertical-align:.1em}
     .ai-ic{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--sand);color:var(--accent-text);font-size:1.0625rem}
     /* ── Welcome ── */
-    #onboard-overlay #onboard-continue,html[data-theme="dark"] #onboard-overlay #onboard-continue{background:#B8482F !important;color:#FFFFFF !important;box-shadow:0 4px 0 #7E3321 !important}
     /* ── Lesson plan ── */
     .roadmap-cta{position:fixed;left:50%;bottom:0;z-index:20;width:100%;max-width:780px;margin-left:calc(min(100vw,780px) / -2);padding:18px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 72%,transparent)}
     #sentencelab-content:has(.roadmap-cta){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -3097,6 +3095,27 @@
     .chat-tools-row{flex-wrap:wrap}.set-card .setting-row select:not(#_){max-width:52vw}.set-card .setting-row > .set-text + select:not(#_){field-sizing:content}.set-card .setting-row:has(> .set-text + select):not(:has(.setting-sub:not(:empty))){flex-wrap:wrap}.set-card .setting-row > .set-text:has(+ select){flex:1 1 34%}.set-card .setting-row > .set-text + select{margin-left:auto}.chat-tools-row .difficulty-dial{flex:1 1 100%;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}.chat-tools-row .difficulty-dial select{max-width:none;flex:0 1 auto}
     /* ── Nothing smaller than 12 px ── */
     .study-ex-label,.anat-order,.readtab-btn,.verb-chip,.translate-label,.story-rate-chip,.dlg-speaker,.level-chip,.music-tag,.artist-sp,.music-more,.checkpoint-topics-label,.wotd-pron{font-size:.75rem !important}
+    /* ── BUTTON COLORS ── gold: the main next step · blue: everything else · coral: about a mistake (green and red still mark right and wrong) */
+    :root :is(.start-btn,.submit-btn,.lab-continue,.study-btn.primary,.next-btn,.results-btn.primary,.trans-btn,.challenge-btn,.str-go,.ml-btn,.acct-btn.main,#onboard-continue,.daily-card.path-card .d-btn,.practice-main .d-btn,.due-today-card .due-btn,.speak-mic-btn:not(.listening),.dc-record-btn:not(.listening)):not(:disabled):not(#_):not(#_){background:#F2B33D !important;color:#3B2A06 !important;border-color:transparent;box-shadow:0 4px 0 #B9832A !important}
+    :root :is(.fb-sheet.fb-bad .next-btn,.btn-mistake):not(:disabled):not(#_):not(#_):not(#_){background:#B8482F !important;color:#FFFFFF !important;box-shadow:0 4px 0 #7E3321 !important}
+    .btn-mistake span{color:inherit}
+    :root :is(.start-btn,.submit-btn,.lab-continue,.study-btn.primary,.next-btn,.results-btn.primary,.trans-btn,.str-go,.acct-btn.main,.d-btn):not(:disabled):not(#_):not(#_):not(#_):active{box-shadow:0 0 0 transparent !important}
+    /* ── Practice ── */
+    .practice-main{padding:18px;margin-bottom:14px;background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:0 3px 0 var(--edge)}
+    .practice-main .d-title{font:700 1.3125rem/1.2 'Outfit','Nunito',sans-serif;color:var(--text)}.practice-main .d-sub{margin-top:4px;font-size:.9375rem;color:var(--muted)}
+    .practice-main .d-btn{width:100%;min-height:52px;margin-top:14px;border:none;border-radius:16px;font:800 1.0625rem/1 'Nunito',sans-serif;cursor:pointer}
+    .practice-row{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 14px;border:none;background:none;color:var(--text);text-align:left;font-family:'Nunito',sans-serif;cursor:pointer}
+    .practice-row .pr-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.practice-row b{font-size:1rem;font-weight:700}.practice-row .pr-text span{font-size:.875rem;color:var(--muted)}
+    .practice-row .set-chev{width:18px;height:18px;color:var(--muted)}
+    .sub-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.sub-head .section-heading{margin:0}.sub-head .back-btn{margin:0;flex:none}
+    /* ── Home: three tiles side by side ── */
+    .quick-actions.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .quick-actions.three .qa-tile{flex-direction:column;align-items:flex-start;gap:8px;padding:12px 10px}
+    .quick-actions.three .qa-tile:nth-child(1) .qa-icon,.quick-actions.three .qa-tile:nth-child(2) .qa-icon{background:#E2F3F6;color:#2C6E88}.quick-actions.three .qa-tile:nth-child(3) .qa-icon{background:#FDF1D8;color:#8A5D0B}
+    [data-theme="dark"] .quick-actions.three .qa-tile .qa-icon{background:var(--sand);color:#CDEFFB}
+    /* ── Links to the one place a setting lives ── */
+    .link-btn{min-height:44px;padding:0 6px;border:none;background:none;color:var(--ocean);font:800 .875rem/1 'Nunito',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}[data-theme="dark"] .link-btn{color:var(--sky)}
+    .ts-more{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-bottom:8px;font-size:.875rem;color:var(--muted)}.ts-more b{color:var(--text)}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js" integrity="sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+" crossorigin="anonymous"></script>
 </head>
@@ -3150,31 +3169,19 @@
         <div class="weekly-day-strip" id="weekly-day-strip"></div>
       </div>
     </div>
-    <h2 class="section-heading">Practice</h2>
-    <div class="quick-actions" id="quick-actions">
-      <button class="qa-tile" onclick="showTab('review')">
-        <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span>
-        <span class="qa-text"><span class="qa-title">Review</span><span class="qa-sub" id="qa-review-sub">Keep words fresh</span></span>
-      </button>
+    <h2 class="section-heading">Talk and listen</h2>
+    <div class="quick-actions three" id="quick-actions">
       <button class="qa-tile" onclick="showMainTab('talk')">
         <img class="qa-avatar" src="img/antonio-64.webp" alt="" width="40" height="40">
         <span class="qa-text"><span class="qa-title">Talk</span><span class="qa-sub">with Sôr António</span></span>
       </button>
       <button class="qa-tile" onclick="showTab('reading');showReadTab('listening')">
         <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg></span>
-        <span class="qa-text"><span class="qa-title">Listen</span><span class="qa-sub">Stories, dialogues</span></span>
+        <span class="qa-text"><span class="qa-title">Listen</span><span class="qa-sub">Hear and answer</span></span>
       </button>
       <button class="qa-tile qa-warm" id="qa-fourth" onclick="quickActionFourth()">
         <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
         <span class="qa-text"><span class="qa-title" id="qa-fourth-title">Music</span><span class="qa-sub" id="qa-fourth-sub">Learn with morna</span></span>
-      </button>
-      <button class="qa-tile" onclick="startMixedSession()">
-        <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></span>
-        <span class="qa-text"><span class="qa-title">Mix &amp; Review</span><span class="qa-sub">Words from lessons</span></span>
-      </button>
-      <button class="qa-tile" onclick="showTab('strengthen')">
-        <span class="qa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9.5v5"/><path d="M21 9.5v5"/><path d="M6.5 12h11"/></svg></span>
-        <span class="qa-text"><span class="qa-title">Strengthen</span><span class="qa-sub" id="strengthen-home-sub">Make words stick</span></span>
       </button>
     </div>
     <button type="button" class="home-community" onclick="showTab('community')"><span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a7 7 0 0 1 4 7"/></svg></span><span class="hc-text"><span class="hc-title">Community</span><span class="hc-sub">Posts and replies from other learners</span></span><svg class="ic set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -3225,10 +3232,7 @@
         <option value="portuguese">🇵🇹 Português</option>
       </select></div>
     <div class="setting-row"><span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></span><div class="set-text"><div class="setting-label">Language tracks</div></div><button type="button" class="set-btn" onclick="showScreen('track');renderLanguageTrack()" aria-label="View language tracks">View<svg class="ic set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
-    <div class="setting-row" id="dialect-row"><span class="set-ic t-sea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span><div class="set-text"><div class="setting-label">Dialect focus</div></div><select aria-label="Dialect Focus" id="dialect-select" class="voice-select" onchange="setDialect(this.value)">
-        <option value="santiago" selected>Santiago (Badiu)</option>
-        <option value="saovicente">São Vicente</option>
-      </select></div>
+    <div class="setting-row" id="dialect-row"><span class="set-ic t-sea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span><div class="set-text"><div class="setting-label">Dialect</div><div class="setting-sub">For Sôr António, writing feedback and the translator</div></div><select aria-label="Dialect" id="dialect-select" class="voice-select" onchange="setDialect(this.value)"></select></div>
     <div class="setting-row"><span class="set-ic t-gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></span><div class="set-text"><div class="setting-label">My goal</div></div><select aria-label="My Goal" id="goal-select" class="voice-select" onchange="state.learnerGoal=this.value;saveState();showToast('Goal updated ✓')">
         <option value="family">Talk with family</option>
         <option value="visit">Visit Cape Verde / Portugal</option>
@@ -3272,11 +3276,10 @@
       <h3 class="settings-group-title">Sôr António &amp; voice</h3>
       <div class="set-card">
     <div class="setting-row"><span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7a4 4 0 1 1-3.9 5H8v3H5v-3H3v-3h8.1A4 4 0 0 1 15 7z"/></svg></span><div class="set-text"><div class="setting-label">AI tutor setup</div></div><button type="button" class="set-btn" onclick="showScreen('ai');renderAiSetup()" aria-label="View AI tutor setup">View<svg class="ic set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
-    <div class="setting-row" data-ai-dialect-wrap><span class="set-ic t-sea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span><div class="set-text"><div class="setting-label">AI reply dialect</div></div><select class="voice-select ai-dialect-select" aria-label="AI reply dialect" onchange="setAiDialect(this.value)"></select></div>
     <div class="setting-row"><span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></span><div class="set-text"><div class="setting-label">Reading voice</div></div><button type="button" class="set-btn" onclick="goToVoicePicker()" aria-label="Choose the reading voice">Choose<svg class="ic set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
     <div class="setting-row"><span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></span><div class="set-text"><div class="setting-label">Auto-speak</div><div class="setting-sub">Reads the tutor's replies aloud in Talk</div></div><label class="toggle-switch"><input aria-label="Auto-speak" type="checkbox" id="settings-autospeak-toggle" onchange="settingsToggleAutoSpeak()"><span class="toggle-slider"></span></label></div>
     <div class="setting-row" data-kriolu-only><span class="set-ic t-sea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h10v2M9 5v14M7 19h4M14 13v-2h7v2M17.5 11v8M16 19h3"/></svg></span><div class="set-text"><div class="setting-label">Kriolu pronunciation</div><div class="setting-sub">Helps the Portuguese voice sound Kriolu. The spelling on screen stays the same.</div></div><label class="toggle-switch"><input aria-label="Kriolu Pronunciation" type="checkbox" id="kr-phonetic-toggle" onchange="toggleKrPhonetic(this.checked)" checked><span class="toggle-slider"></span></label></div>
-    <details class="setting-more"><summary class="setting-row"><span class="set-ic t-gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span><span class="set-text"><span class="setting-label">Premium voice (ElevenLabs)</span></span><span class="set-val"></span><svg class="ic set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+    <details class="setting-more dev-only"><summary class="setting-row"><span class="set-ic t-gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span><span class="set-text"><span class="setting-label">Premium voice (ElevenLabs)</span></span><span class="set-val"></span><svg class="ic set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
       <div class="setting-body"><div class="setting-sub">Paste your Netlify TTS URL for natural voices. Leave blank for the free browser voice.</div>
       <div style="display:flex;gap:8px">
         <input aria-label="Premium Voice (ElevenLabs)" type="text" id="tts-endpoint-input" class="api-input" placeholder="https://your-site.netlify.app/api/tts" style="flex:1" />
@@ -3325,7 +3328,7 @@
     </section>
     <div class="me-version">
       <div class="setting-sub" id="build-version">Version —</div>
-      <div class="setting-sub" id="build-diagnostics"></div>
+      <div class="setting-sub dev-only" id="build-diagnostics"></div>
       <button type="button" class="set-btn me-update" onclick="forceUpdate()">Check for update</button>
     </div>
     </div>
@@ -3380,15 +3383,20 @@
   </div>
 
   <!-- REVIEW MISTAKES -->
+  <div id="screen-practice" class="screen">
+    <h2 class="section-heading">Practice</h2>
+    <div id="practice-content"></div>
+  </div>
+
   <div id="screen-review" class="screen">
-    <h2 class="section-heading">Words to Review</h2>
+    <div class="sub-head"><button class="back-btn" aria-label="Back" onclick="goBackOr('practice')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="section-heading">Words to Review</h2></div>
     <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px">Words you've struggled with. Practice these to master them!</p>
     <div id="review-content"></div>
   </div>
 
   <!-- WORD STRENGTHENING -->
   <div id="screen-strengthen" class="screen">
-    <h2 class="section-heading">Word Strengthening</h2>
+    <div class="sub-head"><button class="back-btn" aria-label="Back" onclick="goBackOr('practice')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="section-heading">Word Strengthening</h2></div>
     <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px">Words you have started learning, practised in harder ways each time until you can say them yourself.</p>
     <div id="strengthen-content"></div>
   </div>
@@ -3421,7 +3429,6 @@
 
   <!-- DIALOGUES -->
   <div id="screen-dialogues" class="screen">
-    <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px">Listen to real conversations, then answer questions about them.</p>
     <div id="dlg-lib-list"></div>
     <div id="dlg-lib-detail" style="display:none"></div>
   </div>
@@ -3470,8 +3477,7 @@
       <div class="lang-pill" id="lang-to">🇬🇧 English</div>
     </div>
     <div class="ai-dialect-bar" data-ai-dialect-wrap>
-      <span>🗣️ Kriolu dialect:</span>
-      <select class="voice-select ai-dialect-select" aria-label="Translator dialect" onchange="setAiDialect(this.value)"></select>
+      <span>🗣️ <span data-dialect-name></span></span><button type="button" class="link-btn" aria-label="Change the dialect in Settings" onclick="goToSetting('dialect-select')">Change</button>
     </div>
 
     <div class="translate-card">
@@ -3538,7 +3544,7 @@
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
       <button class="back-btn" onclick="goBackOr('home')" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 class="section-heading" style="margin:0;flex:1">Community</h1>
-      <button onclick="toggleComposeBox()" title="Write a post" style="width:38px;height:38px;flex-shrink:0;border-radius:50%;background:var(--grad-sun);color:#fff;border:none;box-shadow:var(--shadow-coral);cursor:pointer;font-size:.95rem">✎</button>
+      <button onclick="toggleComposeBox()" title="Write a post" style="width:38px;height:38px;flex-shrink:0;border-radius:50%;background:#F2B33D;color:#3B2A06;border:none;box-shadow:0 3px 0 #B9832A;cursor:pointer;font-size:.95rem">✎</button>
     </div>
     <div id="community-signin"></div>
     <div id="community-compose" style="display:none;margin-bottom:14px">
@@ -3597,7 +3603,7 @@
       <div class="ai-ic">📡</div>
       <div style="font-size:.8125rem;color:var(--muted);line-height:1.5">Lessons, review and the phrasebook all run without a connection — only the tutor chat, translate and writing feedback need one.</div>
     </div>
-    <div style="text-align:center;font-size:.8125rem;color:var(--muted);margin-top:16px;line-height:1.6">Nothing you write is used for training.<br>Clearing the key stops all AI features immediately.</div>
+    <div class="own-key-section" style="text-align:center;font-size:.8125rem;color:var(--muted);margin-top:16px;line-height:1.6">Clearing the key stops all AI features immediately.</div>
   </div>
 
   <!-- CONVERSATION -->
@@ -3613,7 +3619,7 @@
       <button type="button" class="talk-settings-btn" id="talk-settings-btn" aria-label="Tutor settings" aria-expanded="false" aria-controls="tutor-settings" onclick="toggleTutorSettings()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4 17h3M11 17h9M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></button>
     </div>
     <details class="tutor-settings" id="tutor-settings">
-      <summary><span class="ts-title">Tutor settings</span><span class="ts-sub">Voice, level, dialect<span class="ts-key-only"> and API key</span></span><svg class="ic ts-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <summary><span class="ts-title">Tutor settings</span><span class="ts-sub">Voice and level<span class="ts-key-only"> and API key</span></span><svg class="ic ts-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="ts-body">
     <div class="api-key-panel">
       <label for="api-key-input">API key</label>
@@ -3621,13 +3627,8 @@
       <button class="api-save-btn" onclick="saveApiKey()">Save</button>
     </div>
     <div class="autospeak-row">
-      <span>Auto-speak</span>
-      <label class="toggle-switch"><input type="checkbox" id="autospeak-toggle" onchange="toggleAutoSpeak()"><span class="toggle-slider"></span></label>
-      <span id="autospeak-label" style="color:var(--muted);font-weight:600">Off</span>
-      <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
-        <span style="font-size:.75rem;color:var(--muted);font-weight:700">Voice</span>
-        <select id="voice-select" class="voice-select" aria-label="Reading voice" onchange="setVoice(this.value)"><option>Loading…</option></select>
-      </div>
+      <span style="font-size:.75rem;color:var(--muted);font-weight:700">Voice</span>
+      <select id="voice-select" class="voice-select" aria-label="Reading voice" onchange="setVoice(this.value)"><option>Loading…</option></select>
     </div>
     <div class="chat-tools-row">
       <div class="difficulty-dial">
@@ -3640,11 +3641,8 @@
           <option value="native">Native speed</option>
         </select>
       </div>
-      <div class="difficulty-dial" data-ai-dialect-wrap>
-        <span style="font-size:.75rem;color:var(--muted);font-weight:700">Dialect</span>
-        <select class="voice-select ai-dialect-select" aria-label="Sôr António's dialect" onchange="setAiDialect(this.value)"></select>
-      </div>
     </div>
+    <div class="ts-more"><span data-ai-dialect-wrap>Dialect: <b data-dialect-name></b> · </span><span>Auto-speak: <b id="autospeak-label">Off</b></span><button type="button" class="link-btn" aria-label="Change these in Settings" onclick="goToSetting(isPT() ? 'settings-autospeak-toggle' : 'dialect-select')">Change</button></div>
     <div class="chat-mini-row">
       <button class="chat-mini-btn" onclick="clearChatHistory()">Clear chat</button>
       <button class="chat-mini-btn" onclick="resetTutorMemory()">Reset memory</button>
@@ -5601,7 +5599,7 @@ function saveState() {
     communityFilter:state.communityFilter,
     notifEnabled:state.notifEnabled, reminderHour:state.reminderHour, lastReminderDate:state.lastReminderDate,
     checkpointsPassed:state.checkpointsPassed, grammarFocus:state.grammarFocus, lastWarmupDate:state.lastWarmupDate,
-    onboarded:state.onboarded, learnerGoal:state.learnerGoal, learnerLevel:state.learnerLevel, dialect:state.dialect, aiDialect:state.aiDialect, myLines:state.myLines, krPhonetic:state.krPhonetic, activeMission:state.activeMission, missionsDone:state.missionsDone, dailyReviewLimit:state.dailyReviewLimit, reviewLog:state.reviewLog, alupecSpelling:state.alupecSpelling, userName:state.userName, dialoguesDone:state.dialoguesDone,
+    onboarded:state.onboarded, learnerGoal:state.learnerGoal, learnerLevel:state.learnerLevel, dialect:state.dialect, aiDialect:state.aiDialect, autoSpeak:state.autoSpeak, myLines:state.myLines, krPhonetic:state.krPhonetic, activeMission:state.activeMission, missionsDone:state.missionsDone, dailyReviewLimit:state.dailyReviewLimit, reviewLog:state.reviewLog, alupecSpelling:state.alupecSpelling, userName:state.userName, dialoguesDone:state.dialoguesDone,
     lastReviewDate:state.lastReviewDate, lastLessonDate:state.lastLessonDate, lastApplyDate:state.lastApplyDate,
     spotlightsDone:state.spotlightsDone, markerCorrect:state.markerCorrect, podcastRuns:state.podcastRuns, microfixDone:state.microfixDone, warmupDone:state.warmupDone, antonioAsks:state.antonioAsks, grammarSkillsDone:state.grammarSkillsDone, errorReports:state.errorReports, dailyStats:state.dailyStats, recentMiss:state.recentMiss, passagesDone:state.passagesDone,
     lang:state.lang, langData:state.langData,
@@ -6018,11 +6016,17 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v221';
-const APP_VERSION = '0.15.8';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v222';
+const APP_VERSION = '0.16.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
+// The Play Store version is built with `npm run android:store`, which sets this. It hides what only a developer needs:
+// your own API key, the voice-server address and the technical details. The website and the test app keep them.
+const STORE_BUILD = window.KRIOLU_STORE === true;
+if (STORE_BUILD) document.documentElement.classList.add('store-build');
+// What to say when the tutor can't be reached. Only builds with a key box talk about keys.
+const noTutor = text => STORE_BUILD ? "Sôr António can't be reached right now. Check your connection and try again." : text;
 const IN_APP = !!((window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
   || (location.hostname === 'localhost' && /; wv\)/.test(navigator.userAgent)));
 const SITE_URL = 'https://aesthetic-centaur-b6af6f.netlify.app';
@@ -6124,7 +6128,7 @@ function showBuildVersion() {
   if (!el) return;
   let sw = 'no service worker';
   if (navigator.serviceWorker && navigator.serviceWorker.controller) sw = 'active';
-  el.textContent = 'Version ' + appVersionLabel(APP_VERSION, APP_BUILD) + (IN_APP ? ' · Android app' : ' · service worker ' + sw);
+  el.textContent = 'Version ' + appVersionLabel(APP_VERSION, APP_BUILD) + (STORE_BUILD ? '' : IN_APP ? ' · Android app' : ' · service worker ' + sw);
   const d = document.getElementById('build-diagnostics');
   if (d) {
     const n = id => { const x = document.getElementById(id); return x ? x.children.length : '—'; };
@@ -6175,7 +6179,7 @@ function renderProfileHeader() {
   const name = state.userName || 'Learner';
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'L';
   const L = langInfo(), lvNow = computeLevel().current;
-  const dialectBit = L.code === 'kriolu' ? ` · ${state.dialect === 'saovicente' ? 'São Vicente' : 'Santiago'}` : '';
+  const dialectBit = L.code === 'kriolu' ? ` · ${KR_DIALECTS[aiDialect()].island}` : '';
   const avatar = document.getElementById('profile-avatar');
   if (avatar) avatar.textContent = initials;
   const nameEl = document.getElementById('profile-name-display');
@@ -6210,11 +6214,13 @@ function goToVoicePicker() {
 }
 function settingsToggleAutoSpeak() {
   userHasInteracted = true;
-  autoSpeak = document.getElementById('settings-autospeak-toggle').checked;
-  const chatToggle = document.getElementById('autospeak-toggle');
-  if (chatToggle) chatToggle.checked = autoSpeak;
-  const label = document.getElementById('autospeak-label');
+  autoSpeak = state.autoSpeak = document.getElementById('settings-autospeak-toggle').checked;
+  saveState(); showAutoSpeak();
+}
+function showAutoSpeak() {
+  const label = document.getElementById('autospeak-label'), sw = document.getElementById('settings-autospeak-toggle');
   if (label) label.textContent = autoSpeak ? 'On' : 'Off';
+  if (sw) sw.checked = autoSpeak;
 }
 function closeSettings() { if (currentScreen() === 'me') goBackOr('home'); }
 
@@ -6319,7 +6325,7 @@ async function saveBackupInApp(backup, name) {
     } catch (e) {
       if (!e || e.code !== 'UNAVAILABLE' || !Share) throw e;
       shared = true;
-      await Share.share({ title: 'Kriolu backup', text: 'Kriolu backup (contains your API key if you saved one: keep it private)', files: [uri], dialogTitle: 'Save your Kriolu backup' });
+      await Share.share({ title: 'Kriolu backup', text: backup.apiKey ? 'Kriolu backup (contains your API key: keep it private)' : 'Kriolu backup', files: [uri], dialogTitle: 'Save your Kriolu backup' });
     }
   } catch (e) {
     if (!/cancel/i.test(said(e))) alert('⚠️ The backup was not saved: ' + said(e));
@@ -6361,9 +6367,9 @@ function importProgress(event) {
       localStorage.setItem('kriolu_state_v3', JSON.stringify(s));
       // A backup file can carry a key and a voice-server address. Those decide where your
       // chat and your text are sent, so they are only taken with an explicit yes.
-      if (typeof backup.apiKey === 'string' && backup.apiKey && /^sk-ant-[\w-]{10,}$/.test(backup.apiKey) &&
+      if (!STORE_BUILD && typeof backup.apiKey === 'string' && backup.apiKey && /^sk-ant-[\w-]{10,}$/.test(backup.apiKey) &&
           confirm('This backup also contains an Anthropic API key. Use it on this device?')) localStorage.setItem('kriolu_api_key', backup.apiKey);
-      if (typeof backup.ttsEndpoint === 'string' && backup.ttsEndpoint) {
+      if (!STORE_BUILD && typeof backup.ttsEndpoint === 'string' && backup.ttsEndpoint) {
         if (!isSafeVoiceEndpoint(backup.ttsEndpoint)) alert('The voice server address in this backup was not restored because it is not a secure (https) address.');
         else if (confirm('This backup also sets the voice server to:\n\n' + backup.ttsEndpoint + '\n\nThe words you ask to hear are sent there. Only continue if you recognise it. Use it?')) localStorage.setItem('kriolu_tts_endpoint', backup.ttsEndpoint);
       }
@@ -6615,14 +6621,15 @@ function toggleNotification() {
 }
 
 // Save the preferred reminder hour (0-23). Called from the time selector.
-// Fill and show every AI-dialect picker (Settings, translator, chat). Kriolu
-// only — the Portuguese course has one variety, so the pickers hide there.
+// The dialect is chosen in one place, Settings. Talk and Translate show it, with a link there. Kriolu only: the
+// Portuguese course has one variety, so all of it hides there.
 function syncAiDialectUI() {
-  const cur = aiDialect();
-  document.querySelectorAll('.ai-dialect-select').forEach(sel => {
+  const cur = aiDialect(), sel = document.getElementById('dialect-select');
+  if (sel) {
     if (!sel.options.length) sel.innerHTML = Object.entries(KR_DIALECTS).map(([k, d]) => `<option value="${k}">${escapeHTML(d.label)}</option>`).join('');
     sel.value = cur;
-  });
+  }
+  document.querySelectorAll('[data-dialect-name]').forEach(el => { el.textContent = KR_DIALECTS[cur].label; });
   document.querySelectorAll('[data-ai-dialect-wrap], [data-kriolu-only]').forEach(el => { el.style.display = isPT() ? 'none' : ''; });
   const kp = document.getElementById('kr-phonetic-toggle');
   if (kp) kp.checked = state.krPhonetic !== false;
@@ -6635,22 +6642,21 @@ function toggleKrPhonetic(on) {
   showToast(on ? '🗣️ Kriolu pronunciation on' : '🗣️ Plain Portuguese reading');
   speakText('N sta dretu, obrigadu. Kuma bu sta?', null);
 }
-function setAiDialect(d) {
+function setDialect(d) {
   if (!KR_DIALECTS[d]) return;
-  state.aiDialect = d;
+  state.dialect = d; state.aiDialect = d;
   saveState();
   syncAiDialectUI();
+  renderProfileHeader();
   // A result shown on screen was made in the previous dialect
   const card = document.getElementById('translate-result-card');
   if (card) card.style.display = 'none';
-  showToast(`🗣️ Sôr António and the translator now use ${KR_DIALECTS[d].label}`);
+  showToast(`Sôr António and the translator now use ${KR_DIALECTS[d].label}`);
 }
-function setDialect(d) {
-  state.dialect = d;
-  saveState();
-  syncAiDialectUI();
-  if (d === 'saovicente') showToast('🏝️ São Vicente mode — António will note Sampadjudu variants');
-  else showToast('🏝️ Santiago (Badiu) focus');
+// Opens Settings at one setting
+function goToSetting(id) {
+  showTab('me');
+  setTimeout(() => { const el = document.getElementById(id); if (!el) return; (el.closest('.setting-row') || el).scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); }, 250);
 }
 
 function setReminderTime(hour) {
@@ -6852,7 +6858,7 @@ function renderHomeBadges() {
 // ═══════════════════════════════════════════
 //  NAVIGATION
 // ═══════════════════════════════════════════
-const SCREENS = ['home','me','path','lessons','grammar','dialogues','reading','exercise','sentencelab','study','results','review','strengthen','translate','achievements','phrasebook','conversation','community','track','ai'];
+const SCREENS = ['home','me','path','lessons','grammar','dialogues','reading','exercise','sentencelab','study','results','practice','review','strengthen','translate','achievements','phrasebook','conversation','community','track','ai'];
 
 // Screens reached by "pushing" from wherever the user was, rather than being
 // a peer tab — they get a back arrow instead of bottom/sub nav, and remember
@@ -6864,16 +6870,18 @@ const PUSHED_SCREENS = ['exercise','sentencelab','study','results','achievements
 // tabs (home, community) hide it.
 const MAIN_TABS = [
   { id:'home', screens:['home'], also:['community'] },
-  { id:'learn', screens:['path','lessons','grammar','review','strengthen','dialogues'] },
+  { id:'learn', screens:['path','lessons','grammar','practice'], also:['review','strengthen','dialogues'] },
   { id:'talk', screens:['conversation','translate'] },
   { id:'words', screens:['phrasebook','reading'] },
   { id:'me', screens:['me'] },
 ];
 const SUB_NAV_LABELS = { // reuses the old top-bar's exact icon/label text
-  path:'Path', lessons:'Lessons', grammar:'Grammar', review:'Review', strengthen:'Strengthen', dialogues:'Dialogues',
+  path:'Path', lessons:'Lessons', grammar:'Grammar', practice:'Practice',
   conversation:'Chat', translate:'Translate',
   phrasebook:'Dictionary', reading:'Read',
 };
+// Screens opened from another tab's screen: that tab stays lit while they are open
+const SUB_PARENT = { review:'practice', strengthen:'practice', dialogues:'practice' };
 let navReturn = null;        // { screen } to restore when leaving a pushed screen
 let navHistory = [];         // screens visited before this one, most recent last: where the Android Back button goes
 let navGoingBack = false;    // true while Back is moving to an earlier screen (that move is not recorded)
@@ -6923,14 +6931,15 @@ function updateNavChrome(id) {
     return;
   }
   const main = mainTabFor(id);
-  if (main.screens.length > 1) mainTabSubScreen[main.id] = id;
+  const tab = SUB_PARENT[id] || id;
+  if (main.screens.length > 1 && main.screens.includes(tab)) mainTabSubScreen[main.id] = tab;
   document.querySelectorAll('.bottom-nav-btn').forEach(b => {
     const on = b.dataset.tab === main.id;
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   moveNavPill();
-  renderSubNav(main, main.screens.includes(id) ? id : null);
+  renderSubNav(main, main.screens.includes(tab) ? tab : null);
 }
 // The dark highlight slides to the tab you tapped
 function moveNavPill() {
@@ -6975,6 +6984,7 @@ function showTab(id) {
   if (id==='me') openSettingsPage();
   if (id==='phrasebook') renderPhrasebook();
   if (id==='achievements') renderAchievements();
+  if (id==='practice') renderPractice();
   if (id==='review') renderReview();
   if (id==='strengthen') renderStrengthen();
   if (id==='translate') updateTranslateUI();
@@ -7399,7 +7409,6 @@ function updateHomeStats() {
   // Count exactly what the Path counts, or the two screens disagree
   set('stat-lessons', PATH_ORDER.filter(isLessonComplete).length + ' / ' + PATH_ORDER.length + ' lessons');
   set('stat-words', state.masteredWords);
-  try { const c = strengthCounts(), n = c.reduce((a, b) => a + b, 0) - c[STRENGTH_TOP]; set('strengthen-home-sub', n ? `${n} word${n === 1 ? '' : 's'} to build` : 'Make words stick'); } catch (e) {}
   const levelXP = state.xp % 100;
   set('xp-label', `Level ${Math.floor(state.xp / 100) + 1} · ${100 - levelXP} to go`);
   const wPct = Math.min(100, Math.round((state.weeklyXP / state.weeklyGoal) * 100));
@@ -7488,15 +7497,13 @@ function renderHomeExtras() {
     cards += `<div class="daily-card mix-card">
       <span class="set-ic t-gold">${done ? IC.check : IC.sun}</span>
       <div class="d-text"><div class="d-title">${done ? "Today's Mix is done" : "Today's Mix"}</div>
-        <div class="d-sub">${done ? 'Come back tomorrow to keep your streak.' : (due > 0 ? `${due} word${due===1?'':'s'} due, plus words you have studied` : 'A mix of the words you have studied')}</div></div>
-      ${done ? '' : '<button class="d-btn" onclick="startDailyLesson()">Start</button>'}
+        <div class="d-sub">${done ? 'Want more? Open Practice.' : (due > 0 ? `${due} word${due===1?'':'s'} due, plus words you have studied` : 'A mix of the words you have studied')}</div></div>
+      <button class="d-btn" onclick="${done ? "showTab('practice')" : 'startDailyLesson()'}">${done ? 'More' : 'Start'}</button>
     </div>`;
     pathSlot.innerHTML = cards;
   }
-  // Quick actions: due count on Review; the Portuguese course has no music, so its
-  // fourth tile opens the grammar notes instead
-  const qaSub = document.getElementById('qa-review-sub');
-  if (qaSub) { const due = countDueWords(); qaSub.textContent = due > 0 ? `${due} word${due === 1 ? '' : 's'} due` : 'Keep words fresh'; }
+  // The Portuguese course has no music, so its
+  // third tile opens the grammar notes instead
   const qaT = document.getElementById('qa-fourth-title'), qaS = document.getElementById('qa-fourth-sub');
   if (qaT && qaS) { if (isPT()) { qaT.textContent = 'Grammar'; qaS.textContent = 'Short, clear notes'; } else { qaT.textContent = 'Music'; qaS.textContent = 'Learn with morna'; } }
   // Placement prompt (only if not done)
@@ -7519,7 +7526,7 @@ function renderHomeExtras() {
         { done: state.lastReviewDate === t, n:'1', label:'Warm up: review what\'s fading', hint: dueN ? dueN + ' words due' : 'quick drill', act: dueN ? 'startDueSession()' : 'startMicroFix()' },
         { done: state.lastLessonDate === t, n:'2', label:'Learn something new', hint: next ? 'any lesson counts — next up: ' + next.title : 'any lesson stage counts', act: next ? "startLesson('" + next.id + "')" : "showTab('path')" },
         { done: state.lastApplyDate === t, n:'3', label:'Apply: speak, listen or chat', hint:'any one of these counts',
-          routes:[['Shadow',"startShadowSession()"],['Dialogue',"showTab('reading')"],['Chat',"showTab('conversation')"]] },
+          routes:[['Shadow',"startShadowSession()"],['Dialogue',"showTab('dialogues')"],['Chat',"showTab('conversation')"]] },
       ];
       const doneCount = steps.filter(x => x.done).length;
       const fv = document.getElementById('flow-val'); if (fv) fv.textContent = `${doneCount} of 3 done`;
@@ -7565,7 +7572,7 @@ function renderHomeExtras() {
           if (rl) plan.push(`<button class="due-btn" style="width:100%;text-align:left" onclick="startLesson('${rl.id}')">${art(rl.icon)} For ${gi.line}: ${rl.title} →</button>`);
         }
       }
-      if (state.dialect === 'saovicente') plan.push(`<div style="font-size:.78rem;color:var(--muted);padding:4px 0">🏝️ São Vicente mode on — see the São Vicente dialect lesson for key differences.</div>`);
+      if (aiDialect() === 'saovicente') plan.push(`<div style="font-size:.78rem;color:var(--muted);padding:4px 0">🏝️ São Vicente mode on — see the São Vicente dialect lesson for key differences.</div>`);
       if (plan.length) {
         html += `<div class="home-block" data-wm="🧭">
           <div class="hb-title" style="margin-bottom:10px">This week's plan</div>${plan.join('')}</div>`;
@@ -9723,7 +9730,7 @@ function startUnitMission(unitIdx) {
   const mission = state.activeMission;
   chatPrompt = () => missionPrompt(mission);
   renderMissionBar();
-  if (!getApiKey()) { if (waitForTutor(() => startUnitMission(unitIdx))) return; appendBotMessage('Add your Anthropic API key in the AI Tutor setup to start this mission with me! ☝️', ''); return; }
+  if (!getApiKey()) { if (waitForTutor(() => startUnitMission(unitIdx))) return; appendBotMessage(noTutor('Add your Anthropic API key in the AI Tutor setup to start this mission with me! ☝️'), ''); return; }
   callClaude('Start the mission.');
 }
 function endMission() {
@@ -12435,7 +12442,7 @@ async function askAntonio(cacheKey, prompt, targetId, btn, maxTok) {
   try {
     const txt = await askAntonioAI(prompt, maxTok);
     if (txt) { antonioCachePut(cacheKey, txt); render(txt); }
-    else target.innerHTML = `<div style="font-size:.8rem;color:var(--muted);margin-top:8px">Add your API key in Settings to ask António.</div>`;
+    else target.innerHTML = `<div style="font-size:.8rem;color:var(--muted);margin-top:8px">${noTutor('Add your API key in Settings to ask António.')}</div>`;
   } catch (e) {
     target.innerHTML = `<div style="font-size:.8rem;color:var(--muted);margin-top:8px">Hmm, I couldn't reach my notes — try again in a moment.</div>`;
   }
@@ -12605,7 +12612,7 @@ async function submitWritingChallenge() {
   const task = WRITING_TASKS[id] || `Write a ${courseName()} sentence using words from "${lesson?.title || 'this lesson'}".`;
   if (!key) {
     // No API key — accept the attempt warmly and still reward the effort
-    if (fb) fb.innerHTML = `<div class="wc-result">✍️ ${isPT() ? 'Bom trabalho!' : 'Bon trabadju!'} You practiced writing: "<b>${escapeHTML(text)}</b>". Add your API key in the Chat tab for detailed feedback from Sôr António.</div>
+    if (fb) fb.innerHTML = `<div class="wc-result">✍️ ${isPT() ? 'Bom trabalho!' : 'Bon trabadju!'} You practiced writing: "<b>${escapeHTML(text)}</b>". ${STORE_BUILD ? '' : 'Add your API key in the Chat tab for detailed feedback from Sôr António.'}</div>
       <button class="next-btn" onclick="finishWritingChallenge()">Finish lesson →</button>`;
     state.score++; // small credit for attempting
     return;
@@ -12848,6 +12855,23 @@ function renderResults(r) {
 // ═══════════════════════════════════════════
 //  REVIEW SCREEN
 // ═══════════════════════════════════════════
+// Everything for going over what you have learned, in one place: one main button, then the four ways to practise
+function renderPractice() {
+  const box = document.getElementById('practice-content');
+  if (!box) return;
+  const due = countDueWords(), missed = getReviewWords().length, done = isDailyDoneToday(), counts = strengthCounts(), building = counts.reduce((a, b) => a + b, 0) - counts[STRENGTH_TOP], words = n => countOf(n, 'word', 'words');
+  const main = due ? { title: `${words(due)} to review`, sub: 'Best done today, before they fade', act: 'startDueSession()', go: 'Review now' }
+    : !done ? { title: "Today's Mix", sub: 'A mix of the words you have studied', act: 'startDailyLesson()', go: 'Start' }
+    : { title: 'All done for today', sub: 'Go again with words from your lessons', act: 'startMixedSession()', go: 'Practice more' };
+  const row = (tone, path, title, sub, act) => `<button type="button" class="practice-row" onclick="${act}"><span class="set-ic ${tone}">${icSVG(path)}</span><span class="pr-text"><b>${title}</b><span>${sub}</span></span>${IC.chev}</button>`;
+  box.innerHTML = `<div class="practice-main"><div class="d-title">${main.title}</div><div class="d-sub">${main.sub}</div><button type="button" class="d-btn" onclick="${main.act}">${main.go}</button></div>
+    <div class="set-card">
+      ${row('', 'M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5', 'Review', missed ? words(missed) + ' from your mistakes' : 'Mistakes, shadowing and podcast', "showTab('review')")}
+      ${row('t-coral', 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5', 'Mix &amp; Review', 'Words from your lessons, mixed', 'startMixedSession()')}
+      ${row('t-green', 'M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11', 'Strengthen', building ? words(building) + ' to build up' : 'See how well each word has stuck', "showTab('strengthen')")}
+      ${row('t-sea', 'M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z', 'Dialogues', 'Listen to a scene, then answer', "showTab('dialogues')")}
+    </div>`;
+}
 function renderReview() {
   const content = document.getElementById('review-content');
   if (!content) return;
@@ -12880,7 +12904,7 @@ function renderReview() {
     <div class="hb-title" style="margin-bottom:10px">Practice toolkit</div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <button class="due-btn" style="width:100%;text-align:left" onclick="startShadowSession()">🗣️ Sentence Shadowing <span style="font-weight:600;opacity:.85;font-size:.78rem">— hear it, say it, get scored</span></button>
-      <button class="due-btn" style="width:100%;text-align:left" onclick="startMicroFix()">🩹 2-Minute Fix-It <span style="font-weight:600;opacity:.85;font-size:.78rem">— drill your weakest words in context</span></button>
+      <button class="due-btn btn-mistake" style="width:100%;text-align:left" onclick="startMicroFix()">🩹 2-Minute Fix-It <span style="font-weight:600;opacity:.85;font-size:.78rem">— drill your weakest words in context</span></button>
       <button class="due-btn" style="width:100%;text-align:left" id="podcast-btn" onclick="togglePodcastMode()">🎧 Podcast Mode <span style="font-weight:600;opacity:.85;font-size:.78rem">— hands-free audio review</span></button>
       <div id="podcast-status" style="display:none;font-size:.85rem;font-weight:700;color:var(--accent-text);text-align:center;padding:6px"></div>
     </div>
@@ -12894,7 +12918,7 @@ function renderReview() {
   }
 
   content.innerHTML = dueBanner + `
-    <button onclick="startReviewSession()" style="width:100%;padding:13px;background:var(--coral);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;margin-bottom:14px">
+    <button onclick="startReviewSession()" class="btn-mistake" style="width:100%;padding:13px;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;margin-bottom:14px">
       🎯 Practice These ${struggling.length} Word${struggling.length===1?'':'s'}
     </button>
     <div style="font-size:.75rem;color:var(--muted);margin-bottom:12px">Get a word right ${REVIEW_CLEAR_STREAK} times in a row and it drops off this list. Dots show your progress.</div>` +
@@ -13989,14 +14013,6 @@ async function speakWordByWord(text, btnEl, stillWanted) {
   if (btnEl) btnEl.classList.remove('speaking', 'playing');
 }
 
-function toggleAutoSpeak() {
-  userHasInteracted = true;
-  autoSpeak = document.getElementById('autospeak-toggle').checked;
-  document.getElementById('autospeak-label').textContent = autoSpeak ? 'On' : 'Off';
-  const settingsToggle = document.getElementById('settings-autospeak-toggle');
-  if (settingsToggle) settingsToggle.checked = autoSpeak;
-}
-
 // Line icons for controls whose icon changes at run time
 const UI_ICON = {
   mic:  '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
@@ -14145,7 +14161,7 @@ function chatStore(lang) { return lang === currentLang() ? state : (state.langDa
 // End-of-conversation recap: new words, mistakes, and what to practice next
 async function endChatRecap() {
   const key = await tutorKey();
-  if (!key) { appendBotMessage('Add your API key to get a recap!', ''); return; }
+  if (!key) { appendBotMessage(noTutor('Add your API key to get a recap!'), ''); return; }
   if ((state.chatHistory || []).length < 2) { appendBotMessage('Chat with me a little first, then I\'ll give you a recap! 😊', ''); return; }
   const lang = currentLang();
   showTyping();
@@ -14177,7 +14193,7 @@ function setChatDifficulty(val) {
 async function suggestTopics() {
   const key = await tutorKey();
   const win = document.getElementById('chat-window');
-  if (!key) { appendBotMessage('Add your API key to get topic suggestions!', ''); return; }
+  if (!key) { appendBotMessage(noTutor('Add your API key to get topic suggestions!'), ''); return; }
   const lang = currentLang();
   showTyping();
   try {
@@ -14281,7 +14297,7 @@ function renderDailyChallengeScreen() {
 function startDailyChallenge() {
   const key = getApiKey();
   if (!key && waitForTutor(() => startDailyChallenge())) return;
-  if (!key) { appendBotMessage('Add your API key to start the daily challenge!', ''); return; }
+  if (!key) { appendBotMessage(noTutor('Add your API key to start the daily challenge!'), ''); return; }
   // Pick a stable challenge for today based on the date
   const dayNum = Math.floor(new Date().setHours(0,0,0,0) / 86400000);
   const challenge = DAILY_CHALLENGES[dayNum % DAILY_CHALLENGES.length];
@@ -15017,7 +15033,7 @@ function startScenario(scenario) {
   saveState();
   const win = document.getElementById('chat-window');
   win.innerHTML = '';
-  if (!key) { appendBotMessage('Please save your Anthropic API key above first! ☝️', ''); return; }
+  if (!key) { appendBotMessage(noTutor('Please save your Anthropic API key above first! ☝️'), ''); return; }
   callClaude('Start the scenario.');
 }
 
@@ -15115,6 +15131,7 @@ async function claudeFetch(body, tier) {
 // translate panels already read/write, so all three stay in sync.
 // The Kriolu-aware microphone: what it does with the voice, and a switch
 function sttLogHTML() {
+  if (STORE_BUILD) return '';
   let log = []; try { log = JSON.parse(localStorage.getItem('kriolu_stt_log') || '[]'); } catch (e) {}
   if (!log.length) return '';
   const line = e => escapeHTML([e.at, e.secs != null ? e.secs + 's' : '', e.kb != null ? e.kb + ' KB' : '', e.chars != null ? (e.chars ? e.chars + ' letters' : 'no words') : '', e.none ? 'no audio' : '', e.peak != null ? 'level ' + e.peak : '', e.mode || '', e.dead ? 'silent mic' : '', e.err ? 'problem: ' + e.err : ''].filter(Boolean).join(' · '));
@@ -15137,7 +15154,7 @@ function renderAiSetup() {
   const card = document.getElementById('ai-status-card');
   if (card) {
     card.style.background = connected ? '#D4F5F1' : 'var(--bg)';
-    const sub = tutorServer ? 'Sôr António is provided by the app, so you do not need a key' : connected ? 'Chat, feedback and voice are all live with your own key' : 'Add your own key below to turn the tutor on';
+    const sub = tutorServer ? 'Sôr António is provided by the app, so you do not need a key' : connected ? 'Chat, feedback and voice are all live with your own key' : noTutor('Add your own key below to turn the tutor on');
     card.innerHTML = `<div style="display:flex;align-items:center;gap:12px">
       <div style="width:10px;height:10px;flex:none;border-radius:50%;background:${connected ? 'var(--correct)' : 'var(--muted)'}"></div>
       <div><div style="font-weight:800;font-size:.85rem;color:${connected ? '#0F5C52' : 'var(--text)'}">${connected ? 'Connected' : 'Not connected'}</div>
@@ -15151,7 +15168,7 @@ function renderAiSetup() {
   if (note) {
     const hasOwn = !!localStorage.getItem('kriolu_api_key');
     note.innerHTML = `<div style="font-weight:700;font-size:.85rem;margin-bottom:4px">No key needed</div>The tutor runs on the app's own connection, so nothing secret is kept on this device.` +
-      (hasOwn ? `<div style="margin-top:10px">An API key you saved earlier is still stored here and is no longer used.</div><button style="margin-top:10px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 14px;font:800 .78rem/1 'Nunito',sans-serif;cursor:pointer" onclick="clearApiKeyFromAiSetup()">Remove the saved key from this device</button>` : '');
+      (hasOwn && !STORE_BUILD ? `<div style="margin-top:10px">An API key you saved earlier is still stored here and is no longer used.</div><button style="margin-top:10px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 14px;font:800 .78rem/1 'Nunito',sans-serif;cursor:pointer" onclick="clearApiKeyFromAiSetup()">Remove the saved key from this device</button>` : '');
   }
 }
 function toggleAiKeyVisibility(el) {
@@ -15182,7 +15199,7 @@ function clearApiKeyFromAiSetup() {
 
 function initConversation() {
   if (!state.chatHistory.length) {
-    if (!getApiKey()) { if (waitForTutor(() => initConversation())) return; appendBotMessage('Please enter your Anthropic API key above to start chatting!', ''); return; }
+    if (!getApiKey()) { if (waitForTutor(() => initConversation())) return; appendBotMessage(noTutor('Please enter your Anthropic API key above to start chatting!'), ''); return; }
     callClaude(`Start the conversation with a warm greeting in ${aiLang().name}.`);
   }
 }
@@ -15276,14 +15293,14 @@ async function onboardLang(lang) {
   document.getElementById('onboard-step0').style.display = 'none';
   // Dialect only applies to the Kriolu track — Portuguese skips straight to goal.
   if (lang === 'kriolu') {
-    onboardDialectPick(state.dialect === 'saovicente' ? 'saovicente' : 'santiago');
+    onboardDialectPick(aiDialect() === 'saovicente' ? 'saovicente' : 'santiago');
     document.getElementById('onboard-step-dialect').style.display = 'block';
   } else {
     showOnboardGoalStep();
   }
 }
 function onboardDialectPick(d) {
-  state.dialect = d;
+  state.dialect = d; state.aiDialect = d;
   const santiagoBtn = document.getElementById('onboard-dialect-santiago');
   const visenteBtn = document.getElementById('onboard-dialect-visente');
   if (santiagoBtn) santiagoBtn.style.outline = d === 'santiago' ? '2px solid var(--sky)' : 'none';
@@ -15448,7 +15465,7 @@ async function sendMessage() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
   if (!text) return;
-  if (!(await tutorKey())) { appendBotMessage('Please save your API key first! ☝️', ''); return; }
+  if (!(await tutorKey())) { appendBotMessage(noTutor('Please save your API key first! ☝️'), ''); return; }
   const wasSpeech = lastInputWasSpeech, heard = lastSpeechHeard;
   const unsure = wasSpeech && !heard ? lastSttUnsure : [];   // only when the text is exactly what Scribe returned
   lastInputWasSpeech = false; lastSpeechHeard = ''; lastSttUnsure = [];
@@ -15687,7 +15704,7 @@ async function chatExplain(msgId) {
   if (!m) return;
   const extra = document.getElementById(msgId + '-extra');
   const key = await tutorKey();
-  if (!key) { if (extra) extra.innerHTML = '<div class="msg-note">Add your API key to use explanations.</div>'; return; }
+  if (!key) { if (extra) extra.innerHTML = `<div class="msg-note">${noTutor('Add your API key to use explanations.')}</div>`; return; }
   if (extra) extra.innerHTML = '<div class="msg-note">💡 Thinking…</div>';
   try {
     const resp = await claudeFetch({ max_tokens:350,
@@ -15706,7 +15723,7 @@ async function chatSaveWords(msgId) {
   if (!m) return;
   const extra = document.getElementById(msgId + '-extra');
   const key = await tutorKey();
-  if (!key) { if (extra) extra.innerHTML = '<div class="msg-note">Add your API key to save words.</div>'; return; }
+  if (!key) { if (extra) extra.innerHTML = `<div class="msg-note">${noTutor('Add your API key to save words.')}</div>`; return; }
   if (extra) extra.innerHTML = '<div class="msg-note">⭐ Finding key words…</div>';
   const lang = currentLang();
   try {
@@ -16003,7 +16020,7 @@ async function doTranslate(fresh) {
     document.getElementById('translate-note').textContent = '';
     const note = document.createElement('div');
     document.getElementById('translate-api-input').focus();
-    showTranslation('⚠️ Enter your Anthropic API key above to translate.', '');
+    showTranslation('⚠️ ' + (STORE_BUILD ? "The translator can't be reached right now. Check your connection and try again." : 'Enter your Anthropic API key above to translate.'), '');
     return;
   }
 
@@ -16322,7 +16339,7 @@ async function submitWriting() {
   if (!text) return;
   const key = await tutorKey();
   if (!key) {
-    document.getElementById('writing-feedback').innerHTML = `<div class="feedback-bar wrong">Please save your API key in the Chat tab first — writing feedback uses the AI tutor.</div>`;
+    document.getElementById('writing-feedback').innerHTML = `<div class="feedback-bar wrong">${noTutor('Please save your API key in the Chat tab first — writing feedback uses the AI tutor.')}</div>`;
     return;
   }
   const fb = document.getElementById('writing-feedback');
@@ -16451,22 +16468,6 @@ function openGrammar(id) {
 
 
 let dlgPlaying = false;
-function renderDialogueCards() {
-  return `<div style="font-family:'Outfit','Nunito',sans-serif;font-weight:600;font-size:1.1rem;color:var(--text);margin:4px 0 10px">Dialogues — listen and answer</div>`
-    + DIALOGUES.map(d => {
-      const done = (state.dialoguesDone || []).includes(d.id);
-      const opener = DLG_LONGFORM_IDS.includes(d.id) ? `openLongform('${d.id}')` : `openDialogue('${d.id}')`;
-      return `<div class="story-card" onclick="${opener}">
-        <div class="s-icon">${art(d.icon)}</div>
-        <div style="flex:1">
-          <div class="s-title">${d.title} ${done ? '<span style="color:var(--correct)">✓</span>' : ''}</div>
-          <div class="s-titleE">${d.titleE} — ${d.lines.length} lines · ${d.quiz.length} questions</div>
-          <span class="s-level level-${d.level}">${d.level}</span>
-        </div></div>`;
-    }).join('')
-    ;
-}
-
 // The 4 long-form dialogues (14-24 lines, 6-8 quiz questions) reuse the exact
 // same shape as the short scenes, so they're tagged rather than split into a
 // separate data structure.
@@ -16485,7 +16486,8 @@ function renderDialogueLibrary() {
   const levels = ['All', ...PATH_LEVELS.filter(l => DIALOGUES.some(d => d.level === l))];
   const shown = DIALOGUES.filter(d => dlgLibLevelFilter === 'All' || d.level === dlgLibLevelFilter);
   list.innerHTML = `
-    <div style="font-size:.78rem;color:var(--muted);margin-bottom:11px">${DIALOGUES.length} scenes · every line with audio</div>
+    <div class="sub-head"><button class="back-btn" aria-label="Back" onclick="goBackOr('practice')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="section-heading">Dialogues</h2></div>
+    <p style="font-size:.875rem;color:var(--muted);margin-bottom:12px">Listen to real conversations, then answer questions about them. ${DIALOGUES.length} scenes, every line with audio.</p>
     ${levels.length > 2 ? `<div id="dlg-lib-chips" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;padding-bottom:2px">
         ${levels.map(l => `<button type="button" class="dict-chip${dlgLibLevelFilter === l ? ' active' : ''}" onclick="setDlgLibLevelFilter('${escapeJS(l)}',this)">${escapeHTML(l)}</button>`).join('')}
       </div>` : ''}
@@ -17172,7 +17174,7 @@ function renderReadingList() {
   list.style.display = 'block';
   const levels = ['All', ...new Set(STORIES.map(s => s.level))];
   const shownStories = STORIES.filter(s => storyLevelFilter === 'All' || s.level === storyLevelFilter);
-  list.innerHTML = renderDialogueCards() + renderPassageCards()
+  list.innerHTML = renderPassageCards()
     + `<div style="font-weight:800;color:var(--accent-text);margin:18px 0 10px">📚 Stories</div>`
     + (levels.length > 2 ? `<div id="story-level-chips" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px;padding-bottom:2px">
         ${levels.map(l => `<button type="button" class="dict-chip${storyLevelFilter === l ? ' active' : ''}" onclick="setStoryLevelFilter('${escapeJS(l)}',this)">${escapeHTML(l)}</button>`).join('')}
@@ -18196,8 +18198,7 @@ async function init() {
     startReminderWatcher();
   }
   // Restore dialect & goal selectors
-  const dsel = document.getElementById('dialect-select');
-  if (dsel && state.dialect) dsel.value = state.dialect;
+  autoSpeak = !!state.autoSpeak; showAutoSpeak();
   syncAiDialectUI();
   const gsel = document.getElementById('goal-select');
   if (gsel && state.learnerGoal) gsel.value = state.learnerGoal;

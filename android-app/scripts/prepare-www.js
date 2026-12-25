@@ -27,8 +27,10 @@ fs.copyFileSync(core, path.join(out, 'capacitor.js'));
 const indexPath = path.join(out, 'index.html');
 let html = fs.readFileSync(indexPath, 'utf8');
 if (!/<head[^>]*>/i.test(html)) throw new Error('index.html has no <head>');
-html = html.replace(/<head[^>]*>/i, (m) => m + '\n  <script src="capacitor.js"></script>');
+// KRIOLU_STORE=1 (npm run android:store) makes the Play Store version: no API key box, voice address or technical details
+const store = process.env.KRIOLU_STORE === '1';
+html = html.replace(/<head[^>]*>/i, (m) => m + (store ? '\n  <script>window.KRIOLU_STORE = true;</script>' : '') + '\n  <script src="capacitor.js"></script>');
 fs.writeFileSync(indexPath, html);
 
 const n = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? n(path.join(dir, e.name)) : 1), 0);
-console.log('prepare-www: ' + n(out) + ' files in android-app/www');
+console.log('prepare-www: ' + n(out) + ' files in android-app/www' + (store ? ' (store version)' : ''));
