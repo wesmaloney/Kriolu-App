@@ -6732,6 +6732,7 @@ const KR_LESSONS = [
       { k: 'Otra bes', e: 'Again', ex: 'Tenta otra bes, pur favor.', exE: 'Try again, please.' },
       { k: 'Vontadi', e: 'Will / desire', ex: 'N ka ten vontadi di sai.', exE: 'I don\'t feel like going out.' },
       { k: 'Grupu', e: 'Group', ex: 'Nu forma un grupu di trabadju.', exE: 'We formed a work group.' },
+      { k: 'Dadu (di da)', e: 'Given (from da, to give)', ex: 'É ka nada dadu.', exE: 'It\'s not a freebie.' },
     ]
   },
   {
