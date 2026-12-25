@@ -30,6 +30,10 @@ the app, so it would be lost; use Settings, Backup first).
   there the microphone exercises are skipped in the app.
 - No service worker: the app is updated by installing a newer app file, not by the website's update check.
 
+## Store version
+`npm run android:store` prepares the same app for the Play Store: it leaves out the API key box, the voice-server address
+and the technical details in Settings. The website and the test build keep them. No store version is built or published yet.
+
 ## Building locally
 `cd android-app && npm ci && npm run android:init`, then open `android-app/android` in Android Studio (JDK 21).
 The generated `android/` and `www/` folders are not committed.
