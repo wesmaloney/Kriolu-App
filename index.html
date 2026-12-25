@@ -483,7 +483,7 @@
     .anat-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
     .anat-seg{--ac:var(--muted);background:var(--bg);border-radius:10px;padding:6px 9px 5px;border-bottom:3px solid var(--ac);min-width:0;max-width:100%}
     .anat-words{font-weight:700;font-size:.9rem;color:var(--text);overflow-wrap:anywhere}
-    .anat-lbl{font-size:.6rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-top:2px}
+    .anat-lbl{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-top:2px}
     .anat-who{--ac:#1B6B93}.anat-tense,.anat-aspect{--ac:#C2451A}.anat-not{--ac:#B42318}.anat-action{--ac:#12796F}
     .anat-what{--ac:#5B3E96}.anat-where,.anat-to{--ac:#8A5A0B}.anat-how{--ac:#0E7490}.anat-when{--ac:#087083}.anat-joins{--ac:#5E6B78}
     [data-theme="dark"] .anat-who{--ac:#6CC4F0}[data-theme="dark"] .anat-tense,[data-theme="dark"] .anat-aspect{--ac:#FF9466}
@@ -624,7 +624,7 @@
     .feedback-bar.correct{background:var(--ok-bg);color:var(--ok-fg)}
     .feedback-bar.wrong{background:var(--bad-bg);color:var(--bad-fg)}
     .skill-why{border-radius:12px;padding:13px 15px;margin-top:10px;font-size:.85rem;line-height:1.55}
-    .skill-why-label{font-weight:800;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+    .skill-why-label{font-weight:800;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
     .skill-why-text{margin-top:6px}
     .skill-why.correct{background:var(--ok-bg);color:var(--ok-fg)}
     .skill-why.wrong{background:#FFF4E0;color:#4A3208}
@@ -2596,6 +2596,14 @@
     [data-theme="dark"] .fb-ok .fb-link{color:#8FDDB6}[data-theme="dark"] .fb-bad .fb-link{color:#FFB4A0}
     .fb-body{padding:12px;margin-bottom:12px;border-radius:14px;background:var(--card);color:var(--text)}
     .fb-cap{font-size:.75rem;font-weight:800;color:var(--muted);margin-bottom:4px}
+    .fb-ans{display:flex;flex-direction:column;gap:1px}
+    .fb-ans-cap{font-size:.75rem;font-weight:800;color:var(--muted)}
+    .fb-ans b{font:800 1.25rem/1.25 'Outfit','Nunito',sans-serif;color:var(--text)}
+    .fb-ans i,.fb-ex{font-style:normal;font-weight:600;font-size:.9375rem;color:var(--text)}
+    .fb-ex{display:block;margin-top:4px}
+    .fb-sheet > .anat-details{margin:0 0 14px}
+    .tutor-text p{margin:0 0 8px}.tutor-text p:last-child{margin-bottom:0}
+    .tutor-text :is(ul,ol){margin:0 0 8px;padding-left:20px}.tutor-text li{margin-bottom:4px}
     .fb-pair{font-size:1.0625rem;font-weight:700;line-height:1.7;overflow-wrap:anywhere;text-align:left}
     .fb-pair .fb-cap + div + .fb-cap{margin-top:8px}
     .fb-pair .fb-cap{line-height:1.3}
@@ -2605,7 +2613,7 @@
     .dw-bad > span:first-child{display:inline-block;margin-right:4px;text-decoration:none}
     .fb-sheet > :is(.marker-key,.about-card,.skill-why,.odd-reveal){margin:0 0 12px}
     .ask-answer{display:flex;gap:12px;align-items:flex-start;padding:12px;margin:8px 0;border-radius:16px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:.9375rem;line-height:1.5;text-align:left}
-    .ask-answer > div{flex:1;white-space:pre-line}
+    .ask-answer > div{flex:1;min-width:0}
     .ask-answer .pose{flex:none;width:48px;height:48px;border-radius:50%;background:#FBF4EA}
     .ask-thinking > div{align-self:center;color:var(--muted);font-weight:700}
 
@@ -2713,11 +2721,11 @@
     .dict-search-pill > .ic{width:20px;height:20px;color:var(--muted)}
     .dict-search-pill .type-input{flex:1;min-width:0;min-height:44px;padding:0;border:none;outline:none;background:transparent;box-shadow:none;font-size:1rem}
     .dict-search-pill:focus-within{outline:3px solid color-mix(in srgb,var(--lagoon) 55%,transparent);outline-offset:1px}
-    .dict-dirs{display:flex;flex:none;padding:3px;border-radius:12px;background:var(--sand)}
-    .dict-dirs .dict-dir-tab{flex:none;min-height:38px;padding:0 9px;border:none;border-radius:10px;font:800 .8125rem/1 'Nunito',sans-serif;box-shadow:none}
-    .dict-chips{display:flex;gap:8px;overflow-x:auto;margin:14px -14px 4px;padding:0 14px 2px;scrollbar-width:none}
+    .dict-dirs{display:flex;padding:3px;margin-top:10px;border-radius:14px;background:var(--sand)}
+    .dict-dirs .dict-dir-tab{flex:1;min-height:44px;padding:0 9px;border:none;border-radius:10px;font:800 .8125rem/1 'Nunito',sans-serif;box-shadow:none}
+    .dict-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
     .dict-chips::-webkit-scrollbar,.scenario-chips::-webkit-scrollbar,.tip-chips::-webkit-scrollbar{display:none}
-    .dict-chips .dict-chip{flex:none}
+    .dict-chips .dict-chip{flex:none;min-height:44px}
     .phrase-category{margin:12px 0 0;border-radius:22px;box-shadow:0 3px 0 var(--edge)}
     .phrase-cat-header{width:100%;gap:12px;min-height:64px;padding:12px 14px;border:none;background:none;color:var(--text);text-align:left;font-family:'Nunito',sans-serif;cursor:pointer}
     .phrase-cat-header::before{display:none}
@@ -2742,7 +2750,11 @@
     .say-btn .ic,.phrase-row .fav-btn .ic{width:19px;height:19px}
     .phrase-row .fav-btn{width:36px;background:none;color:var(--muted)}.phrase-row .fav-btn.on{color:#B07A12}
     [data-theme="dark"] .phrase-row .fav-btn.on{color:#F2B33D}
-    @media (max-width:374px){.word-tag{display:none}}
+    .pr-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
+    .pr-lesson{font-size:.75rem;font-weight:700;color:var(--muted)}
+    .phrase-row .phrase-kriolu.pr-long{font-size:.9375rem;line-height:1.35}
+    .dict-results{margin-top:10px;background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 3px 0 var(--edge)}
+    .dict-results .phrase-row:first-child{border-top:none}
 
     /* ── Talk ── */
     .convo-header.talk-hero{grid-template-columns:auto 1fr auto;grid-template-areas:"av name set" "av status set" "wave wave wave"}
@@ -2963,6 +2975,7 @@
     html[data-theme="dark"] .toggle-switch input:checked + .toggle-slider,html[data-theme="dark"] .set-card .toggle-switch input:checked + .toggle-slider{background:#2FA878;box-shadow:inset 0 0 0 1.5px #8FE8C2}
     /* Boxes you type in or tap */
     html[data-theme="dark"] :is(.type-input,.chat-input-row,.dict-search-pill,.api-input,textarea,.blank-input){border-color:var(--ctl)}
+    html[data-theme="dark"] .type-input.wrong-ans.wrong-ans{border-color:var(--wrong)}html[data-theme="dark"] .type-input.correct-ans.correct-ans{border-color:var(--correct)}
     html[data-theme="dark"] :is(.dict-search-pill,.chat-input-row) .type-input,html[data-theme="dark"] .chat-input-row .chat-input{border:none}
     html[data-theme="dark"] .voice-select:not(.set-card *),html[data-theme="dark"] .lang-pill,html[data-theme="dark"] #screen-translate .mic-btn:not(.listening){border-color:var(--ctl);color:var(--text)}
     html[data-theme="dark"] #screen-ai .due-btn,html[data-theme="dark"] #screen-me .due-btn{border-color:var(--ctl)}
@@ -3002,7 +3015,7 @@
     html[data-theme="dark"] .due-btn span{opacity:1 !important}
     html[data-theme="dark"] .artist-sp{background:#157A3E;color:#FFFFFF}
     html[data-theme="dark"] .dc-history-text{color:var(--text);opacity:1}
-    html[data-theme="dark"] :is(.start-btn,.submit-btn,.due-btn,.study-btn):disabled{opacity:1;background:var(--sand) !important;color:var(--muted) !important;box-shadow:inset 0 0 0 1.5px var(--ctl)}
+    html[data-theme="dark"] :is(.start-btn,.submit-btn,.due-btn,.study-btn):disabled:not(#_):not(#_){opacity:1;background:var(--sand) !important;color:var(--muted) !important;box-shadow:inset 0 0 0 1.5px var(--ctl)}
     html[data-theme="dark"] .rh svg:first-child{fill:#6F8B97}
     html[data-theme="dark"] .lesson-card.lc-done{border-color:#5FD3A0 !important}
     html[data-theme="dark"] .lc-done .lc-check{background:#1B7D57}
@@ -3458,10 +3471,10 @@
       <div class="dict-search-pill">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5"/></svg>
         <input type="search" id="dict-search" class="type-input" aria-label="Search the dictionary" placeholder="Search words" oninput="onDictSearchInput()" />
-        <div role="group" aria-label="Dictionary direction" class="dict-dirs">
-          <button type="button" id="dict-dir-kr" class="dict-dir-tab active" aria-pressed="true" aria-label="Kriolu to English" onclick="setDictDirection(false)">KV→EN</button>
-          <button type="button" id="dict-dir-en" class="dict-dir-tab" aria-pressed="false" aria-label="English to Kriolu" onclick="setDictDirection(true)">EN→KV</button>
-        </div>
+      </div>
+      <div role="group" aria-label="Dictionary direction" class="dict-dirs">
+        <button type="button" id="dict-dir-kr" class="dict-dir-tab active" aria-pressed="true" aria-label="Kriolu to English" onclick="setDictDirection(false)">KV → EN</button>
+        <button type="button" id="dict-dir-en" class="dict-dir-tab" aria-pressed="false" aria-label="English to Kriolu" onclick="setDictDirection(true)">EN → KV</button>
       </div>
       <div id="dict-filter-chips" class="dict-chips">
         <button type="button" class="dict-chip active" onclick="setDictFilter('all',this)">All</button>
@@ -4594,7 +4607,7 @@ function migrateMergedLessons() {
     });
     const seen = new Set();
     state[f] = state[f].map(x => (typeof x === 'string' && WORD_RENAMES[x]) ? WORD_RENAMES[x] : x)
-      .filter(x => { const key = typeof x === 'string' ? x : x && x.k; if (key === undefined) return true; if (seen.has(key)) return false; seen.add(key); return true; });
+      .filter(x => { const key = typeof x === 'string' ? x : x && x.k !== undefined ? x.k + (x.e ? '\n' + x.e : '') : undefined; if (key === undefined) return true; if (seen.has(key)) return false; seen.add(key); return true; });
   });
   // Checkpoints used to be keyed by the unit's position, which reordering
   // changes; they are now keyed by unit id. A unit counts as passed only if
@@ -4810,6 +4823,8 @@ function applyLanguageChrome() {
   document.documentElement.setAttribute('data-lang', currentLang());
   const chatBox = document.getElementById('chat-input');
   if (chatBox) chatBox.placeholder = chatPlaceholder();
+  const code = isPT() ? 'PT' : 'KV', dir = (id, text, say) => { const b = document.getElementById(id); if (b) { b.textContent = text; b.setAttribute('aria-label', say); } };
+  dir('dict-dir-kr', `${code} → EN`, `${L.label} to English`); dir('dict-dir-en', `EN → ${code}`, `English to ${L.label}`);
   const hello = document.getElementById('chip-hello');
   if (hello) hello.textContent = isPT() ? 'Olá! Como estás?' : 'Oi! Kuma bu sta?';
   applyHeroScene();
@@ -5704,15 +5719,8 @@ function srUpdate(wordKey, quality) {
 // Every word that is due, most overdue first (the full backlog)
 function getDueBacklog() {
   const now = Date.now();
-  const due = [];
   const pool = LESSONS.flatMap(l => l.vocab).concat(state.savedFromChat || []);
-  const seen = new Set();
-  pool.forEach(v => {
-    if (seen.has(v.k)) return;
-    seen.add(v.k);
-    const d = state.srData?.[v.k];
-    if (d && d.due <= now && (d.reps > 0 || d.lapsed)) due.push(v);
-  });
+  const due = oneMeaningEach(pool.filter(v => { const d = state.srData?.[v.k]; return d && d.due <= now && (d.reps > 0 || d.lapsed); }));
   return due.sort((a, b) => state.srData[a.k].due - state.srData[b.k].due);
 }
 // Daily review limit (Settings). Each lesson adds new words to the schedule,
@@ -5739,6 +5747,14 @@ function getDueWords() {
 
 function countDueWords() { return getDueWords().length; }
 
+let _twoSet = null, _twoLang = null, _twoSize = -1;
+function twoMeanings() {
+  if (_twoSet && _twoLang === currentLang() && _twoSize === LESSONS.length) return _twoSet;
+  _twoLang = currentLang(); _twoSize = LESSONS.length; _twoSet = new Set();
+  const first = new Map();
+  LESSONS.forEach(l => (l.vocab || []).forEach(v => { const e = first.get(v.k); if (e === undefined) first.set(v.k, v.e); else if (e !== v.e) _twoSet.add(v.k); }));
+  return _twoSet;
+}
 function recordWordResult(item, correct) {
   // A caption drilled through its key word is still recorded under the caption
   const key = item._key || item.k, src = item._src || item;
@@ -5767,6 +5783,7 @@ function recordWordResult(item, correct) {
     state.recentMiss = state.recentMiss.slice(-150);
   }
   const s = state.wordScores[key];
+  if (src.e && twoMeanings().has(key)) s.e = src.e;   // which meaning was practised
   if (correct) {
     s.correct++;
     s.streak = (s.streak || 0) + 1;
@@ -5795,8 +5812,20 @@ function isInReview(v) {
   return true;
 }
 
+// Progress is kept per spelling. For a word with two meanings, review the one last practised (kept in the score as e),
+// then the one put in the review deck, then the one from a finished lesson.
+function oneMeaningEach(list) {
+  const groups = new Map();
+  list.forEach(v => { groups.has(v.k) ? groups.get(v.k).push(v) : groups.set(v.k, [v]); });
+  return [...groups.values()].map(all => {
+    if (all.length === 1) return all[0];
+    const k = all[0].k, last = (state.wordScores[k] || {}).e, deck = (state.savedFromChat || []).filter(w => w.k === k).map(w => w.e);
+    return (last && all.find(v => v.e === last)) || (deck.length && all.find(v => deck.includes(v.e)))
+      || all.find(v => LESSONS.some(l => (state.lessonsFinished || {})[l.id] && l.vocab.includes(v))) || all[0];
+  });
+}
 function getReviewWords() {
-  return LESSONS.flatMap(l => l.vocab).filter(isInReview).sort((a,b) => {
+  return oneMeaningEach(LESSONS.flatMap(l => l.vocab).filter(isInReview)).sort((a,b) => {
     const sa = state.wordScores[a.k], sb = state.wordScores[b.k];
     return (sb.wrong - sb.correct) - (sa.wrong - sa.correct);
   });
@@ -5915,8 +5944,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v219';
-const APP_VERSION = '0.15.6';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v220';
+const APP_VERSION = '0.15.7';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -8968,7 +8997,7 @@ function sdAnswer(btn) {
   if (ok) { state.score++; recordWordResult(q.item, true); playSound('correct'); }
   else { recordWordResult(q.item, false); playSound('wrong'); loseLife(); }
   const topic = structureTopics().find(t => t.id === d.topicId);
-  showFeedback(ok, ok ? '' : `Correct: <em>${escapeHTML(d.answer)}</em>`);
+  showFeedback(ok, ok ? '' : rightAnswer(d.answer, [q.item.ex, sentenceMeaning(q.item)].filter(Boolean).join(' · ')));
   if (topic) addToFeedback(`<div class="skill-why ${ok ? 'correct' : 'wrong'}"><div class="skill-why-label">Why</div><div class="skill-why-text">${topic.why}</div></div>`);
 }
 
@@ -9066,7 +9095,7 @@ function choiceAnswer(btn) {
   btn.classList.add(ok ? 'selected-correct' : 'selected-wrong');
   if (ok) { state.score++; if (!q.noRecord) recordWordResult(q.item, true); playSound('correct'); }
   else { if (!q.noRecord) recordWordResult(q.item, false); playSound('wrong'); loseLife(); }
-  showFeedback(ok, ok ? '' : (q.correctText ? `Correct: <em>${escapeHTML(q.correctText)}</em>` : ''));
+  showFeedback(ok, ok ? '' : (q.correctText ? rightAnswer(q.correctText, q.correctMeaning) : ''));
   if (q.reveal) {
     addToFeedback(q.reveal);
   }
@@ -9137,7 +9166,7 @@ function fixAnswer(btn) {
   if (!ok) btn.classList.add('fix-miss');
   if (ok) { state.score++; recordWordResult(q.item, true); playSound('correct'); }
   else { recordWordResult(q.item, false); playSound('wrong'); loseLife(); }
-  showFeedback(ok, `Correct sentence: <em>${escapeHTML(q.item.ex)}</em>`);
+  showFeedback(ok, rightAnswer(q.item.ex, sentenceMeaning(q.item), 'Correct sentence'));
   addToFeedback(`<div class="skill-why ${ok ? 'correct' : 'wrong'}"><div class="skill-why-label">Why</div><div class="skill-why-text">${f.why}</div></div>`);
 }
 
@@ -9162,7 +9191,7 @@ function renderOddOneOut(q, container) {
   if (mates.length < 2 || !odd) { renderMultiChoice(q, container, false); return; }
   const opts = shuffle([q.item, ...mates, odd]);
   q.reveal = `<div class="odd-reveal">${opts.map(v => `<div><b>${escapeHTML(v.k)}</b> — ${escapeHTML(v.e)}${v === odd ? ' <span class="odd-tag">odd one out</span>' : ''}</div>`).join('')}</div>`;
-  q.correctText = odd.k;
+  q.correctText = odd.k; q.correctMeaning = odd.e;
   container.innerHTML = `<div class="exercise-card"><div class="exercise-type-badge">🧺 Odd One Out</div>
     <div style="font-size:.88rem;color:var(--muted);margin-bottom:10px">Three of these belong to <b>${escapeHTML(lesson.title)}</b>. Which one doesn't?</div>
     <div class="choices-grid">${opts.map(v => choiceBtn(v.k, v === odd)).join('')}</div>
@@ -9202,7 +9231,7 @@ function renderUnclip(q, container) {
   const item = q.item, wrong = item.full ? clipOptions(item) : [];
   if (wrong.length < 2) { renderMultiChoice(q, container, false); return; }
   const isLine = keyWordCount(item) >= 4;
-  q.correctText = item.full;
+  q.correctText = item.full; q.correctMeaning = item.e;
   const ex = !isLine && item.ex ? item.ex : '';
   q.reveal = `<div class="odd-reveal"><div><b>${escapeHTML(item.k)}</b> = <b>${escapeHTML(item.full)}</b> — ${escapeHTML(item.e)}</div>`
     + (ex ? `<div>${escapeHTML(ex)}<br><span style="color:var(--muted)">${escapeHTML(expandClips(ex))}</span></div>` : '')
@@ -9305,7 +9334,7 @@ function renderCompleteDialogue(q, container) {
   const wrong = f.wrong ? f.wrong.slice(0, 2) : shuffle([...new Set(f.pool)]).slice(0, 2);
   const prev = d.lines.slice(Math.max(0, i - 4), i);
   const after = d.lines[i + 1];
-  q.correctText = line.k;
+  q.correctText = line.k; q.correctMeaning = line.e;
   q.reveal = `<div class="odd-reveal"><div><b>${escapeHTML(line.sp)}:</b> ${escapeHTML(line.k)}</div><div style="color:var(--muted)">${escapeHTML(line.e)}</div>`
     + (after ? `<div style="margin-top:6px"><b>${escapeHTML(after.sp)}:</b> ${escapeHTML(after.k)}</div><div style="color:var(--muted)">${escapeHTML(after.e)}</div>` : '') + `</div>`;
   const scene = d.scene || d.titleE || d.title || '';
@@ -9340,7 +9369,7 @@ function renderListenMeaning(q, container) {
   const extra = pickDistractors({ ...q.item, k: q.item.ex, e: meaning, _src: q.item._src || q.item }, 6).map(v => v.e);
   const wrong = [...new Set(shuffle(pool).concat(extra))].filter(e => !sameMeaning(e, meaning)).slice(0, 3);
   if (!meaning || wrong.length < 2 || exWordCount(q.item) < 3) { renderListening(q, container); return; }
-  q.correctText = meaning;
+  q.correctText = meaning; q.correctMeaning = '';
   q.reveal = `<div class="odd-reveal"><div><b>${escapeHTML(q.item.ex)}</b></div></div>`;
   container.innerHTML = `<div class="exercise-card"><div class="exercise-type-badge">🎧 What Happened?</div>
     <div style="font-size:.9rem;color:var(--muted);margin-bottom:8px">Listen to the sentence, then choose what it means.</div>
@@ -10250,12 +10279,12 @@ function mcAnswer(btn, correct) {
       const mk = findMarker(q.item.ex) || 'ta';
       document.querySelectorAll('.choice-btn').forEach(b => { if (b.textContent.startsWith(mk + ' ')|| b.textContent.split(' —')[0].trim() === mk) b.classList.add('reveal-correct'); });
       const MARKER_RULE = { 'ta':'ta = habits & things that are generally true', 'sta ta':'sta ta = happening right now', 'dja':'dja = already done / completed', 'ka':'ka = not — it goes before the verb', 'ka ta':"ka ta = doesn't (negative habit) — ka always comes first" };
-      showFeedback(false, `<b>${escapeHTML(mk)}</b> ${escapeHTML((MARKER_RULE[mk] || '').replace(mk + ' ', ''))}<br><em>${escapeHTML(q.item.ex)}</em>`);
+      showFeedback(false, rightAnswer(mk, (MARKER_RULE[mk] || '').replace(mk + ' = ', '')) + `<span class="fb-ex">${escapeHTML(q.item.ex)}</span>`);
     } else {
       const heard = q.type === 'listening' && !ALPHABET_KEYS.has(q.item.k);   // its choices are meanings
       const correctAns = q.type==='multiChoiceKriolu' || heard ? q.item.e : q.item.k;
       document.querySelectorAll('.choice-btn').forEach(b => { if(b.textContent===correctAns) b.classList.add('reveal-correct'); });
-      showFeedback(false, `Correct: <em>${escapeHTML(correctAns)}</em>`);
+      showFeedback(false, rightAnswer(correctAns, correctAns === q.item.e ? q.item.k : q.item.e));
     }
   }
   // Marker drill: show the full marker legend so the rule sticks beyond this one sentence.
@@ -10295,7 +10324,7 @@ function submitType() {
   document.querySelector('.submit-btn').disabled = true;
   if (isCorrect) { state.score++; recordWordResult(q.item,true); playSound('correct'); }
   else { recordWordResult(q.item,false); playSound('wrong'); loseLife(); }
-  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(q.item.e)}</em>`, res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
+  showFeedback(isCorrect, isCorrect ? '' : rightAnswer(q.item.e, q.item.k), res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
 }
 
 // — Reverse: Type the Kriolu (active recall) —
@@ -10326,7 +10355,7 @@ function submitTypeKriolu() {
   document.querySelector('.submit-btn').disabled = true;
   if (isCorrect) { state.score++; recordWordResult(q.item,true); playSound('correct'); state.reverseCorrect = (state.reverseCorrect||0) + 1; }
   else { recordWordResult(q.item,false); playSound('wrong'); loseLife(); }
-  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(q.item.k)}</em>`, res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
+  showFeedback(isCorrect, isCorrect ? '' : rightAnswer(q.item.k, q.item.e), res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
 }
 
 // Letters from the alphabet lesson get special handling everywhere: you should
@@ -10559,7 +10588,7 @@ function submitFill() {
   document.querySelector('.submit-btn').disabled = true;
   if (isCorrect) { state.score++; recordWordResult(q.item,true); playSound('correct'); }
   else { recordWordResult(q.item,false); playSound('wrong'); loseLife(); }
-  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(state.fillAnswer || q.item.k)}</em>`, res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
+  showFeedback(isCorrect, isCorrect ? '' : rightAnswer(state.fillAnswer || q.item.k, q.item.e), res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
 }
 
 // — Speaking (Pronunciation) —
@@ -12200,7 +12229,7 @@ function checkSentence() {
   } else {
     recordWordResult(q.item, false); playSound('wrong'); loseLife();
     document.getElementById('sb-answer').style.borderColor = 'var(--wrong)';
-    showFeedback(false, `Correct: <em>${escapeHTML(sbState.target)}</em>${sbMeaningNote() ? '<br>' + sbMeaningNote() : ''}`);
+    showFeedback(false, rightAnswer(sbState.target, exTranslation(state.session.questions[state.qIndex].item), 'Correct sentence'));
   }
   // The structure panel (added by showFeedback) explains the word order.
 }
@@ -12314,7 +12343,7 @@ async function askAntonio(cacheKey, prompt, targetId, btn, maxTok) {
   state.antonioAsks = (state.antonioAsks || 0) + 1;
   saveState();
   const cached = antonioCacheGet(cacheKey);
-  const render = txt => { target.innerHTML = `<div class="ask-answer">${pose('tip')}<div>${escapeHTML(txt)}</div></div>`; };
+  const render = txt => { target.innerHTML = `<div class="ask-answer">${pose('tip')}<div class="tutor-text">${tutorText(txt)}</div></div>`; };
   if (cached) { render(cached); return; }
   const orig = btn ? btn.innerHTML : '';
   if (btn) btn.disabled = true;
@@ -12372,6 +12401,10 @@ function antonioStudy(kind) {
 function addToFeedback(html) {
   const row = document.querySelector('#feedback-area .fb-top');
   if (row) row.insertAdjacentHTML('afterend', html);
+}
+// The right answer after a mistake: on a line of its own, large, with what it means underneath
+function rightAnswer(answer, meaning, label) {
+  return `<span class="fb-ans"><span class="fb-ans-cap">${label || 'Correct answer'}</span><b>${escapeHTML(answer)}</b>${meaning && normalizeText(meaning) !== normalizeText(answer) ? `<i>${escapeHTML(meaning)}</i>` : ''}</span>`;
 }
 function showFeedback(correct, extra, body, title) {
   const area = document.getElementById('feedback-area');
@@ -12508,7 +12541,7 @@ async function submitWritingChallenge() {
       state.grammarFocus = state.grammarFocus.slice(-3);
       feedback = feedback.replace(/^FOCUS:.*$/m, '').trim();
     }
-    if (fb) fb.innerHTML = `<div class="wc-result">${formatBotText(escapeHTML(feedback))}</div>
+    if (fb) fb.innerHTML = `<div class="wc-result tutor-text">${tutorText(feedback)}</div>
       <button class="next-btn" onclick="finishWritingChallenge()">Finish lesson →</button>`;
     state.score++;                       // reward the writing attempt
     state.writingDone = (state.writingDone || 0) + 1;
@@ -13059,10 +13092,10 @@ function gcAnswer(btn, ok) {
     btn.classList.add('selected-wrong'); playSound('wrong');
     const correct = q.gq.opts[q.gq.a];
     document.querySelectorAll('.choice-btn').forEach(b => { if (b.textContent === correct) b.classList.add('reveal-correct'); });
-    showFeedback(false, '');
+    showFeedback(false, rightAnswer(correct));
   }
   // Always surface the "why" — it's the point of a grammar drill, right or wrong.
-  const whyText = ok ? escapeHTML(q.gq.why) : `<b>${escapeHTML(q.gq.opts[q.gq.a])}</b> — ${escapeHTML(q.gq.why)}`;
+  const whyText = escapeHTML(q.gq.why);
   const whyPanel = `<div class="skill-why ${ok ? 'correct' : 'wrong'}"><div class="skill-why-label">${ok ? 'Correct' : 'Why'}</div><div class="skill-why-text">${whyText}</div></div>`;
   addToFeedback(whyPanel);
 }
@@ -13330,7 +13363,6 @@ function onDictSearchInput() {
   dictSearchTimer = setTimeout(() => { dictLimit = DICT_PAGE; renderPhrasebook(); }, 200);
 }
 function dictMoreResults() { dictLimit += DICT_PAGE; renderPhrasebook(); }
-function favKeySet() { return new Set((state.favourites || []).map(f => f.k)); }
 function dictLessons() {
   // Santiago/São Vicente filters hide the OTHER dialect's dedicated lesson —
   // the two dialects share everything else, since vocab isn't tagged per-word.
@@ -13342,22 +13374,23 @@ function dictCategoryHTML(lesson, rowsHTML, open, count) {
   const li = LESSONS.indexOf(lesson);
   return `<div class="phrase-category">
       <button type="button" class="phrase-cat-header" aria-expanded="${!!open}" aria-controls="pc-${li}" onclick="togglePhraseCat(${li},this)">
-        <span class="pc-pic">${scene(lesson.icon)}</span><span class="pc-text"><b>${escapeHTML(lesson.title)}</b><span>${escapeHTML(lesson.titleKriolu || '')}${lesson.titleKriolu ? ' · ' : ''}${count} word${count === 1 ? '' : 's'}</span></span>${IC.chev}
+        <span class="pc-pic">${scene(lesson.icon)}</span><span class="pc-text"><b>${escapeHTML(lesson.title)}</b><span>${escapeHTML(lesson.titleKriolu || '')}${lesson.titleKriolu ? ' · ' : ''}${countOf(count, 'word', 'words')}</span></span>${IC.chev}
       </button>
       <div class="phrase-cat-body${open ? ' open' : ''}" id="pc-${li}"${rowsHTML ? ' data-filled="1"' : ''}>${rowsHTML}</div>
     </div>`;
 }
+const countOf = (n, one, many) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 function renderPhrasebook() {
   const container = document.getElementById('phrasebook-content');
   if (!container) return;
-  const search = (document.getElementById('dict-search')?.value || '').toLowerCase().trim();
-  const favs = favKeySet();
+  const search = normalizeText(document.getElementById('dict-search')?.value || '');
+  const count = document.getElementById('dict-word-count');
 
   if (dictFilter === 'saved') {
-    const words = state.favourites.filter(v => matchesDictSearch(v, search));
-    document.getElementById('dict-word-count').textContent = words.length + ' saved';
-    container.innerHTML = words.length ? words.map(v => renderDictRow(v, -1, -1, favs)).join('')
-      : search ? emptyState('search', 'Nothing found', 'None of your saved words match. Try another spelling.') : emptyState('saved', 'No saved words yet', 'Tap the star on any word to keep it here.');
+    const words = state.favourites.map((v, i) => ({ v, i, rank: dictRank(v, search) })).filter(x => x.rank < 9).sort((a, b) => a.rank - b.rank);
+    count.textContent = words.length + ' saved';
+    container.innerHTML = words.length ? words.map(x => renderDictRow(x.v, -1, x.i)).join('')
+      : search ? emptyState('search', 'Nothing found', 'None of your saved words match. Try another spelling.') : emptyState('saved', 'No saved words yet', 'Open a word and tap Save word to keep it here.');
     return;
   }
 
@@ -13366,83 +13399,98 @@ function renderPhrasebook() {
     // Headers only — rows are built when a category is opened
     let total = 0;
     const html = lessons.map(l => { total += l.vocab.length; return dictCategoryHTML(l, '', false, l.vocab.length); }).join('');
-    document.getElementById('dict-word-count').textContent = `${total.toLocaleString('en')} entries · ${state.masteredWords || 0} mastered`;
+    count.textContent = `${countOf(total, 'entry', 'entries')} · ${state.masteredWords || 0} mastered`;
     container.innerHTML = html;
     updateFavCount();
     return;
   }
 
-  let total = 0, shown = 0;
-  const parts = [];
-  lessons.forEach(lesson => {
-    const li = LESSONS.indexOf(lesson);
-    const rows = [];
-    lesson.vocab.forEach((v, vi) => { if (matchesDictSearch(v, search)) rows.push(vi); });
-    if (!rows.length) return;
-    total += rows.length;
-    const room = dictLimit - shown;
-    if (room <= 0) return;
-    const take = rows.slice(0, room);
-    shown += take.length;
-    parts.push(dictCategoryHTML(lesson, take.map(vi => renderDictRow(lesson.vocab[vi], li, vi, favs)).join(''), true, rows.length));
-  });
-  document.getElementById('dict-word-count').textContent = total + ' entries';
-  container.innerHTML = parts.length
-    ? parts.join('') + (total > shown ? `<button class="due-btn" style="display:block;width:100%;margin:12px 0" onclick="dictMoreResults()">Show more (${total - shown} more)</button>` : '')
+  // One list: exact matches, then words that start with it, then the rest. Each row names its lesson.
+  const ids = new Set(lessons), found = dictIndex().map(x => ({ x, rank: ids.has(LESSONS[x.li]) ? dictRank(x.v, search, x) : 9 })).filter(f => f.rank < 9)
+    .sort((a, b) => a.rank - b.rank || a.x.k.length - b.x.k.length);
+  const seen = new Set(), rows = found.filter(({ x }) => { const id = x.k + '|' + x.e.join('/'); return !seen.has(id) && seen.add(id); });   // the same word taught in two lessons
+  const shown = Math.min(rows.length, dictLimit);
+  count.textContent = countOf(rows.length, 'entry', 'entries');
+  container.innerHTML = rows.length
+    ? `<div class="dict-results">${rows.slice(0, shown).map(({ x }) => renderDictRow(x.v, x.li, x.vi, LESSONS[x.li].title)).join('')}</div>` + (rows.length > shown ? `<button class="due-btn" style="display:block;width:100%;margin:12px 0" onclick="dictMoreResults()">Show more (${(rows.length - shown).toLocaleString('en')} more)</button>` : '')
     : emptyState('search', 'Nothing found', 'Check the spelling, or search in the other language.');
   updateFavCount();
 }
 
-function matchesDictSearch(v, search) {
-  if (!search) return true;
-  return v.k.toLowerCase().includes(search) || v.e.toLowerCase().includes(search);
+// Every entry with its accents and punctuation taken off, so "tanbe" finds Tanbé
+let _dictIdx = null, _dictLang = null, _dictSize = -1;
+const dictFold = v => ({ k: normalizeText(withoutNote(v.k)), full: normalizeText(v.k), e: glossParts(v.e).map(normalizeText), all: normalizeText(v.e) });
+function dictIndex() {
+  const lang = currentLang();
+  if (_dictIdx && _dictLang === lang && _dictSize === LESSONS.length) return _dictIdx;
+  _dictLang = lang; _dictSize = LESSONS.length;
+  _dictIdx = LESSONS.flatMap((l, li) => l.vocab.map((v, vi) => ({ v, li, vi, ...dictFold(v) })));
+  return _dictIdx;
+}
+// 0 exact · 1 starts with it · 2 a later word starts with it · 3 anywhere inside · 9 not a match
+function dictRank(v, q, folded) {
+  if (!q) return 0;
+  const f = folded || dictFold(v), forms = [f.k, ...f.e, ...f.e.map(x => x.replace(/^(to|the|a|an) /, ''))];
+  if (forms.includes(q)) return 0;
+  if (forms.some(x => x.startsWith(q))) return 1;
+  const text = ' ' + f.full + ' | ' + f.all;
+  return text.includes(' ' + q) ? 2 : text.includes(q) ? 3 : 9;
 }
 
-// One dictionary row — direction-aware (Kriolu-first vs English-first) and
-// works for both the lesson-grouped list (li/vi set) and the Saved list
-// (li/vi = -1, since favourites aren't tied to a lesson index).
-function renderDictRow(v, li, vi, favs) {
-  const isFav = favs ? favs.has(v.k) : state.favourites.some(f => f.k === v.k);
-  const head = dictReversed ? escapeHTML(v.e) : escapeHTML(v.k);
-  const sub = dictReversed ? escapeHTML(v.k) : escapeHTML(v.e);
-  const favBtn = `<button type="button" class="fav-btn${isFav ? ' on' : ''}" aria-pressed="${isFav}" aria-label="${isFav ? 'Remove from saved' : 'Save this word'}" onclick="event.stopPropagation();${li >= 0 ? `toggleFavByIndex(${li},${vi},this)` : `removeFavByIndex(${state.favourites.indexOf(v)})`}">${IC.star}</button>`;
-  const sc = state.wordScores[v.k], tag = scoreIsMastered(sc) ? ['Mastered', 'wt-m'] : sc ? ['Learning', 'wt-l'] : ['New', 'wt-n'];
+// One dictionary row — direction-aware (Kriolu-first vs English-first). Tapping it opens exactly this entry:
+// li/vi are its lesson and place there; in the Saved list li is -1 and vi is its place in that list.
+function renderDictRow(v, li, vi, lessonName) {
+  const [head, below] = dictReversed ? [v.e, v.k] : [v.k, v.e];
+  const sc = state.wordScores[v.k], tag = scoreIsMastered(sc) ? ['Mastered', 'wt-m'] : sc ? ['Learning', 'wt-l'] : null;
+  const small = t => String(t || '').trim().split(/\s+/).length >= 5 ? ' pr-long' : '';
+  const meta = (tag ? `<span class="word-tag ${tag[1]}">${tag[0]}</span>` : '') + (lessonName ? `<span class="pr-lesson">${escapeHTML(lessonName)}</span>` : '');
   return `<div class="phrase-row" data-k="${escapeHTML(v.k)}">
-    <button type="button" class="pr-main" onclick="openDictWord('${escapeJS(v.k)}')"><span class="phrase-kriolu">${head}</span><span class="phrase-english">${sub}</span></button>
-    <span class="word-tag ${tag[1]}">${tag[0]}</span>
+    <button type="button" class="pr-main" onclick="openDictWord(${li},${vi})"><span class="phrase-kriolu${small(head)}">${escapeHTML(head)}</span><span class="phrase-english">${escapeHTML(below)}</span>${meta ? `<span class="pr-meta">${meta}</span>` : ''}</button>
     <button type="button" class="say-btn" onclick="event.stopPropagation();userHasInteracted=true;speakText('${escapeJS(v.k)}',this)" aria-label="Hear ${escapeHTML(v.k)}">${IC.voice}</button>
-    ${favBtn}
+    ${li < 0 ? `<button type="button" class="fav-btn on" aria-label="Remove ${escapeHTML(v.k)} from saved" onclick="event.stopPropagation();removeFavByIndex(${vi})">${IC.star}</button>` : ''}
   </div>`;
 }
 
 // Word detail — replaces the Dictionary list in place, same pattern as
 // openVerb()'s list/detail toggle. Only shows fields the vocab data
 // actually has (k, e, ex, exE, note) — no fabricated phonetics or culture text.
-function openDictWord(k) {
-  const v = LESSONS.flatMap(l => l.vocab).find(x => x.k === k);
+// About 40 Kriolu words have two meanings (Séra: hills, saw), so the entry itself is opened, never "the first with this spelling".
+let sheetWord = null;
+function openDictWord(li, vi) {
+  const saved = li === -1 ? state.favourites[vi] : null;
+  const v = typeof li === 'string' ? entriesFor(li)[0] : saved ? entriesFor(saved.k).find(x => isSameWord(saved, x)) || saved : LESSONS[li]?.vocab[vi];
   if (!v) return;
+  sheetWord = v;
   openSheet('word-overlay', v.k, wordSheetHTML(v));
 }
+const entriesFor = k => LESSONS.flatMap(l => l.vocab).filter(x => x.k === k);
+// Does a saved word (k, e) stand for this entry? The meaning decides, unless the course no longer has the saved one.
+function isSameWord(saved, v) {
+  if (saved.k !== v.k) return false;
+  if (saved.e === v.e || sameMeaning(saved.e, v.e)) return true;
+  const all = entriesFor(v.k);
+  return all[0] === v && !all.some(x => x.e === saved.e || sameMeaning(saved.e, x.e));
+}
+const savedAt = v => state.favourites.findIndex(f => f.k === v.k && isSameWord(f, v));
 function wordSheetHTML(v) {
-  const isFav = state.favourites.some(f => f.k === v.k);
+  const isFav = savedAt(v) > -1, inEnglish = v.ex ? exTranslation(v) : '';
   return `<div class="ws-head"><div><h2>${escapeHTML(v.k)}</h2><p>${escapeHTML(v.e)}</p></div>
       <button type="button" class="ws-play" aria-label="Hear ${escapeHTML(v.k)}" onclick="userHasInteracted=true;speakText('${escapeJS(v.k)}',this)">${IC.voice}</button></div>
-    ${v.ex ? `<div class="ws-ex"><b>${escapeHTML(v.ex)}</b>${v.exE ? `<span>${escapeHTML(v.exE)}</span>` : ''}</div>` : ''}
+    ${v.ex ? `<div class="ws-ex"><b>${escapeHTML(v.ex)}</b>${inEnglish ? `<span>${escapeHTML(inEnglish)}</span>` : ''}</div>` : ''}
     ${v.note ? `<div class="ws-note">${escapeHTML(v.note)}</div>` : ''}
-    <button type="button" class="ws-save${isFav ? ' saved' : ''}" aria-pressed="${isFav}" onclick="toggleWordSheetFav('${escapeJS(v.k)}',this)">${IC.star}<span>${isFav ? 'Saved' : 'Save word'}</span></button>
-    <div class="ws-row"><button type="button" onclick="addStoryWordToDeck('${escapeJS(v.k)}','${escapeJS(v.e)}');showToast('Added to review')">Add to review</button>
-      <button type="button" onclick="shareDictWord('${escapeJS(v.k)}','${escapeJS(v.e)}')">Share</button></div>`;
+    <button type="button" class="ws-save${isFav ? ' saved' : ''}" aria-pressed="${isFav}" onclick="toggleWordSheetFav(this)">${IC.star}<span>${isFav ? 'Saved' : 'Save word'}</span></button>
+    <div class="ws-row"><button type="button" onclick="addWordToDeck(sheetWord)">Add to review</button>
+      <button type="button" onclick="shareDictWord(sheetWord.k,sheetWord.e)">Share</button></div>`;
 }
-function toggleWordSheetFav(k, btn) {
-  const at = state.favourites.findIndex(f => f.k === k), v = LESSONS.flatMap(l => l.vocab).find(x => x.k === k) || state.favourites[at];
-  if (at > -1) state.favourites.splice(at, 1); else if (v) state.favourites.push({ k: v.k, e: v.e, ex: v.ex, source: 'Dictionary' });
+function toggleWordSheetFav(btn) {
+  const v = sheetWord;
+  if (!v) return;
+  const at = savedAt(v), on = at < 0;
+  if (on) state.favourites.push({ k: v.k, e: v.e, ex: v.ex, source: v.source || 'Dictionary' }); else state.favourites.splice(at, 1);
   saveState(); checkAchievements(); updateFavCount(); haptic('tick');
-  const on = at < 0;
   btn.classList.toggle('saved', on); btn.setAttribute('aria-pressed', on); btn.querySelector('span').textContent = on ? 'Saved' : 'Save word';
   if (dictFilter === 'saved') renderPhrasebook();
-  else document.querySelectorAll('#phrasebook-content .phrase-row').forEach(r => { if (r.dataset.k === k) { const f = r.querySelector('.fav-btn'); if (f) paintFav(f, on); } });
 }
-function paintFav(btn, on) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Remove from saved' : 'Save this word'); }
 function closeDictWord() {
   closeSheet('word-overlay');
 }
@@ -13457,25 +13505,11 @@ function togglePhraseCat(i, head) {
   if (!body) return;
   // Fill the rows the first time this category is opened
   if (!body.dataset.filled && LESSONS[i]) {
-    const favs = favKeySet();
-    body.innerHTML = LESSONS[i].vocab.map((v, vi) => renderDictRow(v, i, vi, favs)).join('');
+    body.innerHTML = LESSONS[i].vocab.map((v, vi) => renderDictRow(v, i, vi)).join('');
     body.dataset.filled = '1';
   }
   const open = body.classList.toggle('open');
   if (head) head.setAttribute('aria-expanded', open);
-}
-
-function toggleFavByIndex(li, vi, btn) {
-  const v = LESSONS[li]?.vocab[vi];
-  if (!v) return;
-  const idx = state.favourites.findIndex(f => f.k === v.k);
-  if (idx > -1) state.favourites.splice(idx, 1);
-  else state.favourites.push({k:v.k, e:v.e, ex:v.ex, source:'Dictionary'});
-  saveState(); checkAchievements();
-  // Update just this heart — rebuilding the whole dictionary made every tap lag
-  haptic('tick');
-  if (btn) { paintFav(btn, idx < 0); updateFavCount(); }
-  else renderPhrasebook();
 }
 
 function removeFavByIndex(idx) {
@@ -15649,6 +15683,17 @@ function doneThinking() {
 
 // For model output: escape first, then apply the light **bold** / *italic* formatting
 function safeBotText(text) { return formatBotText(escapeHTML(text)); }
+// Longer answers from the tutor: bold, italics and real lists. Escaped first, so nothing in it can run as code.
+function tutorText(text) {
+  const out = []; let list = null;
+  escapeHTML(text).split(/\n/).forEach(raw => {
+    const line = raw.trim(), m = line.match(/^(?:([-•–]|\*(?!\*))|(\d{1,2})[.)])\s+(.+)$/), kind = m && (m[1] ? 'ul' : 'ol');
+    if (!m) { if (line) { list = null; out.push({ p: line.replace(/^#{1,4}\s+(.+)$/, '**$1**') }); } return; }
+    if (!list || list.kind !== kind) { list = { kind, start: Number(m[2]) || 1, items: [] }; out.push(list); }
+    list.items.push(m[3]);
+  });
+  return out.map(x => x.p ? `<p>${formatBotText(x.p)}</p>` : `<${x.kind}${x.kind === 'ol' && x.start > 1 ? ` start="${x.start}"` : ''}>${x.items.map(i => `<li>${formatBotText(i)}</li>`).join('')}</${x.kind}>`).join('');
+}
 function formatBotText(text) {
   return text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/\n/g,'<br/>');
 }
@@ -16220,7 +16265,7 @@ Task level: ${currentWritingPrompt.level}.`;
     const data = await resp.json();
     if (data.error) { fb.innerHTML = `<div class="feedback-bar wrong">⚠️ ${escapeHTML(data.error.message)}</div>`; return; }
     const feedback = data.content[0].text;
-    fb.innerHTML = `<div style="background:var(--bg);border-radius:12px;padding:16px;border-left:3px solid var(--gold);font-size:.9rem;line-height:1.6">${formatBotText(escapeHTML(feedback))}</div>`;
+    fb.innerHTML = `<div style="background:var(--bg);border-radius:12px;padding:16px;border-left:3px solid var(--gold);font-size:.9rem;line-height:1.6" class="tutor-text">${tutorText(feedback)}</div>`;
     // Award XP for writing practice (counts toward streak)
     addXP(5);
     state.writingDone = (state.writingDone||0) + 1; noteWritingCompleted();
@@ -17648,12 +17693,14 @@ function showWordPopup(word, meaning) {
 // #5 TAP-TO-LEARN: add a story word straight into the spaced-repetition deck.
 function addStoryWordToDeck(word, meaning) {
   const clean = word.toLowerCase().replace(/[.,!?¡¿"]/g,'');
-  // Prefer the full vocab entry if this word belongs to one
-  let entry = null;
-  for (const l of LESSONS) { entry = l.vocab.find(v => v.k.toLowerCase() === clean); if (entry) break; }
-  const item = entry || { k: word.replace(/[.,!?¡¿"]/g,''), e: meaning, ex: word };
+  // Prefer the full vocab entry if this word belongs to one, with the meaning it was tapped for when it has two
+  const all = LESSONS.flatMap(l => l.vocab).filter(v => v.k.toLowerCase() === clean), entry = all.find(v => sameMeaning(v.e, meaning)) || all[0];
+  addWordToDeck(entry || { k: word.replace(/[.,!?¡¿"]/g,''), e: meaning, ex: word });
+}
+function addWordToDeck(item) {
+  if (!item) return;
   if (!state.savedFromChat) state.savedFromChat = [];
-  if (!state.savedFromChat.some(w => w.k === item.k)) {
+  if (!state.savedFromChat.some(w => w.k === item.k && isSameWord(w, item))) {
     state.savedFromChat.push({ k: item.k, e: item.e, ex: item.ex });
     srUpdate(item.k, 3); // schedule its first review
     saveState();
