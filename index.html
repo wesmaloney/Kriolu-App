@@ -5907,8 +5907,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v217';
-const APP_VERSION = '0.15.4';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v218';
+const APP_VERSION = '0.15.5';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -7872,8 +7872,8 @@ function followTrail() {
 // Levels the learner has expanded on the Path screen; starts with the level of their next lesson.
 let pathOpenLevels = null;
 
-const PATH_THEME_NAMES = {everyday:'Everyday Life',family:'Family & People',home:'Home Life',food:'Food & Cooking',town:'Town & Errands',nature:'Nature & Animals',language:'Words & Expressions',play:'Games, Sport & Outdoors',culture:'Music, Arts & Culture',work:'Work & Trades',crafts:'Crafts & Making',school:'School & Learning',world:'World & Travel',health:'Health & Care',tech:'Technology & Media',society:'Society, Law & Money',science:'Science & Ideas',mixed:'Mixed Topics'};
-const PATH_THEME_ICONS = {everyday:'☀️',family:'👨‍👩‍👧',home:'🏠',food:'🍳',town:'🏙️',nature:'🌿',language:'💬',play:'⚽',culture:'🎶',work:'🛠️',crafts:'🧵',school:'📚',world:'🌍',health:'💊',tech:'📱',society:'⚖️',science:'🔬',mixed:'🧩'};
+const PATH_THEME_NAMES = {santiago:'More Santiago Words',everyday:'Everyday Life',family:'Family & People',home:'Home Life',food:'Food & Cooking',town:'Town & Errands',nature:'Nature & Animals',language:'Words & Expressions',play:'Games, Sport & Outdoors',culture:'Music, Arts & Culture',work:'Work & Trades',crafts:'Crafts & Making',school:'School & Learning',world:'World & Travel',health:'Health & Care',tech:'Technology & Media',society:'Society, Law & Money',science:'Science & Ideas',mixed:'Mixed Topics'};
+const PATH_THEME_ICONS = {santiago:'🏝️',everyday:'☀️',family:'👨‍👩‍👧',home:'🏠',food:'🍳',town:'🏙️',nature:'🌿',language:'💬',play:'⚽',culture:'🎶',work:'🛠️',crafts:'🧵',school:'📚',world:'🌍',health:'💊',tech:'📱',society:'⚖️',science:'🔬',mixed:'🧩'};
 let pathOpenExtras = new Set();   // 'A2' (a level's extras) and 'A2|food' (one theme) the learner has opened
 const pathExtraUnits = lv => LEARNING_PATH.map((u, ui) => ({ u, ui })).filter(x => x.u.level === lv && x.u.track === 'extra');
 const pathThemeUnits = (lv, th) => pathExtraUnits(lv).filter(x => x.u.theme === th);
@@ -11920,6 +11920,7 @@ function speechScore(target, candidates, targetMode, viaKriolu) {
 // Portuguese course; what the recognizer heard is always Portuguese spelling.
 function speechMode() { return isPT() ? 'pt' : 'kr'; }
 function speechVerdict(target, candidates, viaKriolu) {
+  target = withoutNote(target);
   const mode = speechMode(), r = speechScore(target, candidates, mode, viaKriolu);
   const need = phones(speechTokens(target).join(''), mode).length <= 3 ? SPEECH_PASS_SHORT : SPEECH_PASS;
   return { pass: r.score >= need, great: r.score >= SPEECH_GREAT, score: r.score, heard: r.heard, hint: r.score >= need ? '' : speechHint(target, r.heard, mode, viaKriolu) };
@@ -13582,8 +13583,10 @@ function krSpeechForm(text) {
     i > 0 && PHON_CLITIC[part.toLowerCase()] ? PHON_CLITIC[part.toLowerCase()] : krPhonWord(part)).join('-'));
 }
 // Text for the target-language voice: cleaned, and respelled for Kriolu
+// "Masa (kumida)": the note only tells two meanings apart, so it is neither read aloud nor expected from the learner
+const withoutNote = t => String(t || '').replace(/^\s*([^()]*[^()\s])\s*\([^()]+\)\s*$/, '$1');
 function voiceForm(text) {
-  const clean = cleanForSpeech(text);
+  const clean = cleanForSpeech(withoutNote(text));
   if (isPT() || state.krPhonetic === false) return clean;
   if (typeof ALPHABET_KEYS !== 'undefined' && ALPHABET_KEYS.has(String(text || '').trim())) return clean;
   return krSpeechForm(clean);
