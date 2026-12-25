@@ -2596,6 +2596,14 @@
     [data-theme="dark"] .fb-ok .fb-link{color:#8FDDB6}[data-theme="dark"] .fb-bad .fb-link{color:#FFB4A0}
     .fb-body{padding:12px;margin-bottom:12px;border-radius:14px;background:var(--card);color:var(--text)}
     .fb-cap{font-size:.75rem;font-weight:800;color:var(--muted);margin-bottom:4px}
+    .fb-pair{font-size:1.0625rem;font-weight:700;line-height:1.7;overflow-wrap:anywhere;text-align:left}
+    .fb-pair .fb-cap + div + .fb-cap{margin-top:8px}
+    .fb-pair .fb-cap{line-height:1.3}
+    .lt-diff{background:var(--bad-bg);color:var(--bad-fg);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;border-radius:4px;padding:0 2px}
+    .dw{display:inline-block;padding:0 2px}
+    .dw-bad{margin:2px 0;background:var(--bad-bg);color:var(--bad-fg);border-radius:6px;padding:0 6px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+    .dw-bad > span:first-child{display:inline-block;margin-right:4px;text-decoration:none}
+    .fb-sheet > :is(.marker-key,.about-card,.skill-why,.odd-reveal){margin:0 0 12px}
     .ask-answer{display:flex;gap:12px;align-items:flex-start;padding:12px;margin:8px 0;border-radius:16px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:.9375rem;line-height:1.5;text-align:left}
     .ask-answer > div{flex:1;white-space:pre-line}
     .ask-answer .pose{flex:none;width:48px;height:48px;border-radius:50%;background:#FBF4EA}
@@ -5907,8 +5915,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v218';
-const APP_VERSION = '0.15.5';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v219';
+const APP_VERSION = '0.15.6';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -8453,7 +8461,7 @@ function renderStudyCard() {
     <div class="study-intro">${idx === 0 ? '📖 <b>Learn these words first.</b> Tap 🔊 to hear each one, then move on when ready.' : ''}</div>
     <div class="study-card" id="study-card">
       <div class="study-k">${escapeHTML(w.k)}</div>
-      <div class="study-pron">🗣️ ${escapeHTML(pronounceWord(w.k))}</div>
+      ${pronLine(w.k, 'study-pron')}
       <button class="study-speak" onclick="userHasInteracted=true;speakText('${escapeJS(w.k)}',this)">🔊 Hear it</button>
       ${wordByWordBtn(w.k, 'study-speak', '', '🐢 Word by word')}
       <div class="study-divider"></div>
@@ -8961,8 +8969,7 @@ function sdAnswer(btn) {
   else { recordWordResult(q.item, false); playSound('wrong'); loseLife(); }
   const topic = structureTopics().find(t => t.id === d.topicId);
   showFeedback(ok, ok ? '' : `Correct: <em>${escapeHTML(d.answer)}</em>`);
-  const bar = document.querySelector('#feedback-area .feedback-bar');
-  if (bar && topic) bar.insertAdjacentHTML('afterend', `<div class="skill-why ${ok ? 'correct' : 'wrong'}"><div class="skill-why-label">Why</div><div class="skill-why-text">${topic.why}</div></div>`);
+  if (topic) addToFeedback(`<div class="skill-why ${ok ? 'correct' : 'wrong'}"><div class="skill-why-label">Why</div><div class="skill-why-text">${topic.why}</div></div>`);
 }
 
 // ── ADAPTIVE LESSON LADDER ──
@@ -9061,8 +9068,7 @@ function choiceAnswer(btn) {
   else { if (!q.noRecord) recordWordResult(q.item, false); playSound('wrong'); loseLife(); }
   showFeedback(ok, ok ? '' : (q.correctText ? `Correct: <em>${escapeHTML(q.correctText)}</em>` : ''));
   if (q.reveal) {
-    const bar = document.querySelector('#feedback-area .feedback-bar');
-    if (bar) bar.insertAdjacentHTML('afterend', q.reveal);
+    addToFeedback(q.reveal);
   }
 }
 const choiceBtn = (text, ok) => `<button class="choice-btn" data-ok="${ok ? 1 : 0}" onclick="choiceAnswer(this)">${escapeHTML(text)}</button>`;
@@ -9132,8 +9138,7 @@ function fixAnswer(btn) {
   if (ok) { state.score++; recordWordResult(q.item, true); playSound('correct'); }
   else { recordWordResult(q.item, false); playSound('wrong'); loseLife(); }
   showFeedback(ok, `Correct sentence: <em>${escapeHTML(q.item.ex)}</em>`);
-  const bar = document.querySelector('#feedback-area .feedback-bar');
-  if (bar) bar.insertAdjacentHTML('afterend', `<div class="skill-why ${ok ? 'correct' : 'wrong'}"><div class="skill-why-label">Why</div><div class="skill-why-text">${f.why}</div></div>`);
+  addToFeedback(`<div class="skill-why ${ok ? 'correct' : 'wrong'}"><div class="skill-why-label">Why</div><div class="skill-why-text">${f.why}</div></div>`);
 }
 
 // 2. ODD ONE OUT — three words from this lesson's scene, one from elsewhere.
@@ -9148,10 +9153,12 @@ function renderOddOneOut(q, container) {
   const lesson = lessonOfItem(q.item);
   if (!lesson) { renderMultiChoice(q, container, false); return; }
   const short = v => v.k && keyWordCount(v) <= 4;
-  const mates = lesson ? shuffle(lesson.vocab.map(drillView).filter(v => v.k !== q.item.k && (v._key || v.k) !== q.item._key && short(v))).slice(0, 2) : [];
+  const mates = lesson ? shuffle(lesson.vocab.map(drillView).filter(v => v.k !== q.item.k && (v._key || v.k) !== q.item._key && short(v)))
+    .filter((v, i, a) => normalizeText(v.k) !== normalizeText(q.item.k) && a.findIndex(x => normalizeText(x.k) === normalizeText(v.k)) === i).slice(0, 2) : [];   // two captions can share a key word
   const ids = new Set((lesson ? [lesson.id] : []));
   const far = shuffle(LESSONS.filter(l => !ids.has(l.id) && l.icon !== (lesson && lesson.icon)).slice()).slice(0, 6).flatMap(l => l.vocab).filter(short);
-  const odd = far.find(v => !lesson.vocab.some(x => x.k === v.k || x.e === v.e) && v.k.toLowerCase() !== q.item.k.toLowerCase());
+  const strange = far.filter(v => !lesson.vocab.some(x => x.k === v.k || x.e === v.e) && ![q.item, ...mates].some(x => normalizeText(x.k) === normalizeText(v.k)));
+  const oneWord = v => !/\s/.test(withoutNote(v.k).trim()), odd = strange.find(v => oneWord(v) === oneWord(q.item)) || strange[0];   // its length shouldn't give it away
   if (mates.length < 2 || !odd) { renderMultiChoice(q, container, false); return; }
   const opts = shuffle([q.item, ...mates, odd]);
   q.reveal = `<div class="odd-reveal">${opts.map(v => `<div><b>${escapeHTML(v.k)}</b> — ${escapeHTML(v.e)}${v === odd ? ' <span class="odd-tag">odd one out</span>' : ''}</div>`).join('')}</div>`;
@@ -9330,8 +9337,8 @@ function renderListenMeaning(q, container) {
   const meaning = sentenceMeaning(q.item);
   const lesson = lessonOfItem(q.item);
   const pool = (lesson ? lesson.vocab : []).filter(v => v.k !== q.item.k).map(sentenceMeaning).filter(m => m && m !== meaning);
-  const extra = shuffle(LESSONS.flatMap(l => l.vocab).slice(0, 4000)).map(v => v.e).filter(e => e && e !== meaning);
-  const wrong = [...new Set(shuffle(pool).concat(extra))].slice(0, 3);
+  const extra = pickDistractors({ ...q.item, k: q.item.ex, e: meaning, _src: q.item._src || q.item }, 6).map(v => v.e);
+  const wrong = [...new Set(shuffle(pool).concat(extra))].filter(e => !sameMeaning(e, meaning)).slice(0, 3);
   if (!meaning || wrong.length < 2 || exWordCount(q.item) < 3) { renderListening(q, container); return; }
   q.correctText = meaning;
   q.reveal = `<div class="odd-reveal"><div><b>${escapeHTML(q.item.ex)}</b></div></div>`;
@@ -9521,8 +9528,7 @@ function storyOrderPick(btn) {
   if (ok) { state.score++; playSound('correct'); } else { playSound('wrong'); loseLife(); }
   showFeedback(ok, ok ? 'That\'s the story, in order.' : '');
   if (!ok) {
-    const bar = document.querySelector('#feedback-area .feedback-bar');
-    if (bar) bar.insertAdjacentHTML('afterend', `<div class="odd-reveal">${q.story.map((it, i) => `<div><b>${i + 1}.</b> ${escapeHTML(storyLine(it))}</div>`).join('')}</div>`);
+    addToFeedback(`<div class="odd-reveal">${q.story.map((it, i) => `<div><b>${i + 1}.</b> ${escapeHTML(storyLine(it))}</div>`).join('')}</div>`);
   }
 }
 function renderStoryTF(q, container) {
@@ -9841,8 +9847,7 @@ Reply with ONLY valid JSON, no markdown:
   const { kriolu, translation } = parseResponse(r.reply || '');
   out.innerHTML = '';
   showFeedback(used, used ? (r.correct ? 'Natural and correct!' : 'You used the word — small fixes below.') : `Try to use <b>${escapeHTML(q.item.k)}</b> next time.`);
-  const bar = document.querySelector('#feedback-area .feedback-bar');
-  if (bar) bar.insertAdjacentHTML('afterend', `<div class="about-card">
+  addToFeedback(`<div class="about-card">
       ${r.correct ? '' : `<div><span class="about-lbl">Corrected</span>${escapeHTML(r.fixed || '')}</div>`}
       ${r.natural && r.natural !== r.fixed ? `<div><span class="about-lbl">More natural</span>${escapeHTML(r.natural)}</div>` : ''}
       ${r.tip ? `<div class="about-tip">💡 ${escapeHTML(r.tip)}</div>` : ''}
@@ -10115,8 +10120,7 @@ function renderFlashcard(q, container) {
   word.className = 'exercise-word';
   word.textContent = q.item.k || '';
   const pron = document.createElement('div');
-  pron.className = 'pronunciation-guide';
-  pron.textContent = '🗣️ ' + pronounceWord(q.item.k || '');
+  pron.innerHTML = pronLine(q.item.k, 'pronunciation-guide');
   const hearBtn = document.createElement('button');
   hearBtn.className = 'hear-btn';
   hearBtn.textContent = '🔊 Hear it';
@@ -10140,8 +10144,7 @@ function renderFlashcard(q, container) {
   trans.className = 'translation-reveal';
   trans.textContent = q.item.e || '';
   const pronBack = document.createElement('div');
-  pronBack.className = 'pronunciation-guide';
-  pronBack.textContent = '🗣️ ' + pronounceWord(q.item.k || '');
+  pronBack.innerHTML = pronLine(q.item.k, 'pronunciation-guide');
   const ex2 = document.createElement('div');
   ex2.className = 'exercise-example';
   ex2.textContent = '"' + (q.item.ex||'') + '"';
@@ -10183,11 +10186,37 @@ function fcAnswer(correct) {
 }
 
 // — Multiple Choice —
+// The wrong choices for a question: from the same lesson if it has enough, then its unit, then its level. A word goes
+// with words and a phrase with phrases of about the same length, and no choice means the same as (or sounds like) the answer.
+function pickDistractors(item, n) {
+  const src = (item && item._src) || item, lesson = lessonOfItem(item), id = lesson && lesson.id;
+  const isAlpha = ALPHABET_KEYS.has(src.k), view = v => item._key ? drillView(v) : v;
+  const first = v => withoutNote(v.k).split('/')[0].trim();      // Mai / Mamai counts as one word
+  const words = v => first(v).split(/\s+/).length, kind = v => words(v) === 1 ? 1 : words(v) < 4 ? 2 : 3;
+  const near = (a, b, loose) => Math.abs(a.length - b.length) <= Math.max(loose ? 14 : 6, b.length * (loose ? 0.8 : 0.5));
+  const key = v => phoneticKey(withoutNote(v.k)), core = e => new Set(glossKeys(e));
+  const picked = [], taken = [{ k: key(item), e: core(item.e), i: normalizeText(item.k) }];
+  const fits = v => { const k = key(v), i = normalizeText(v.k), e = glossKeys(v.e); return v.k && v.e && !taken.some(t => (t.k && t.k === k) || t.i === i || e.some(x => t.e.has(x))); };
+  const groups = [new Set(id ? [id] : [])];
+  if (!isAlpha) {
+    LEARNING_PATH.forEach(u => { if (u.lessons.includes(id)) u.lessons.forEach(x => { (groups[1] = groups[1] || new Set()).add(x); }); });
+    if (PATH_LEVEL_OF[id]) groups.push(new Set(pathIdsForLevel(PATH_LEVEL_OF[id])));
+  }
+  const pool = g => shuffle(LESSONS.filter(l => (!g || g.has(l.id)) && (isAlpha || l.id !== 'alphabet')).flatMap(l => l.vocab));
+  const pools = groups.filter(Boolean).map(pool), tests = [v => kind(v) === kind(item) && near(first(v), first(item)) && near(v.e, item.e || ''), v => kind(v) === kind(item) && near(v.e, item.e || '', true), v => Math.abs(kind(v) - kind(item)) < 2, () => true];
+  const draw = from => { for (const ok of tests) for (const list of from) for (const raw of list) {
+    if (picked.length >= n) return;
+    if (raw === src) continue;
+    const v = view(raw);
+    if (!v || !v.k || !v.e || !ok(v) || !fits(v)) continue;
+    picked.push(v); taken.push({ k: key(v), e: core(v.e), i: normalizeText(v.k) });
+  } };
+  draw(pools);
+  if (picked.length < n && !isAlpha) draw([pool(null)]);   // anywhere, only if nothing closer is left
+  return picked;
+}
 function renderMultiChoice(q, container, krioluToEnglish) {
-  const allVocab = LESSONS.flatMap(l => l.vocab);
-  const distractors = allVocab.filter(v => v.k !== q.item.k && v.e !== q.item.e);
-  shuffle(distractors);
-  const options = shuffle([q.item, ...distractors.slice(0,3)]);
+  const options = shuffle([q.item, ...pickDistractors(q.item, 3)]);
   const question = krioluToEnglish
     ? `What does <strong>${q.item.k}</strong> mean?`
     : `How do you say <strong>"${q.item.e}"</strong> in ${courseName()}?`;
@@ -10221,9 +10250,10 @@ function mcAnswer(btn, correct) {
       const mk = findMarker(q.item.ex) || 'ta';
       document.querySelectorAll('.choice-btn').forEach(b => { if (b.textContent.startsWith(mk + ' ')|| b.textContent.split(' —')[0].trim() === mk) b.classList.add('reveal-correct'); });
       const MARKER_RULE = { 'ta':'ta = habits & things that are generally true', 'sta ta':'sta ta = happening right now', 'dja':'dja = already done / completed', 'ka':'ka = not — it goes before the verb', 'ka ta':"ka ta = doesn't (negative habit) — ka always comes first" };
-      showFeedback(false, `<b>${escapeHTML(mk)}</b> — ${escapeHTML(MARKER_RULE[mk] || '')}<br><em>${escapeHTML(q.item.ex)}</em>`);
+      showFeedback(false, `<b>${escapeHTML(mk)}</b> ${escapeHTML((MARKER_RULE[mk] || '').replace(mk + ' ', ''))}<br><em>${escapeHTML(q.item.ex)}</em>`);
     } else {
-      const correctAns = q.type==='multiChoiceKriolu' ? q.item.e : q.item.k;
+      const heard = q.type === 'listening' && !ALPHABET_KEYS.has(q.item.k);   // its choices are meanings
+      const correctAns = q.type==='multiChoiceKriolu' || heard ? q.item.e : q.item.k;
       document.querySelectorAll('.choice-btn').forEach(b => { if(b.textContent===correctAns) b.classList.add('reveal-correct'); });
       showFeedback(false, `Correct: <em>${escapeHTML(correctAns)}</em>`);
     }
@@ -10233,8 +10263,7 @@ function mcAnswer(btn, correct) {
     const mk = findMarker(q.item.ex) || 'ta';
     const legendRows = Object.entries(MARKER_INFO).map(([m, means]) =>
       `<div class="marker-key-row${m === mk ? ' active' : ''}"><span class="marker-key-m">${escapeHTML(m)}</span><span>${escapeHTML(means)}</span></div>`).join('');
-    const bar = document.querySelector('#feedback-area .feedback-bar');
-    if (bar) bar.insertAdjacentHTML('afterend', `<div class="marker-key">${legendRows}</div>`);
+    addToFeedback(`<div class="marker-key">${legendRows}</div>`);
   }
 }
 
@@ -10242,7 +10271,7 @@ function mcAnswer(btn, correct) {
 function renderTypeAnswer(q, container) {
   container.innerHTML = `<div class="exercise-card"><div class="exercise-type-badge">Type the Answer</div>
     <div class="exercise-word">${escapeHTML(q.item.k)}</div>
-    <div class="pronunciation-guide">🗣️ ${escapeHTML(pronounceWord(q.item.k))}</div>
+    ${pronLine(q.item.k, 'pronunciation-guide')}
     <button class="hear-btn" onclick="userHasInteracted=true;speakText('${escapeJS(q.item.k)}',this)">🔊 Hear it</button>
     ${wordByWordBtn(q.item.k, 'hear-btn', '', '🐢 Word by word')}
     <div class="exercise-example">"${escapeHTML(q.item.ex)}"</div>
@@ -10250,6 +10279,7 @@ function renderTypeAnswer(q, container) {
     <input type="text" class="type-input" id="type-input" placeholder="Your answer…" onkeydown="if(event.key==='Enter')submitType()" autocomplete="off"/>
     <button class="submit-btn" onclick="submitType()">Check ✓</button></div><div id="feedback-area"></div>`;
   setTimeout(() => document.getElementById('type-input')?.focus(), 100);
+  warmAnswers();
 }
 
 function submitType() {
@@ -10259,17 +10289,13 @@ function submitType() {
   state.awaitingNext = true;
   const q = state.session.questions[state.qIndex];
   lastUserAnswer = input.value;
-  const val = normalizeText(input.value);
-  const correct = normalizeText(q.item.e);
-  // Accept variants split by / or () — e.g. "I'm fine / I'm well", "Thank you (said by male)"
-  const variants = [correct, ...answerVariants(q.item.e)].filter(v => v && v.length > 1);
-  const isCorrect = variants.some(v => levenshtein(val, v) <= Math.max(1, Math.floor(v.length * 0.25)) || (val.length > 2 && v.includes(val)));
+  const res = checkTyped(input.value, glossParts(q.item.e), q.item, true), isCorrect = res.ok;
   input.classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
   input.disabled = true;
   document.querySelector('.submit-btn').disabled = true;
   if (isCorrect) { state.score++; recordWordResult(q.item,true); playSound('correct'); }
   else { recordWordResult(q.item,false); playSound('wrong'); loseLife(); }
-  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(q.item.e)}</em>`);
+  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(q.item.e)}</em>`, res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
 }
 
 // — Reverse: Type the Kriolu (active recall) —
@@ -10283,6 +10309,7 @@ function renderTypeKriolu(q, container) {
     <button class="skip-btn" onclick="skipQuestion()">Skip this one →</button>
     </div><div id="feedback-area"></div>`;
   setTimeout(() => document.getElementById('type-input')?.focus(), 100);
+  warmAnswers();
 }
 
 function submitTypeKriolu() {
@@ -10292,20 +10319,14 @@ function submitTypeKriolu() {
   state.awaitingNext = true;
   const q = state.session.questions[state.qIndex];
   lastUserAnswer = input.value;
-  const val = normalizeText(input.value);
-  const target = normalizeText(q.item.k);
-  // Accept "A / B" variants; allow generous typo tolerance + phonetic match
-  const variants = [target, ...answerVariants(q.item.k)];
-  const isCorrect = variants.some(v =>
-    levenshtein(val, v) <= Math.max(1, Math.floor(v.length * 0.25))
-    || phoneticKey(val) === phoneticKey(v)
-  );
+  // "A / B" variants and either ending of "obrigadu/a" are right
+  const res = checkTyped(input.value, rawFormVariants(q.item.k), q.item, false), isCorrect = res.ok;
   input.classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
   input.disabled = true;
   document.querySelector('.submit-btn').disabled = true;
   if (isCorrect) { state.score++; recordWordResult(q.item,true); playSound('correct'); state.reverseCorrect = (state.reverseCorrect||0) + 1; }
   else { recordWordResult(q.item,false); playSound('wrong'); loseLife(); }
-  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(q.item.k)}</em>`);
+  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(q.item.k)}</em>`, res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
 }
 
 // Letters from the alphabet lesson get special handling everywhere: you should
@@ -10347,9 +10368,7 @@ function renderMarkerDrill(q, container) {
 function renderListening(q, container) {
   const isAlpha = ALPHABET_KEYS.has(q.item.k);
   // Alphabet: choices are LETTERS, drawn only from the alphabet lesson.
-  const pool = isAlpha ? LESSONS.find(l => l.id === 'alphabet').vocab : LESSONS.flatMap(l => l.vocab);
-  const distractors = shuffle(pool.filter(v => v.k !== q.item.k && v.e !== q.item.e)).slice(0,3);
-  const options = shuffle([q.item, ...distractors]);
+  const options = shuffle([q.item, ...pickDistractors(q.item, 3)]);
   const choiceHTML = options.map(opt => {
     const isCorrect = opt.k === q.item.k;
     const label = isAlpha ? opt.k : opt.e;
@@ -10393,6 +10412,7 @@ function renderDictation(q, container) {
     </div><div id="feedback-area"></div>`;
   setTimeout(() => { if (isCurrentQuestion(q)) playDictation(document.getElementById('dict-btn')); }, 500);
   setTimeout(() => document.getElementById('type-input')?.focus(), 900);
+  warmAnswers();
 }
 
 // Delayed auto-play must not fire once the learner has skipped, answered or left.
@@ -10415,15 +10435,28 @@ function playDictationSlow(btn) {
   speakWordByWord(q._dictation, btn, () => isCurrentQuestion(q));
 }
 
-// Build a word-by-word comparison so the learner sees exactly what they missed
-function diffDictation(written, target) {
-  const wWords = written.trim().split(/\s+/);
-  const tWords = target.trim().split(/\s+/);
-  return tWords.map((tw, i) => {
-    const ww = wWords[i] || '';
-    const ok = normalizeText(ww) === normalizeText(tw);
-    return `<span style="display:inline-block;padding:1px 5px;margin:2px;border-radius:5px;font-weight:700;background:${ok?'#D4F5F1':'#FFE0E3'};color:${ok?'#1A7A6E':'#A0222C'}">${escapeHTML(tw)}</span>`;
-  }).join(' ');
+// Line the learner's words up with the sentence, so one missing word doesn't throw off all the words after it.
+// Returns steps: { t: 'ok' | 'wrong' | 'missing' | 'extra', w: what they wrote, s: the sentence's word }
+function alignWords(written, target) {
+  const split = x => x.trim().split(/\s+/).filter(p => normalizeText(p));
+  const a = split(written), b = split(target), na = a.map(normalizeText), nb = b.map(normalizeText);
+  const swap = (i, j) => na[i] === nb[j] ? 0 : 1 + levenshtein(na[i], nb[j]) / Math.max(na[i].length, nb[j].length) * 0.9;   // a near miss pairs up before a stranger
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i && j ? 0 : i + j));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j - 1] + swap(i - 1, j - 1), d[i - 1][j] + 1, d[i][j - 1] + 1);
+  const out = [];
+  for (let i = a.length, j = b.length; i || j;) {
+    if (i && j && Math.abs(d[i][j] - d[i - 1][j - 1] - swap(i - 1, j - 1)) < 1e-9) { i--; j--; out.push({ t: na[i] === nb[j] ? 'ok' : 'wrong', w: a[i], s: b[j] }); }
+    else if (j && Math.abs(d[i][j] - d[i][j - 1] - 1) < 1e-9) { j--; out.push({ t: 'missing', s: b[j] }); }
+    else { i--; out.push({ t: 'extra', w: a[i] }); }
+  }
+  return out.reverse();
+}
+// Both sentences, one above the other. Mistakes carry a sign as well as a color: ✗ wrong or extra, + left out
+function diffDictation(steps) {
+  const word = (w, bad, sign, say) => bad ? `<span class="dw dw-bad"><span aria-hidden="true">${sign}</span><span class="sr-only">${say}: </span>${escapeHTML(w)}</span>` : `<span class="dw">${escapeHTML(w)}</span>`;
+  const mine = steps.filter(x => x.w).map(x => word(x.w, x.t !== 'ok', '✗', x.t === 'extra' ? 'extra' : 'wrong')).join(' ');
+  const right = steps.filter(x => x.s).map(x => word(x.s, x.t !== 'ok', x.t === 'missing' ? '+' : '✗', x.t === 'missing' ? 'left out' : 'missed')).join(' ');
+  return `<div class="fb-body fb-pair"><div class="fb-cap">You wrote</div><div>${mine}</div><div class="fb-cap">Correct sentence</div><div>${right}</div></div>`;
 }
 
 function submitDictation() {
@@ -10436,12 +10469,8 @@ function submitDictation() {
   const target = q._dictation;
   const written = input.value;
 
-  const nWritten = normalizeText(written);
-  const nTarget = normalizeText(target);
-  // Accept if very close overall (small typo tolerance proportional to length)
-  const tol = Math.max(2, Math.floor(nTarget.length * 0.12));
-  const isCorrect = levenshtein(nWritten, nTarget) <= tol;
-
+  const res = checkTyped(written, [target], q.item, false), isCorrect = res.ok;
+  const steps = alignWords(written, target), good = steps.filter(x => x.t === 'ok').length;
   input.classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
   input.disabled = true;
   document.querySelector('.submit-btn').disabled = true;
@@ -10449,7 +10478,12 @@ function submitDictation() {
   if (isCorrect) { state.score++; recordWordResult(q.item, true); playSound('correct'); state.dictationCorrect = (state.dictationCorrect||0) + 1; }
   else { recordWordResult(q.item, false); playSound('wrong'); loseLife(); }
 
-  showFeedback(isCorrect, escapeHTML(q.item.e || ''), `<div class="fb-body"><div class="fb-cap">Correct sentence</div><div style="line-height:1.9">${diffDictation(written, target)}</div></div>`, isCorrect ? '' : 'Close: check the words');
+  // The meaning of what was dictated: the whole sentence, not only the lesson word
+  const whole = target === q.item.k ? q.item.e : sentenceMeaning(q.item);
+  const meaning = whole ? escapeHTML(whole) : `${escapeHTML(q.item.k)} = ${escapeHTML(q.item.e || '')}`;
+  const body = res.almost ? spellingBody(written, target)
+    : isCorrect ? `<div class="fb-body"><div class="fb-cap">Correct sentence</div><div>${escapeHTML(target)}</div></div>` : diffDictation(steps);
+  showFeedback(isCorrect, meaning, body, res.almost ? ALMOST : !isCorrect && good >= 1 && good / steps.length >= 0.6 ? 'Close: check the words' : '');
 }
 
 // — Fill in the Blank —
@@ -10506,6 +10540,7 @@ function renderFillBlank(q, container) {
   // Store actual expected answer on state for submitFill
   state.fillAnswer = answer;
   setTimeout(() => document.getElementById('type-input')?.focus(), 100);
+  warmAnswers();
 }
 
 function submitFill() {
@@ -10515,18 +10550,16 @@ function submitFill() {
   lastUserAnswer = input.value;
   state.awaitingNext = true;
   const q = state.session.questions[state.qIndex];
-  const val = normalizeText(input.value);
   // Accept any gendered/spelling variant of the target word (e.g. "Braba/u" → "braba" or "brabu"),
   // since the sentence itself doesn't pin down which form is required.
   // The form the sentence itself uses is right too (famaza for famazu)
-  const variants = [...answerVariants(q.item.k), normalizeText(state.fillAnswer || '')].filter(Boolean);
-  const isCorrect = variants.some(v => levenshtein(val, v) <= Math.max(1, Math.floor(v.length * 0.2)));
+  const res = checkTyped(input.value, [state.fillAnswer || '', ...rawFormVariants(q.item.k)], q.item, false), isCorrect = res.ok;
   input.classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
   input.disabled = true;
   document.querySelector('.submit-btn').disabled = true;
   if (isCorrect) { state.score++; recordWordResult(q.item,true); playSound('correct'); }
   else { recordWordResult(q.item,false); playSound('wrong'); loseLife(); }
-  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(state.fillAnswer || q.item.k)}</em>`);
+  showFeedback(isCorrect, isCorrect ? '' : `Correct: <em>${escapeHTML(state.fillAnswer || q.item.k)}</em>`, res.almost ? spellingBody(input.value, res.want) : '', res.almost ? ALMOST : '');
 }
 
 // — Speaking (Pronunciation) —
@@ -11263,7 +11296,7 @@ function renderSpeaking(q, container) {
       <div class="antonio-status" id="antonio-status">Tap 🔊 and I'll say it — then you try!</div>
     </div>
     <div class="exercise-word" style="${(q.speakTarget||'').length>18?'font-size:1.35rem':''}">${escapeHTML(q.speakTarget || q.item.k)}</div>
-    <div class="pronunciation-guide">🗣️ ${escapeHTML(pronounceWord(q.speakTarget || q.item.k))}</div>
+    ${pronLine(q.speakTarget || q.item.k, 'pronunciation-guide')}
     <div class="exercise-example">${q.speakTarget ? 'Featuring: <b>'+escapeHTML(q.item.k)+'</b> ('+escapeHTML(q.item.e)+')' : escapeHTML(q.item.e) + ' • "' + escapeHTML(q.item.ex) + '"'}</div>
     <button class="reveal-btn" style="margin-top:4px" onclick="antonioSayPrompt(this.dataset.w)" data-w="${escapeHTML(q.speakTarget || q.item.k)}">🔊 Hear António say it</button>
     ${wordByWordBtn(q.speakTarget || q.item.k, 'reveal-btn reveal-ghost', 'margin-top:6px', '🐢 Word by word')}
@@ -11660,81 +11693,107 @@ async function startSpeakCheck() {
   speakRecognition.start();
 }
 
-// Collapse a word to its rough phonetic skeleton so Portuguese spellings of
-// Kriolu sounds still match (e.g. "kuma"/"cumá"/"cuma", "bu"/"bo", "dj"/"j").
 // ═══════════════════════════════════════════
 //  PRONUNCIATION GUIDE
 // ═══════════════════════════════════════════
-// Converts Kriolu spelling into a readable English-style pronunciation hint.
-// Kriolu is largely phonetic, so a rule-based approach works well.
-function pronounceWord(word) {
-  return word.split(/\s+/).map(pronounceToken).join(' ');
+// Converts Kriolu spelling into a readable English-style pronunciation hint, e.g. Mantega → mahn-TEH-gah.
+// Stress follows the spelling: an accent mark says which vowel is strong. With no accent it is the second-to-last
+// syllable when the word ends in a vowel, and the last one when it ends in a consonant. Two groups of words end in a
+// consonant but keep the stress one syllable earlier: plurals (kartus, from karta/kartu) and words in -ajen (viajen).
+// These are Kriolu's rules, so the Portuguese course shows no guide (see pronLine).
+const PR_CONS = { tch:'ch', tx:'ch', dj:'j', nh:'ny', lh:'ly', ch:'sh', x:'sh', j:'zh', 'ç':'s', rr:'r', ss:'s', q:'k' };
+const PR_VOWEL = { a:'ah', e:'eh', i:'ee', o:'oh', u:'oo' };
+const PR_GLIDE = { ai:'ye', ei:'ay', oi:'oy', au:'ow', ou:'oh-oo', eu:'eh-oo' };
+const PR_LAST = new Set(['rapas', 'polis', 'kapas']);          // look like plurals of other words but are not
+const isPrVowel = c => /[aeiou]/.test(foldF(c));
+let _prWords = null, _prSize = -1;
+function prKnown(w) {                                 // is this a word of its own in the course?
+  if (_prSize !== LESSONS.length) {
+    _prSize = LESSONS.length; _prWords = new Set();
+    LESSONS.forEach(l => (l.vocab || []).forEach(v => (String(v.k || '').toLowerCase().match(/\p{L}+/gu) || []).forEach(t => _prWords.add(foldF(t)))));
+  }
+  return _prWords.has(foldF(w));
 }
-
+function pronounceWord(text) {
+  return withoutNote(text).normalize('NFC').replace(/[’`]/g, "'")
+    .replace(/(\p{L}+)\/(\p{L}{1,3})(?!\p{L})/gu, (m, a, b) => a + ' / ' + (a.length > b.length ? a.slice(0, a.length - b.length) + b : b))   // Bunitu/a → Bunitu / Bunita
+    .replace(/(\p{L})-(?=\p{L}{2})/gu, '$1 ')
+    .replace(/\p{L}+(?:'\p{L}+)*(?:-\p{L}(?!\p{L}))?/gu, pronounceToken);
+}
 function pronounceToken(token) {
-  // Strip punctuation, remember it
-  const lead = (token.match(/^[^A-Za-zÀ-ÿ]+/) || [''])[0];
-  const trail = (token.match(/[^A-Za-zÀ-ÿ]+$/) || [''])[0];
-  let w = token.slice(lead.length, token.length - (trail.length || 0));
-  if (!w) return token;
-
-  let s = w.toLowerCase();
-
-  // Multi-letter Kriolu sounds first (order matters)
-  s = s
-    .replace(/tch/g, 'ch')      // tch → ch (as in "church")
-    .replace(/tx/g, 'ch')       // tx → ch
-    .replace(/dj/g, 'j')        // dj → j (as in "jump")
-    .replace(/nh/g, 'ny')       // nh → ny (as in "canyon")
-    .replace(/lh/g, 'ly')       // lh → ly (as in "million")
-    .replace(/ch/g, 'sh')       // ch → sh
-    .replace(/qu/g, 'k')
-    .replace(/gu([ei])/g, 'g$1')
-    .replace(/ç/g, 's');
-
-  // Vowel sounds (Kriolu vowels are clean, Spanish/Portuguese-like)
-  s = s
-    .replace(/ã|â|á|à/g, 'ah')
-    .replace(/õ|ô|ó|ò/g, 'oh')
-    .replace(/ê|é|è/g, 'eh')
-    .replace(/í|î/g, 'ee')
-    .replace(/ú|û/g, 'oo')
-    .replace(/ç/g, 's');
-
-  // Consonant adjustments
-  s = s
-    .replace(/c([eiy])/g, 's$1')   // soft c
-    .replace(/c/g, 'k')             // hard c
-    .replace(/j/g, 'zh')            // j → zh-ish (soft)
-    .replace(/r$/g, 'r')
-    .replace(/z/g, 'z')
-    .replace(/x/g, 'sh');
-
-  // Vowels → phonetic spellings (single vowels)
-  s = s
-    .replace(/a/g, 'ah')
-    .replace(/e/g, 'eh')
-    .replace(/i/g, 'ee')
-    .replace(/o/g, 'oh')
-    .replace(/u/g, 'oo');
-
-  // Clean up doubled phonetic vowels e.g. "ahah" → "ah"
-  s = s.replace(/(ah|eh|ee|oh|oo)\1+/g, '$1');
-
-  // Split into syllables: consonant cluster + vowel group, keeping any trailing consonants
-  const syllables = s.match(/[bcdfghjklmnpqrstvwxyz]*(ah|eh|ee|oh|oo|y)|[bcdfghjklmnpqrstvwxyz]+/g) || [s];
-  // Merge a final consonant-only chunk onto the previous syllable (e.g. "mar" → "MAHr")
-  if (syllables.length > 1 && /^[bcdfghjklmnpqrstvwxyz]+$/.test(syllables[syllables.length-1])) {
-    syllables[syllables.length-2] += syllables[syllables.length-1];
-    syllables.pop();
+  const w = token.toLowerCase().replace(/['-]/g, ''), ending = /-[^aeiou]$/i.test(token) ? 1 : 0;   // djuda-m: the ending doesn't move the stress
+  // 1. Sounds, left to right: { c: consonant } or { v: vowel sound, a: written with an accent }
+  const parts = [];
+  for (let i = 0; i < w.length;) {
+    const c = w[i], next = w[i + 1] || '', nextPlain = next === 'i' || next === 'u';
+    if (isPrVowel(c)) {
+      const base = foldF(c), accent = c !== base;
+      if (c === 'ã' || c === 'õ') {
+        const ao = c === 'ã' && next === 'o';
+        parts.push({ v: ao ? 'ow' : PR_VOWEL[base], c2: 'n', a: accent }); i += ao ? 2 : 1; continue;
+      }
+      // a, e, o + unmarked i / u are one syllable (noiti, leiti, nau); before another vowel the i glides on (praia)
+      if (nextPlain && base !== 'i' && base !== 'u' && !w.startsWith('nh', i + 2) && !w.startsWith('raiz')) {
+        const after = w[i + 2] || '';
+        if (next === 'i' && after && isPrVowel(after)) { parts.push({ v: PR_VOWEL[base], a: accent }, { c: 'y' }); i += 2; continue; }
+        parts.push({ v: PR_GLIDE[base + next] || PR_VOWEL[base] + '-' + PR_VOWEL[next], a: accent, glide: true }); i += 2; continue;
+      }
+      parts.push({ v: PR_VOWEL[base], a: accent }); i++; continue;
+    }
+    const tri = w.slice(i, i + 3), duo = w.slice(i, i + 2);
+    if (tri === 'tch') { parts.push({ c: 'ch' }); i += 3; continue; }
+    if (duo === 'qu' || duo === 'gu') {
+      if (/[eiéêí]/.test(w[i + 2] || '')) { parts.push({ c: duo === 'qu' ? 'k' : 'g' }); i += 2; continue; }
+    }
+    if (/^[kg]u[aáâ]/.test(tri)) { parts.push({ c: c }, { c: 'w' }); i += 2; continue; }   // kuatu, língua
+    if (Object.hasOwn(PR_CONS, duo)) { parts.push({ c: PR_CONS[duo] }); i += 2; continue; }
+    if (c === 'c') { parts.push({ c: /[eiyéêí]/.test(next) ? 's' : 'k' }); i++; continue; }
+    parts.push({ c: Object.hasOwn(PR_CONS, c) ? PR_CONS[c] : c }); i++;
   }
-  // Stress: Kriolu usually stresses the last full syllable
-  if (syllables.length) {
-    syllables[syllables.length - 1] = syllables[syllables.length - 1].toUpperCase();
+  const at = parts.map((x, i) => x.v ? i : -1).filter(i => i >= 0);
+  if (!at.length) return token;                       // N, or a letter on its own
+  // 2. Syllables: one per vowel. Between two vowels the last consonant (or pair such as br, kl, gw) starts the
+  //    next syllable and the rest, n and m included, stays with the vowel before it.
+  const onset = at.map((v, n) => {
+    if (!n) return 0;
+    let s = v; const prev = at[n - 1];
+    if (s - 1 > prev) s--;
+    if (s - 1 > prev && ((/^[rl]$/.test(parts[s].c) && /^[pbtdkgfv]$/.test(parts[s - 1].c)) || (parts[s].c === 'w' && /^[kg]$/.test(parts[s - 1].c)))) s--;
+    return s;
+  });
+  const lead = parts.length > 1 && /^[nm]$/.test(parts[0].c || '') && parts[1].c && !/^[wy]$/.test(parts[1].c) ? parts[0].c : '';   // Nton → n-TOHN
+  const syl = at.map((v, n) => {
+    const from = n ? onset[n] : (lead ? 1 : 0), to = n + 1 < at.length ? onset[n + 1] : parts.length;
+    const before = parts.slice(from, v).map(x => x.c).join('');
+    let sound = parts[v].v, tail = (parts[v].c2 || '') + parts.slice(v + 1, to).map(x => x.c).join('');
+    if (sound === 'ye' && !before) sound = 'eye';
+    const hard = /g$/.test(before) && /^e/.test(sound) ? 'h' : '';   // ghee, not "gee"
+    if (parts[v].glide && tail === 's') tail = 'ss';  // seis is not English "says"
+    return { before: before + hard, sound, tail };
+  });
+  // 3. Stress
+  let hit = at.findIndex(i => parts[i].a && !parts[i].c2);
+  if (hit < 0) hit = at.findIndex(i => parts[i].a);
+  if (hit < 0) {
+    const last = parts[parts.length - 1 - ending] || {}, vowelEnd = !!last.v;
+    const early = !vowelEnd && !PR_LAST.has(w) && (w === 'raizes' || /aj[ei][nm]$|agem$/.test(w) || (/[aeiou]s$/.test(w) && w.length > 4 && (prKnown(w.slice(0, -1)) || (/[lrz][ei]s$/.test(w) && prKnown(w.slice(0, -2))))));
+    hit = vowelEnd || early ? Math.max(0, syl.length - 2) : syl.length - 1;
+    if (vowelEnd && last.glide) hit = syl.length - 1;      // papai, karapau: the last vowel pair is strong
   }
-  return lead + syllables.join('-') + trail;
+  const out = syl.map((x, n) => {
+    if (n !== hit) return x.before + x.sound + x.tail;
+    const [a, b] = x.sound.split('-');                // séu → SEH-oo: only the first half is strong
+    return b ? (x.before + a).toUpperCase() + '-' + b + x.tail : (x.before + x.sound + x.tail).toUpperCase();
+  });
+  return (lead ? lead + '-' : '') + out.join('-');
+}
+// The guide as a line of its own. Empty in the Portuguese course: Kriolu's sound rules are wrong there.
+function pronLine(text, cls, attrs) {
+  return isPT() || ALPHABET_KEYS.has(text) ? '' : `<div class="${cls}"${attrs || ''}>🗣️ ${escapeHTML(pronounceWord(text || ''))}</div>`;
 }
 
+// Collapse a word to its rough phonetic skeleton so Portuguese spellings of
+// Kriolu sounds still match (e.g. "kuma"/"cumá"/"cuma", "bu"/"bo", "dj"/"j").
 function phoneticKey(s) {
   return normalizeText(s)
     .replace(/qu/g, 'k').replace(/c([eiéí])/g, 's$1').replace(/c/g, 'k')
@@ -12151,9 +12210,7 @@ let matchState = { selected: null, matched: new Set(), pairs: [] };
 
 function renderMatching(q, container) {
   // Pick 4 word pairs including this question's item
-  const allVocab = LESSONS.flatMap(l => l.vocab);
-  const others = shuffle(allVocab.filter(v => v.k !== q.item.k)).slice(0,3);
-  const pairs = shuffle([q.item, ...others]);
+  const pairs = shuffle([q.item, ...pickDistractors(q.item, 3)]);
   const leftOrder = shuffle(pairs.map((_, i) => i));
   const rightOrder = shuffle(pairs.map((_, i) => i));
 
@@ -12311,6 +12368,11 @@ function antonioStudy(kind) {
   }
 }
 
+// Extra explanation goes under the message row, at the sheet's full width, never inside the row beside the picture
+function addToFeedback(html) {
+  const row = document.querySelector('#feedback-area .fb-top');
+  if (row) row.insertAdjacentHTML('afterend', html);
+}
 function showFeedback(correct, extra, body, title) {
   const area = document.getElementById('feedback-area');
   if (!area) return;
@@ -13002,8 +13064,7 @@ function gcAnswer(btn, ok) {
   // Always surface the "why" — it's the point of a grammar drill, right or wrong.
   const whyText = ok ? escapeHTML(q.gq.why) : `<b>${escapeHTML(q.gq.opts[q.gq.a])}</b> — ${escapeHTML(q.gq.why)}`;
   const whyPanel = `<div class="skill-why ${ok ? 'correct' : 'wrong'}"><div class="skill-why-label">${ok ? 'Correct' : 'Why'}</div><div class="skill-why-text">${whyText}</div></div>`;
-  const bar = document.querySelector('#feedback-area .feedback-bar');
-  if (bar) bar.insertAdjacentHTML('afterend', whyPanel);
+  addToFeedback(whyPanel);
 }
 
 // ── ERROR REPORTS: flag any word for native-speaker review ──
@@ -15145,17 +15206,19 @@ function onboardLevel(lv) {
 
 // ── WORD OF THE DAY ──
 // The dictionary is the word bank: every one- or two-word entry of the current
-// course (full sentences make poor "words"). A new word is drawn at random once
+// course at the learner's level or below (full sentences make poor "words"). A new word is drawn at random once
 // per day, and no word comes back until every word in the bank has had its turn;
 // then the bank starts over. What has been shown is remembered per course on this
 // device. The Home card and the AI tutor share the same word.
 const WOTD_MAX_WORDS = 2;
 let wotdBankCache = { lang: null, size: -1, bank: [] };
+// The learner's level: what they have reached, or where the placement test put them if that is higher
+function wotdRank() { return Math.max(0, PATH_LEVELS.indexOf(computeLevel().current.code), placementLevelRank()); }
 function wotdBank() {
-  const lang = currentLang(), size = LESSONS.length;
-  if (wotdBankCache.lang === lang && wotdBankCache.size === size) return wotdBankCache.bank;
-  const seen = new Map();
-  LESSONS.forEach(l => (l.vocab || []).forEach(v => {
+  const lang = currentLang(), size = LESSONS.length, rank = wotdRank();
+  if (wotdBankCache.lang === lang && wotdBankCache.size === size && wotdBankCache.rank === rank) return wotdBankCache.bank;
+  const seen = new Map(), inReach = l => { const r = PATH_LEVELS.indexOf(PATH_LEVEL_OF[l.id]); return r >= 0 && r <= rank; };
+  LESSONS.filter(inReach).forEach(l => (l.vocab || []).forEach(v => {
     if (l.id === 'alphabet') return;                      // letters and sounds, not words
     const k = String(v.k || '').trim(), e = String(v.e || '').trim();
     if (k.length < 3 || !e || k.split(/\s+/).length > WOTD_MAX_WORDS) return;
@@ -15163,7 +15226,7 @@ function wotdBank() {
     const id = k.toLowerCase();
     if (!seen.has(id)) seen.set(id, v);
   }));
-  wotdBankCache = { lang, size, bank: [...seen.values()] };
+  wotdBankCache = { lang, size, rank, bank: [...seen.values()] };
   return wotdBankCache.bank;
 }
 const wotdKey = () => 'kriolu_wotd_' + currentLang();
@@ -16229,7 +16292,7 @@ function openGrammar(id) {
       ${g.points.map(p => `<div class="g-point">
         <div class="g-point-head"><span class="g-point-k">${escapeHTML(p.k)}</span><span class="g-point-e">${escapeHTML(p.e)}</span>
           <button class="speak-btn" style="margin:0" onclick="userHasInteracted=true;speakText('${escapeJS(p.ex)}',this)">🔊</button>${wordByWordBtn(p.ex)}</div>
-        <div class="g-point-pron">🗣️ ${escapeHTML(pronounceWord(p.ex))}</div>
+        ${pronLine(p.ex, 'g-point-pron')}
         <div class="g-point-ex">${escapeHTML(p.ex)}</div>
         <div class="g-point-exE">${escapeHTML(p.exE)}</div>
       </div>`).join('')}
@@ -17187,7 +17250,7 @@ function openShadow(id) {
     ${set.phrases.map((p, i) => `
       <div class="shadow-card" id="shadow-${i}">
         <div class="shadow-k">${escapeHTML(p.k)}</div>
-        <div class="pronunciation-guide" style="font-size:.85rem">🗣️ ${escapeHTML(pronounceWord(p.k))}</div>
+        ${pronLine(p.k, 'pronunciation-guide', ' style="font-size:.85rem"')}
         <div class="shadow-e">${escapeHTML(p.e)}</div>
         <div class="shadow-controls">
           <button class="shadow-btn listen" onclick="userHasInteracted=true;speakText('${escapeJS(p.k)}',this)">▶ Listen</button>
@@ -17575,7 +17638,7 @@ function showWordPopup(word, meaning) {
   clearTimeout(wordPopupTimer);
   const popup = document.createElement('div');
   popup.className = 'word-popup';
-  popup.innerHTML = `<div><div class="wp-k">${escapeHTML(word)}</div><div class="wp-pron">🗣️ ${escapeHTML(pronounceWord(word))}</div><div class="wp-e">${escapeHTML(meaning)}</div></div>
+  popup.innerHTML = `<div><div class="wp-k">${escapeHTML(word)}</div>${pronLine(word, 'wp-pron')}<div class="wp-e">${escapeHTML(meaning)}</div></div>
     <button class="wp-speak" onclick="userHasInteracted=true;speakText('${escapeJS(word)}',null)">🔊</button>
     <button class="wp-speak" style="background:var(--sun,var(--gold))" onclick="addStoryWordToDeck('${escapeJS(word)}','${escapeJS(meaning)}')">➕</button>`;
   document.body.appendChild(popup);
@@ -17783,8 +17846,9 @@ function rawFormVariants(raw) {
   const parts = noParen.split('/').map(x => x.trim()).filter(Boolean);
   if (parts.length > 1) {
     const first = parts[0];
+    const whole = /\s\/|\/\s/.test(noParen);   // "Tio / Tia" are two words; "obrigadu/a" is one word with two endings
     parts.forEach(part => {
-      if (part.length <= 3 && first.length > part.length) {
+      if (!whole && part.length <= 3 && first.length > part.length) {
         // suffix-style alternative: "obrigadu" + "/a" → "obrigada"
         push(first.slice(0, first.length - part.length) + part);
       } else {
@@ -17793,6 +17857,116 @@ function rawFormVariants(raw) {
     });
   }
   return out;
+}
+
+// ── CHECKING A TYPED ANSWER ──
+// Right as typed (ignoring capitals, accents and punctuation), right with a small typo ("almost"), or wrong.
+// A typo is only forgiven in an answer of five letters or more, and never when what was typed is another word of the
+// course that means something else (ka / ta, Leti / Seti, White / While).
+const EN_SAME = { grey:'gray', mum:'mom', mummy:'mommy', colour:'color', favourite:'favorite', neighbour:'neighbor', harbour:'harbor', theatre:'theater', centre:'center', programme:'program', maths:'math' };
+const EN_SHORT = [[/\b(i)['’]?m\b/g, 'i am'], [/['’]re\b/g, ' are'], [/\bcan['’]?t\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bdon['’]?t\b/g, 'do not'], [/\bdoesn['’]?t\b/g, 'does not'], [/\bdidn['’]?t\b/g, 'did not'], [/\bisn['’]?t\b/g, 'is not'], [/['’]ve\b/g, ' have'], [/['’]ll\b/g, ' will']];
+const EN_LITTLE = new Set(['a','an','the','to','i','am','is','are','it','its','of','in','on','at','my','your','me','you','be','do','and','or','for','he','she','we','they','this','that']);
+function enNorm(s) {
+  let t = String(s || '').toLowerCase().replace(/-/g, ' ');
+  EN_SHORT.forEach(([re, to]) => { t = t.replace(re, to); });
+  const w = normalizeText(t).split(' ').filter(Boolean).map(x => Object.hasOwn(EN_SAME, x) ? EN_SAME[x] : x);
+  if (w.length > 1 && w[0] === 'to') w.shift();
+  const bare = w.filter(x => !['a','an','the'].includes(x));
+  return (bare.length ? bare : w).join(' ');
+}
+// The meanings one English gloss gives: "Mother / mum" → Mother, mum. Notes in brackets explain, they aren't the answer.
+const glossNote = e => (String(e || '').match(/\(([^)]*)\)/g) || []).join(' ').toLowerCase().replace(/\(also:[^)]*\)/g, '').trim();
+function glossParts(e) {
+  const t = String(e || '').replace(/\([^)]*\)/g, ' ').split(/ — /)[0].replace(/\s{2,}/g, ' ').trim();
+  return [...new Set([t, ...t.split(/[\/;]/)].map(x => x.trim()).filter(Boolean))];
+}
+const glossKeys = e => [...new Set(glossParts(e).map(enNorm).filter(Boolean))];
+const saysSex = n => /\b(female|feminine|woman|girl)\b/.test(n) ? 'f' : /\b(male|masculine|man|boy)\b/.test(n) ? 'm' : '';
+// Do two glosses mean the same? "Thank you (said by male)" and "(said by female)" don't: the question says which.
+function sameMeaning(a, b) {
+  const kb = new Set(glossKeys(b)), sa = saysSex(glossNote(a)), sb = saysSex(glossNote(b));
+  return (!sa || !sb || sa === sb) && glossKeys(a).some(x => kb.has(x));
+}
+let _ansIdx = null, _ansLang = null, _ansSize = -1;
+function answerIndex() {
+  const lang = currentLang();
+  if (_ansIdx && _ansLang === lang && _ansSize === LESSONS.length) return _ansIdx;
+  const k = new Map(), e = new Map(), kText = [], eText = [];
+  const add = (m, key, v) => { if (key) m.has(key) ? m.get(key).push(v) : m.set(key, [v]); };
+  LESSONS.forEach(l => { if (l.id !== 'alphabet') (l.vocab || []).forEach(v => {
+    const forms = answerVariants(v.k);
+    forms.forEach(x => add(k, x, v)); glossKeys(v.e).forEach(x => add(e, x, v));
+    kText.push(forms.join(' '), v.ex || ''); eText.push(v.e || '', exTranslation(v));
+  }); });
+  // One pass over all the text at once: much quicker than sentence by sentence
+  const kWords = new Set(normalizeText(kText.join(' ')).split(' ')), eWords = new Set(enNorm(eText.join(' ').replace(/\//g, ' ')).split(' '));
+  ['a', 'an', 'the', 'to'].forEach(w => eWords.add(w));
+  _ansIdx = { k, e, kWords, eWords }; _ansLang = lang; _ansSize = LESSONS.length;
+  return _ansIdx;
+}
+// Built while the learner is still reading the question, so Check answers at once
+const warmAnswers = () => setTimeout(() => { try { answerIndex(); } catch (e) {} }, 700);
+const isPlural = (a, b) => a + 's' === b || a + 'es' === b || b + 's' === a || b + 'es' === a;
+// Is `typed` close enough to `want` to be a slip of the finger? Both already normalized.
+function smallTypo(typed, want, english, item) {
+  const letters = want.replace(/ /g, '').length;
+  if (letters < 5) return false;
+  if (typed.replace(/ /g, '') === want.replace(/ /g, '')) return true;      // only the spaces differ
+  const a = typed.split(' '), b = want.split(' ');
+  if (a.length !== b.length) return false;
+  const idx = answerIndex(), known = english ? idx.eWords : idx.kWords;
+  let edits = 0;
+  for (let i = 0; i < b.length; i++) {
+    if (a[i] === b[i]) continue;
+    if (/\d/.test(a[i] + b[i])) return false;
+    if (known.has(a[i]) && !(english && isPlural(a[i], b[i]))) {             // a real word of the course: only fine if it means the same
+      const as = idx.k.get(a[i]) || [], same = !english && b.length === 1 && as.length && as.every(v => sameMeaning(v.e, item.e));
+      if (!same) return false;
+    }
+    if (!english && b[i].length >= 5 && phoneticKey(a[i]) === phoneticKey(b[i])) { edits += 0.5; continue; }   // sounds alike (konprende / comprende)
+    const d = levenshtein(a[i], b[i]);
+    if (d > (b[i].length >= 8 ? 2 : 1)) return false;
+    edits += d;
+  }
+  return edits <= Math.max(1, Math.floor(letters * 0.25));
+}
+// wants: the accepted answers as written. Returns { ok, almost, want } (want = the answer that matched)
+function checkTyped(typed, wants, item, english) {
+  const norm = english ? enNorm : normalizeText, val = norm(typed);
+  const list = wants.map(w => ({ raw: w, n: norm(w) })).filter(x => x.n);
+  const no = { ok: false, almost: false, want: null };
+  if (!val) return no;
+  const hit = list.find(x => x.n === val), marks = t => t.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').trim();
+  // Accents may be left out, but an accent that makes it another word counts: avô (grandfather) for avó (grandmother)
+  if (hit && !english && marks(typed) !== foldF(marks(typed)) && !list.some(x => marks(x.raw) === marks(typed))
+    && (answerIndex().k.get(val) || []).some(v => rawFormVariants(v.k).some(f => marks(f) === marks(typed)) && !sameMeaning(v.e, item.e))) return no;
+  if (hit) return { ok: true, almost: false, want: hit.raw };
+  const idx = answerIndex(), others = (english ? idx.e : idx.k).get(val) || [];
+  // What was typed is itself an answer to a different question
+  if (others.length && !others.every(v => sameMeaning(v.e, item.e) && (!saysSex(glossNote(item.e)) || saysSex(glossNote(v.e)) === saysSex(glossNote(item.e))))) return no;
+  if (english) {
+    // Whole words from a longer meaning ("supermarket" for "At the supermarket"), if they carry at least half of it
+    const main = t => t.split(' ').filter(w => !EN_LITTLE.has(w)), mine = main(val);
+    const part = mine.length && list.find(x => (' ' + x.n + ' ').includes(' ' + val + ' ') && mine.length * 2 >= main(x.n).length);
+    if (part) return { ok: true, almost: false, want: part.raw };
+  }
+  const near = list.filter(x => smallTypo(val, x.n, english, item)).sort((p, q) => levenshtein(val, p.n) - levenshtein(val, q.n))[0];
+  return near ? { ok: true, almost: true, want: near.raw } : no;
+}
+// Marks the letters two spellings don't share. Capitals, accents and punctuation don't count.
+function markLetters(typed, want) {
+  const a = [...typed], b = [...want], fa = a.map(foldF), fb = b.map(foldF);
+  const t = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) t[i][j] = fa[i] === fb[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  const ka = new Set(), kb = new Set();
+  for (let i = 0, j = 0; i < a.length && j < b.length;) { if (fa[i] === fb[j]) { ka.add(i++); kb.add(j++); } else if (t[i + 1][j] >= t[i][j + 1]) i++; else j++; }
+  const html = (arr, same) => arr.map((c, i) => same.has(i) || !/[\p{L}\p{N}]/u.test(c) ? escapeHTML(c) : `<mark class="lt-diff">${escapeHTML(c)}</mark>`).join('').replace(/<\/mark><mark class="lt-diff">/g, '');
+  return [html(a, ka), html(b, kb)];
+}
+const ALMOST = 'Almost: check the spelling';
+function spellingBody(typed, want) {
+  const [a, b] = markLetters(String(typed).trim(), want);
+  return `<div class="fb-body fb-pair"><div class="fb-cap">You wrote</div><div>${a}</div><div class="fb-cap">Correct spelling</div><div>${b}</div></div>`;
 }
 
 function answerVariants(raw) {
