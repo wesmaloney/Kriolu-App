@@ -2327,6 +2327,10 @@
     #app-header .stat-chip .ic{width:16px;height:16px}
     #app-header #streak-icon{color:#FF9A70;display:inline-flex}
     #app-header .ic-star{color:#F2B33D}
+    #app-header .chip-grade{margin-left:3px;padding-left:8px;border-left:1px solid rgba(255,255,255,.35);font-weight:800}
+    #app-header .stat-chip,.hd-hi{white-space:nowrap}
+    /* The grade makes the XP chip wider, so on a phone the header gives that room back to the name */
+    @media (max-width:430px){body:has(#screen-home.active) #app-header{gap:8px;padding-left:16px;padding-right:16px}#app-header .header-right{gap:5px}#app-header .stat-chip{padding:0 8px;gap:4px}#app-header .stat-chip .ic{width:14px;height:14px}#app-header .chip-grade{margin-left:1px;padding-left:6px}.hd-me{gap:8px}.hd-avatar{width:38px;height:38px}.hd-name{font-size:1.0625rem}}
     #main{padding-top:calc(16px + var(--safe-top))}
     body:has(#nav-tabs .nav-tab):not(.nav-collapsed) #main{padding-top:14px}
 
@@ -3127,7 +3131,7 @@
   <button type="button" class="hd-me" onclick="showMainTab('me')" aria-label="Your profile and settings"><span class="hd-avatar" id="hd-avatar" aria-hidden="true">K</span><span class="hd-hello"><span class="hd-hi" id="greeting-text">Bon dia</span><span class="hd-name" id="hd-name">Kriolu</span></span></button>
   <div class="header-right">
     <div class="stat-chip" title="Day streak"><span id="streak-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-fill" d="M12 2.5c.6 3.4 2.3 5 3.9 6.8 1.5 1.7 2.6 3.4 2.6 5.700A6.5 6.5 0 0 1 12 21.5 6.5 6.5 0 0 1 5.5 15c0-1.9.8-3.5 2-4.8.3 1.4 1 2.3 2 2.8-.300-3.7.5-7.3 2.5-10.500z"/></svg></span> <span id="streak-count">0</span><span class="sr-only"> day streak</span></div>
-    <div class="stat-chip" title="Total XP"><svg class="ic ic-star" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-fill" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.5 1.2 6.400L12 17.300l-5.7 3.1 1.2-6.400L2.8 9.500l6.4-.8z"/></svg> <span id="xp-count">0</span><span class="sr-only"> XP</span></div>
+    <div class="stat-chip" title="Total XP and language level"><svg class="ic ic-star" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-fill" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.5 1.2 6.400L12 17.300l-5.7 3.1 1.2-6.400L2.8 9.500l6.4-.8z"/></svg> <span id="xp-count">0</span><span class="sr-only"> XP</span><span class="chip-grade" title="Your language level (CEFR), A1 to C1"><span class="sr-only">, language level </span><span id="cefr-code">A1</span><span class="sr-only" id="cefr-name"></span></span></div>
   </div>
 </header>
 
@@ -5722,9 +5726,22 @@ function bumpStat(id) {
   el.classList.add('stat-bump');
 }
 
+// XP levels: going from level n to n+1 takes n x 100 XP, so every level costs 100 more than the one before.
+// Level 2 starts at 100 XP, 5 at 1,000, 10 at 4,500, 20 at 19,000. Nothing is saved: the level is always
+// worked out from total XP, so changing this rule re-ranks everyone.
+const LEVEL_XP_STEP = 100;
+function levelStartXP(level) { return LEVEL_XP_STEP * level * (level - 1) / 2; }
+function xpLevel(xp) {
+  xp = Math.max(0, Number(xp) || 0);
+  let level = Math.max(1, Math.floor((1 + Math.sqrt(1 + 8 * xp / LEVEL_XP_STEP)) / 2));
+  while (levelStartXP(level + 1) <= xp) level++;            // guard the exact boundaries against rounding
+  while (level > 1 && levelStartXP(level) > xp) level--;
+  return { level, toGo: Math.ceil(levelStartXP(level + 1) - xp) };
+}
+
 function addXP(amount) {
   registerActivity();   // earning XP means the user practiced today
-  const levelBefore = Math.floor(state.xp / 100);
+  const levelBefore = xpLevel(state.xp).level;
   state.xp += amount;
   state.weeklyXP += amount;
   // Track daily XP for the progress chart (LOCAL date, not UTC)
@@ -5737,8 +5754,8 @@ function addXP(amount) {
   }
   saveState(); updateHeader(); updateHomeStats(); checkAchievements();
   if (amount > 0) { floatXP(amount); bumpStat('stat-xp'); }
-  const levelAfter = Math.floor(state.xp / 100);
-  if (levelAfter > levelBefore) showLevelUpToast(levelAfter + 1);
+  const levelAfter = xpLevel(state.xp).level;
+  if (levelAfter > levelBefore) showLevelUpToast(levelAfter);
 }
 
 // A distinct celebration for crossing a level boundary — until now, crossing
@@ -6016,8 +6033,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v222';
-const APP_VERSION = '0.16.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v223';
+const APP_VERSION = '0.17.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -7409,8 +7426,10 @@ function updateHomeStats() {
   // Count exactly what the Path counts, or the two screens disagree
   set('stat-lessons', PATH_ORDER.filter(isLessonComplete).length + ' / ' + PATH_ORDER.length + ' lessons');
   set('stat-words', state.masteredWords);
-  const levelXP = state.xp % 100;
-  set('xp-label', `Level ${Math.floor(state.xp / 100) + 1} · ${100 - levelXP} to go`);
+  const lv = xpLevel(state.xp);
+  set('xp-label', `Level ${lv.level} · ${lv.toGo.toLocaleString('en-US')} to go`);
+  const cefr = computeLevel().current;
+  set('cefr-code', cefr.code); set('cefr-name', ', ' + cefr.name);
   const wPct = Math.min(100, Math.round((state.weeklyXP / state.weeklyGoal) * 100));
   const fill = document.getElementById('weekly-goal-fill'); if (fill) fill.style.width = wPct + '%';
   set('weekly-progress-label', `${state.weeklyXP} / ${state.weeklyGoal} XP`);
