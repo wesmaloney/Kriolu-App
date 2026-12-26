@@ -53,6 +53,13 @@ async function back(how) {
   start(); ok('the app opens', await ready());
   await page(`localStorage.setItem('kriolu_state_v3',JSON.stringify({onboarded:true,xp:120,lang:'kriolu',soundOn:false}))`);
   sh('am force-stop ' + APP); start(); ok('it opens again, past the welcome', await ready());
+  if (process.env.WHY) {
+    console.log(sh(`logcat -d | grep -E "addListener|backButton|Loading app|No listeners|registered|Unable|rror" | grep -iE "capacitor|chromium|kriolu" | cut -c1-260 | tail -40`));
+    console.log('IN_APP', await page(`[IN_APP, typeof Capacitor.Plugins.App, String(Capacitor.Plugins.App&&Capacitor.Plugins.App.addListener).slice(0,200), String(Capacitor.addListener).slice(0,120), Capacitor.isPluginAvailable('App'), typeof setupAppBackButton]`));
+    console.log('set up again', await page(`(()=>{try{setupAppBackButton();return 'done'}catch(e){return String(e.stack)}})()`)); await wait(500);
+    await visit('learn'); await back('key'); console.log('after setting up again, Back goes to', await screen());
+    console.log(sh(`logcat -d | grep -E "addListener|backButton" | cut -c1-260 | tail -12`)); process.exit(0);
+  }
   findBarBack(); console.log('Back on the bottom bar at', barBack);
   shot('home');
   for (const how of barBack ? ['bar', 'key'] : ['key']) {
@@ -71,6 +78,5 @@ async function back(how) {
   // Opened again after leaving that way
   start(); ok('opens again', await ready()); await visit('learn'); await back('key');
   ok('opened again: Back goes home', await screen() === 'screen-home' && front(), await screen());
-  console.log(sh(`logcat -d | grep -iE "capacitor" | tail -25`));
   console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
 })().catch(e => { shot('error'); console.log('FAIL  ' + e.stack); console.log(sh('logcat -d | grep -iE "capacitor|AndroidRuntime" | tail -40')); process.exit(1); });

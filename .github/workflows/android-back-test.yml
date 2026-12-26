@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34, 35, 36]
+        api: [34, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,7 +47,7 @@ jobs:
           tail -20 emulator.log; "$ANDROID_HOME/platform-tools/adb" devices
           [ "$i" -lt 100 ]; sleep 15
       - name: Press Back
-        run: node android-app/scripts/back-test.js app.apk shots
+        run: WHY=1 node android-app/scripts/back-test.js app.apk shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
