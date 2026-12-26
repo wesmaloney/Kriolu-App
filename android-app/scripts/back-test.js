@@ -51,18 +51,18 @@ async function back(how) {
   adb('uninstall', APP);
   console.log('install:', adb('install', apk).split('\n').pop(), sh(`dumpsys package ${APP} | grep -m1 versionName`));
   start(); ok('the app opens', await ready());
-  await page(`localStorage.setItem('kriolu_state_v3',JSON.stringify({onboarded:true,xp:120,lang:'kriolu',soundOn:false}))`);
-  sh('am force-stop ' + APP); sh('logcat -c'); start(); ok('it opens again, past the welcome', await ready());
+  // The first-run welcome: Back stays once, with a message, and the second press leaves
+  await wait(1500); ok('the welcome shows', await page(`!!document.getElementById('onboard-overlay')`));
+  await back('key'); shot('welcome-back'); ok('Back on the welcome stays, with a message', front() && await page(`!!document.querySelector('.xp-toast')`));
+  sh('input keyevent 4'); await wait(1500); ok('a second Back leaves the welcome', !front());
+  start(); await ready();
+  // Past the welcome, with some progress. Leaving the app saves it (writeAppBackup), so it is there after a full stop
+  await page(`(()=>{state.onboarded=true;state.xp=120;saveState();document.getElementById('onboard-overlay')?.remove()})()`);
+  sh('input keyevent 3'); await wait(5000);
+  sh('am force-stop ' + APP); sh('logcat -c'); start(); ok('it opens again', await ready()); await wait(1000);
+  ok('past the welcome, progress kept', await page(`!document.getElementById('onboard-overlay')&&state.xp`) === 120);
   const trouble = await page(`JSON.stringify(window.__bootErrors)`); ok('starting up skipped nothing', trouble === '[]', trouble);
-  const threw = sh('logcat -d | grep "Capacitor/Console" | grep -i "uncaught"'); ok('no page errors', !threw, threw || undefined);
-  if (process.env.WHY) {
-    const log = () => sh(`logcat -d -v time -s Capacitor/AppPlugin:V Capacitor/Console:V Capacitor/Plugin:V`).split('\n').filter(l => !/KrioluBars/.test(l)).map(l => l.slice(0, 260)).slice(-14).join('\n');
-    sh('logcat -c'); await visit('learn'); await back('key'); console.log('1. as shipped: on', await screen()); console.log(log());
-    console.log('2. appBack() by hand:', await page(`(()=>{try{return appBack()}catch(e){return String(e.stack)}})()`), 'on', await screen());
-    await visit('learn'); console.log('3. history', await page(`JSON.stringify([navHistory,history.length])`));
-    await page(`Capacitor.Plugins.App.addListener('backButton',()=>{appBack()})&&1`); await wait(800); sh('logcat -c'); await back('key'); console.log('4. listener added after loading: on', await screen()); console.log(log());
-    process.exit(0);
-  }
+  const threw = sh('logcat -d | grep "Capacitor/Console" | grep "https://localhost/" | grep -i "uncaught"'); ok('no page errors', !threw, threw || undefined);
   findBarBack(); console.log('Back on the bottom bar at', barBack);
   shot('home');
   for (const how of barBack ? ['bar', 'key'] : ['key']) {

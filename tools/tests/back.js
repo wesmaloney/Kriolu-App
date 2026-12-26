@@ -69,5 +69,12 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
   ok('no voices: auto-speak comes back', await p.evaluate(() => autoSpeak === true));
   ok('no voices: settings come back', await p.evaluate(() => document.getElementById('weekly-goal-select').value) === '200');
   ok('no voices: tapped boxes are buttons (the last part of starting up)', await p.locator('.lesson-card[role=button]').count() > 0);
+  // The first-run welcome: Back stays once with a message, then leaves
+  const w = await b.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block' }), q = await w.newPage();
+  await q.route('**/api/**', r => r.fulfill({ contentType: 'application/json', body: '{"configured":false}' }));
+  await q.goto(url); await q.waitForSelector('#onboard-overlay'); await q.waitForTimeout(400);
+  await q.mouse.click(5, 5); await q.waitForTimeout(200);
+  await back(q); ok('welcome: Back stays, with a message', !left(q) && await q.locator('#onboard-overlay').count() === 1 && await q.locator('.xp-toast', { hasText: 'Press Back again' }).count() > 0);
+  await back(q); ok('welcome: the second leaves', left(q), q.url());
   await b.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log(e); process.exit(1); });

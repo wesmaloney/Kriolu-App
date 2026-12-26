@@ -18204,7 +18204,7 @@ function levenshtein(a,b){const m=a.length,n=b.length,dp=Array.from({length:m+1}
 //  INIT
 // ═══════════════════════════════════════════
 // The Android Back button, one step at a time, like any Android app:
-//  1. close what is on top: a word pop-up, a sheet, a dialog (not the first-run welcome, which needs an answer)
+//  1. close what is on top: a word pop-up, a sheet, a dialog (not the first-run welcome, which needs an answer: step 5 there)
 //  2. in an exercise: leave it (asks first once you have started answering; a lesson's finished stages stay saved)
 //  3. inside a screen's detail view (a story, a grammar topic, a dictionary word, a dialogue...): its own ← button
 //  4. otherwise the screen you were on before this one, all the way back
@@ -18216,22 +18216,24 @@ function appBack() {
   if (pop) { pop.remove(); return 'popup'; }
   const ov = Array.from(document.body.children).reverse().find(el => el.id !== 'onboard-overlay' && (el.getAttribute('role') === 'dialog' || /-overlay$/.test(el.id || '')));
   if (ov) { ov.remove(); return 'dialog'; }
-  if (document.getElementById('onboard-overlay')) return 'onboarding';
+  const welcome = document.getElementById('onboard-overlay');     // nothing to go back to from here: only out
   const current = (document.querySelector('#main .screen.active')?.id || 'screen-home').replace(/^screen-/, '');
-  if (current === 'exercise') {
-    if (state.session && state.qIndex > 0 && !confirm('Leave this lesson? You can start it again later.')) return 'stay';
-    exitExercise(); return 'exercise';
+  if (!welcome) {
+    if (current === 'exercise') {
+      if (state.session && state.qIndex > 0 && !confirm('Leave this lesson? You can start it again later.')) return 'stay';
+      exitExercise(); return 'exercise';
+    }
+    const inner = Array.from(document.querySelectorAll('#screen-' + current + ' .back-btn'))
+      .find(b => b.offsetParent !== null && !/showScreen\('home'\)/.test(b.getAttribute('onclick') || ''));
+    if (inner) { inner.click(); return 'inner'; }
+    const go = id => { navGoingBack = true; try { if (PUSHED_SCREENS.includes(current)) navReturn = null; showTab(id); } finally { navGoingBack = false; } };
+    while (navHistory.length) {
+      const prev = navHistory.pop();
+      // a lesson's own screens are never gone back into once it has been left (they belong to that run of the lesson)
+      if (prev !== current && !['exercise', 'results', 'sentencelab', 'study'].includes(prev) && document.getElementById('screen-' + prev)) { go(prev); return 'screen:' + prev; }
+    }
+    if (current !== 'home') { go('home'); return 'screen:home'; }
   }
-  const inner = Array.from(document.querySelectorAll('#screen-' + current + ' .back-btn'))
-    .find(b => b.offsetParent !== null && !/showScreen\('home'\)/.test(b.getAttribute('onclick') || ''));
-  if (inner) { inner.click(); return 'inner'; }
-  const go = id => { navGoingBack = true; try { if (PUSHED_SCREENS.includes(current)) navReturn = null; showTab(id); } finally { navGoingBack = false; } };
-  while (navHistory.length) {
-    const prev = navHistory.pop();
-    // a lesson's own screens are never gone back into once it has been left (they belong to that run of the lesson)
-    if (prev !== current && !['exercise', 'results', 'sentencelab', 'study'].includes(prev) && document.getElementById('screen-' + prev)) { go(prev); return 'screen:' + prev; }
-  }
-  if (current !== 'home') { go('home'); return 'screen:home'; }
   if (Date.now() - backExitArmed < 2500) return 'exit';
   backExitArmed = Date.now();
   showToast('Press Back again to leave Kriolu');
