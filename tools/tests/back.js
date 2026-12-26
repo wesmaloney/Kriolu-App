@@ -67,7 +67,7 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
   // As in the Android app's web view, which has no speech voices: starting up must not stop half way
   const ctx = await b.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block' }), p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { delete Window.prototype.speechSynthesis; delete window.speechSynthesis; delete window.SpeechSynthesisUtterance;
+  await p.addInitScript(() => { if (window.top !== window) return; delete Window.prototype.speechSynthesis; delete window.speechSynthesis; delete window.SpeechSynthesisUtterance;
     localStorage.setItem('kriolu_state_v3', JSON.stringify({ onboarded: true, xp: 120, lang: 'kriolu', autoSpeak: true, weeklyGoal: 200 })); });
   await p.route('**/api/**', r => r.fulfill({ contentType: 'application/json', body: '{"configured":false}' }));
   await p.goto(url); await p.waitForFunction(() => typeof progressLoaded !== 'undefined' && progressLoaded && LESSONS.length > 0); await p.waitForTimeout(1500);
