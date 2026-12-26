@@ -7,7 +7,9 @@ let pass = 0, fail = 0;
 const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, JSON.stringify(got))); };
 (async () => {
   const b = await chromium.launch();
-  const fresh = async o => { const p = await open(b, url, { w: 360, h: 780, ...o }); return p; };
+  // A Netlify preview lays its own toolbar over the page's buttons
+  const noToolbar = p => p.addStyleTag({ content: '[data-netlify-deploy-id],iframe[title="Netlify Drawer"]{display:none!important}' }).catch(() => {});
+  const fresh = async o => { const p = await open(b, url, { w: 360, h: 780, ...o }); await noToolbar(p); return p; };
   const at = p => p.evaluate(() => (document.querySelector('#main .screen.active') || {}).id.replace('screen-', '')).catch(() => 'left');
   const back = async p => { await p.evaluate(() => history.back()).catch(() => {}); await p.waitForTimeout(450); };
   const tab = async (p, t) => { await p.locator(`.bottom-nav-btn[data-tab=${t}]`).click(); await p.waitForTimeout(150); };
@@ -42,7 +44,7 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
     await tab(p, 'home'); await p.locator('#screen-home [onclick*="community"]').first().click(); await p.waitForTimeout(300); await p.locator('#screen-community .back-btn').first().click(); await p.waitForTimeout(200);
     ok(`${lang}: the page's own arrow still works`, await at(p) === 'home', await at(p));
     // reloading keeps Back inside the app
-    await tab(p, 'words'); await p.reload(); await p.waitForFunction(() => typeof progressLoaded !== 'undefined' && progressLoaded && LESSONS.length > 0); await p.waitForTimeout(500);
+    await tab(p, 'words'); await p.reload(); await p.waitForFunction(() => typeof progressLoaded !== 'undefined' && progressLoaded && LESSONS.length > 0); await noToolbar(p); await p.waitForTimeout(500);
     await tab(p, 'learn'); await back(p); ok(`${lang}: after a reload`, !left(p) && await at(p) === 'home', await at(p));
     ok(`${lang}: no page errors`, !p.errs.length, p.errs);
     // Forward does nothing odd
@@ -78,7 +80,7 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
   // The first-run welcome: Back stays once with a message, then leaves
   const w = await b.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block' }), q = await w.newPage();
   await q.route('**/api/**', r => r.fulfill({ contentType: 'application/json', body: '{"configured":false}' }));
-  await q.goto(url); await q.waitForSelector('#onboard-overlay'); await q.waitForTimeout(400);
+  await q.goto(url); await q.waitForSelector('#onboard-overlay'); await noToolbar(q); await q.waitForTimeout(400);
   await q.mouse.click(5, 5); await q.waitForTimeout(200);
   await back(q); ok('welcome: Back stays, with a message', !left(q) && await q.locator('#onboard-overlay').count() === 1 && await q.locator('.xp-toast', { hasText: 'Press Back again' }).count() > 0);
   await back(q); ok('welcome: the second leaves', left(q), q.url());

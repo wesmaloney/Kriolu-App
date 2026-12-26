@@ -85,4 +85,5 @@ const twice = async () => { sh('input keyevent 4; sleep 0.7; input keyevent 4');
   start(); ok('opens again', await ready()); await visit('learn'); await back('key');
   ok('opened again: Back goes home', await screen() === 'screen-home' && front(), await screen());
   console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
-})().catch(e => { shot('error'); console.log('FAIL  ' + e.stack); console.log(sh('logcat -d | grep -iE "capacitor|AndroidRuntime" | tail -40')); process.exit(1); });
+})().catch(e => { shot('error'); console.log('FAIL  ' + e.stack); // why it stopped: a crash in the app, or Android or the emulator closing it
+  console.log(sh('logcat -d -b main,system,crash,events | grep -E "AndroidRuntime|F DEBUG|Fatal signal|has died|am_kill|am_proc_died|Force stopping|Killing [0-9]+|WebViewUpdate|RenderProcessGone|lowmemory" | grep -iE "kriolu|webview|AndroidRuntime|DEBUG|libc|chrom" | cut -c1-240 | tail -45')); process.exit(1); });
