@@ -9,7 +9,7 @@ for(const [xp,l] of starts){const r=await p.evaluate(x=>xpLevel(x),xp);t(xp+' XP
 t('no gaps or repeats to level 400',await p.evaluate(()=>{for(let l=1;l<=400;l++){const s=levelStartXP(l);if(xpLevel(s).level!==l||xpLevel(s).toGo!==l*100||(l>1&&(xpLevel(s-1).level!==l-1||xpLevel(s-1).toGo!==1)))return false}return true}));
 t('bad values are level 1',await p.evaluate(()=>[undefined,null,NaN,-50,'x'].every(v=>xpLevel(v).level===1)));
 let r=await p.evaluate(()=>({xp:state.xp,label:document.getElementById('xp-label').textContent}));
-t('re-ranked, XP unchanged',r.xp===35138&&r.label==='Level 27 · 2,662 to go',r);
+t('re-ranked, XP unchanged',r.xp===35138&&r.label.replace(/\u00a0/g,' ')==='Level 27 · 2,662 to go',r);
 r=await p.evaluate(()=>{const got=[];showLevelUpToast=n=>got.push(n);const go=(from,add)=>{state.xp=from;got.length=0;addXP(add);return got.join()};return[go(95,5),go(150,100),go(299,1),go(4490,9),go(4490,10),go(0,1000)]});
 t('level-up only at the new boundaries',JSON.stringify(r)==='["2","","3","","10","5"]',r);
 await p.reload();await p.waitForFunction(()=>typeof progressLoaded!=='undefined'&&progressLoaded&&LESSONS.length>0);await p.waitForTimeout(400);

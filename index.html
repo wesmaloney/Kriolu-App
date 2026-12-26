@@ -2419,12 +2419,12 @@
     .me-badges{display:flex;justify-content:space-around;gap:4px;padding:14px 6px;background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:0 3px 0 var(--edge)}
     .me-badge{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:none;background:none;color:var(--muted);font:700 .75rem/1.2 'Nunito',sans-serif;cursor:pointer}
     .badge-empty{padding:8px;font-size:.875rem;font-weight:600;color:var(--muted);text-align:center;background:none;border:none}
-    .medal{display:block;width:60px;height:60px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--ring),0 4px 8px rgba(30,20,10,.28)}
-    .medal img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.13)}
-    .medal-gold{--ring:#E8A92C}.medal-silver{--ring:#A9B4BC}.medal-bronze{--ring:#B87542}
-    .medal-silver,.medal-bronze{box-shadow:0 4px 8px rgba(30,20,10,.28);padding:5px;background:conic-gradient(from 40deg,#E9EEF1,#9AA6AE,#F4F7F8,#8996A0,#DDE4E8,#9AA6AE,#E9EEF1)}
+    /* One ring, drawn here for all three metals; the pictures are cropped to exactly fill it (tools/center-badges.py) */
+    .medal{display:block;box-sizing:border-box;width:60px;height:60px;padding:5px;border-radius:50%;box-shadow:0 4px 8px rgba(30,20,10,.28)}
+    .medal img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+    .medal-gold{background:conic-gradient(from 40deg,#FFE9A8,#D2921C,#FFF0BE,#BE7F12,#F6CB5C,#D2921C,#FFE9A8)}
+    .medal-silver{background:conic-gradient(from 40deg,#E9EEF1,#9AA6AE,#F4F7F8,#8996A0,#DDE4E8,#9AA6AE,#E9EEF1)}
     .medal-bronze{background:conic-gradient(from 40deg,#E0A878,#96572C,#EDBE93,#8A4C24,#D49A68,#96572C,#E0A878)}
-    .medal-silver img,.medal-bronze img{border-radius:50%;clip-path:circle(50%);transform:none;object-view-box:inset(17%)}
     .set-card{background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:0 3px 0 var(--edge);overflow:hidden}
     .me-settings-title{margin:30px 4px 0;font:800 1.375rem/1 'Outfit','Nunito',sans-serif;color:var(--text)}
     #settings-panel{display:block;position:static;inset:auto;z-index:auto;background:none}
@@ -4860,6 +4860,7 @@ function applyLanguageChrome() {
   // Drives the whole visual theme — Kriolu keeps the Atlantic island palette,
   // Portuguese switches to azulejo blue, terracotta and limestone light.
   document.documentElement.setAttribute('data-lang', currentLang());
+  syncSystemBars();
   const chatBox = document.getElementById('chat-input');
   if (chatBox) chatBox.placeholder = chatPlaceholder();
   const code = isPT() ? 'PT' : 'KV', dir = (id, text, say) => { const b = document.getElementById(id); if (b) { b.textContent = text; b.setAttribute('aria-label', say); } };
@@ -6273,7 +6274,26 @@ function applyTheme() {
   document.documentElement.toggleAttribute('data-night', night);
   const sel = document.getElementById('theme-select');
   if (sel) sel.value = mode;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0A1418' : '#FBF4EA');
+  syncSystemBars();
+}
+
+// The phone's status bar (clock, notifications) takes the colour at the top of the page: the painting's blue on Home and Me,
+// the page background elsewhere. The website sets it through the theme-color tag. The Android app sends it to its own
+// KrioluBars plugin, with the page background for the strip behind the navigation buttons; it picks readable icons itself.
+let barsSent = '';
+function systemBarColors() {
+  const root = document.documentElement, bg = getComputedStyle(root).getPropertyValue('--bg').trim() || '#FBF4EA';
+  const painted = ['home', 'me'].includes(currentScreen());
+  return { top: painted ? (root.getAttribute('data-lang') === 'portuguese' ? '#1B3A6B' : '#0A4D68') : bg, bottom: bg };
+}
+function syncSystemBars() {
+  if (document.documentElement.classList.contains('splash-on')) return;   // the splash has its own colour; endSplash() calls again
+  const c = systemBarColors(), key = c.top + c.bottom;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c.top);
+  const Bars = capPlugin('KrioluBars');
+  if (!Bars || key === barsSent) return;
+  barsSent = key;
+  Promise.resolve(Bars.set(c)).catch(() => { barsSent = ''; });
 }
 
 function toggleSfx() { state.sfx = document.getElementById('sfx-toggle').checked; saveState(); }
@@ -6929,6 +6949,7 @@ function activateScreen(id) {
   SCREENS.forEach(s => document.getElementById('screen-'+s)?.classList.remove('active'));
   document.getElementById('screen-'+id)?.classList.add('active');
   updateNavChrome(id);
+  syncSystemBars();
   if (changed) {
     if (heldToasts.length && !midStage()) showHeldToasts();
     const back = document.body.dataset.nav === 'back';
@@ -7205,7 +7226,7 @@ const splashAt = performance.now();
 function endSplash() {
   const root = document.documentElement;
   if (!root.classList.contains('splash-on')) return;
-  setTimeout(() => { root.classList.add('splash-off'); setTimeout(() => { root.classList.remove('splash-on', 'splash-off'); document.getElementById('splash')?.remove(); }, 400); }, Math.max(0, 900 - (performance.now() - splashAt)));
+  setTimeout(() => { root.classList.add('splash-off'); setTimeout(() => { root.classList.remove('splash-on', 'splash-off'); document.getElementById('splash')?.remove(); syncSystemBars(); }, 400); }, Math.max(0, 900 - (performance.now() - splashAt)));
 }
 setTimeout(endSplash, 6000);      // never stay behind it, whatever happens
 
@@ -7427,7 +7448,7 @@ function updateHomeStats() {
   set('stat-lessons', PATH_ORDER.filter(isLessonComplete).length + ' / ' + PATH_ORDER.length + ' lessons');
   set('stat-words', state.masteredWords);
   const lv = xpLevel(state.xp);
-  set('xp-label', `Level ${lv.level} · ${lv.toGo.toLocaleString('en-US')} to go`);
+  set('xp-label', `Level ${lv.level} · ${lv.toGo.toLocaleString('en-US')}\u00a0to\u00a0go`);
   const cefr = computeLevel().current;
   set('cefr-code', cefr.code); set('cefr-name', ', ' + cefr.name);
   const wPct = Math.min(100, Math.round((state.weeklyXP / state.weeklyGoal) * 100));
