@@ -19,7 +19,9 @@ permissions:
 jobs:
   back:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd   # where avdmanager writes and the emulator looks
     strategy:
       fail-fast: false
       matrix:
@@ -37,10 +39,13 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMG" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_4
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done; sleep 15; input keyevent 82'
+          for i in $(seq 1 100); do [ "$(timeout 10 "$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+          tail -20 emulator.log; "$ANDROID_HOME/platform-tools/adb" devices
+          [ "$i" -lt 100 ]; sleep 15
       - name: Press Back
         run: node android-app/scripts/back-test.js app.apk shots
       - uses: actions/upload-artifact@v4
