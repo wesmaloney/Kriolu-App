@@ -1830,7 +1830,7 @@
     .tts-loading::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2.5px solid transparent;border-top-color:var(--coral);animation:antonio-spin .7s linear infinite;pointer-events:none}
 
     /* When the app provides the tutor itself no key is asked for anywhere */
-    html.tutor-server .own-key-section,html.tutor-server .api-key-panel,html.tutor-server #translate-key-panel,html.store-build :is(.own-key-section,.api-key-panel,.dev-only){display:none !important}
+    html.tutor-server .own-key-section,html.tutor-server .api-key-panel,html.tutor-server #translate-key-panel,html.store-build :is(.own-key-section,.api-key-panel,.dev-only,#update-btn){display:none !important}
     html:not(.tutor-server) #ai-server-note{display:none}
 
     /* Header: the logo gives way before the chips do, on any phone width or text size */
@@ -2242,7 +2242,7 @@
     #nav-tabs{width:calc(100% - 28px);max-width:752px;margin:10px 14px 4px;padding:4px;gap:2px;border:none;border-radius:16px;
       background:var(--sand);justify-content:flex-start;box-shadow:0 0 0 10px var(--bg)}
     #nav-tabs:empty,body:has(#screen-home.active) #nav-tabs{display:none}
-    #nav-tabs .nav-tab{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:12px;box-shadow:none}
+    #nav-tabs .nav-tab{flex:1 0 auto;min-height:40px;padding:0 clamp(4px,1.6vw,12px);border-radius:12px;box-shadow:none}
     #nav-tabs .nav-tab:not(.active){background:transparent;color:var(--muted)}
     #nav-tabs .nav-tab.active,html[data-lang="portuguese"] #nav-tabs .nav-tab.active{background:var(--card);color:var(--ocean);box-shadow:0 2px 8px -2px rgba(6,47,66,.22)}
     html[data-lang="portuguese"] #nav-tabs .nav-tab.active{color:#1B3A6B}
@@ -3104,6 +3104,8 @@
     :root :is(.fb-sheet.fb-bad .next-btn,.btn-mistake):not(:disabled):not(#_):not(#_):not(#_){background:#B8482F !important;color:#FFFFFF !important;box-shadow:0 4px 0 #7E3321 !important}
     .btn-mistake span{color:inherit}
     :root :is(.start-btn,.submit-btn,.lab-continue,.study-btn.primary,.next-btn,.results-btn.primary,.trans-btn,.str-go,.acct-btn.main,.d-btn):not(:disabled):not(#_):not(#_):not(#_):active{box-shadow:0 0 0 transparent !important}
+    .update-steps{margin:0 0 12px;padding-left:22px;font-size:.9375rem;line-height:1.5;color:var(--text)}.update-steps li{margin-bottom:6px}
+    a.acct-btn{text-decoration:none}
     /* ── Practice ── */
     .practice-main{padding:18px;margin-bottom:14px;background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:0 3px 0 var(--edge)}
     .practice-main .d-title{font:700 1.3125rem/1.2 'Outfit','Nunito',sans-serif;color:var(--text)}.practice-main .d-sub{margin-top:4px;font-size:.9375rem;color:var(--muted)}
@@ -3333,7 +3335,7 @@
     <div class="me-version">
       <div class="setting-sub" id="build-version">Version —</div>
       <div class="setting-sub dev-only" id="build-diagnostics"></div>
-      <button type="button" class="set-btn me-update" onclick="forceUpdate()">Check for update</button>
+      <button type="button" class="set-btn me-update" id="update-btn" onclick="checkForUpdate()">Check for update</button>
     </div>
     </div>
   </div>
@@ -6034,8 +6036,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v223';
-const APP_VERSION = '0.17.0';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v224';
+const APP_VERSION = '0.17.1';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -6161,6 +6163,38 @@ function showBuildVersion() {
   checkForNewerBuild();
 }
 // Drop the caches and pull a fresh copy, for when an update seems stuck.
+// ── "Check for update" ── The website reloads itself. The Android app can't: its pages are packed inside it, so a new
+// version is a new file to download and install. The release's title says which version that file holds.
+// The Play Store version has no such button: the store updates it, and it may not point to a file from anywhere else.
+const APK_URL = 'https://github.com/wesmaloney/Kriolu-App/releases/download/android-test/kriolu-test.apk';
+const APK_RELEASE = 'https://api.github.com/repos/wesmaloney/Kriolu-App/releases/tags/android-test';
+async function newestApp() {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+  try {
+    const res = await fetch(APK_RELEASE, { cache: 'no-store', signal: stop.signal });
+    if (!res.ok) return null;
+    const m = String((await res.json()).name || '').match(/version (\d+\.\d+\.\d+) \(build (\d+)\)/);
+    return m ? { label: appVersionLabel(m[1], m[2]), build: Number(m[2]) } : null;
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+let checkingApp = false;
+async function checkForUpdate() {
+  if (!IN_APP) return forceUpdate();
+  if (STORE_BUILD || checkingApp) return;
+  checkingApp = true;
+  showToast('Checking…');
+  const newest = await newestApp();
+  checkingApp = false;
+  const running = Number(String(APP_BUILD).replace(/\D/g, '')), mine = appVersionLabel(APP_VERSION, APP_BUILD);
+  const current = newest && newest.build <= running;
+  const title = !newest ? "Couldn't check for a new version" : current ? 'You have the newest version' : `Version ${newest.label} is ready`;
+  const text = !newest ? `You have ${mine}. You can still download the newest test app, or try again when you are online.` : `You have ${mine}.`;
+  openSheet('app-update-overlay', title, `<h2 class="sheet-title">${escapeHTML(title)}</h2><p class="sheet-sub">${escapeHTML(text)}</p>
+    ${current ? '' : `<ol class="update-steps"><li>Tap Download. It opens in your browser.</li><li>Open the file <b>kriolu-test.apk</b> when it has finished. If Android asks, allow your browser to install apps.</li><li>Install it over this app. Don't remove this app first: your progress is kept inside it.</li></ol>
+    <p class="sheet-sub">If Android won't install it, save a backup in Settings before you try anything else.</p>`}
+    <a class="acct-btn${current ? '' : ' main'}" href="${APK_URL}" target="_blank" rel="noopener">${current ? 'Download it again' : 'Download'}</a>
+    <button type="button" class="acct-btn quiet" onclick="closeSheet('app-update-overlay')">${current ? 'Close' : 'Not now'}</button>`);
+}
 async function forceUpdate() {
   showToast('Updating…');
   try { sessionStorage.setItem('kriolu_updating', '1'); } catch (e) {}
