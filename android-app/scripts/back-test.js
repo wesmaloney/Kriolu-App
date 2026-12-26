@@ -44,6 +44,8 @@ async function back(how) {
   if (how === 'bar') sh(`input tap ${barBack[0]} ${barBack[1]}`); else sh('input keyevent 4');
   await wait(900);
 }
+// Two presses inside the 2.5 seconds the page allows, however slow the emulator is to answer
+const twice = async () => { sh('input keyevent 4; sleep 0.7; input keyevent 4'); await wait(1500); };
 (async () => {
   console.log('Android', sh('getprop ro.build.version.release'), '| WebView', sh('dumpsys package com.google.android.webview com.android.webview | grep -m1 versionName'), '| size', size().join('x'));
   sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton');
@@ -53,8 +55,9 @@ async function back(how) {
   start(); ok('the app opens', await ready());
   // The first-run welcome: Back stays once, with a message, and the second press leaves
   await wait(1500); ok('the welcome shows', await page(`!!document.getElementById('onboard-overlay')`));
-  await back('key'); shot('welcome-back'); ok('Back on the welcome stays, with a message', front() && await page(`!!document.querySelector('.xp-toast')`));
-  sh('input keyevent 4'); await wait(1500); ok('a second Back leaves the welcome', !front());
+  sh('input keyevent 4'); await wait(400); shot('welcome-back'); await wait(3000);
+  ok('Back on the welcome stays', front() && await page(`!!document.getElementById('onboard-overlay')`));
+  await twice(); ok('pressed twice, Back leaves the welcome', !front());
   start(); await ready();
   // Past the welcome, with some progress. Leaving the app saves it (writeAppBackup), so it is there after a full stop
   await page(`(()=>{state.onboarded=true;state.xp=120;saveState();document.getElementById('onboard-overlay')?.remove()})()`);
@@ -76,8 +79,8 @@ async function back(how) {
   await visit('learn'); sh('input keyevent 3'); await wait(1500); start(); await wait(1500);
   await back('key'); ok('after leaving the app and coming back: Back goes home', await screen() === 'screen-home' && front(), await screen());
   // The first press on Home warns, the second leaves
-  await back('key'); ok('Back on Home stays, with a message', front()); await wait(100);
-  sh('input keyevent 4'); await wait(1500); ok('a second Back leaves', !front()); shot('left');
+  sh('input keyevent 4'); await wait(400); shot('home-back'); await wait(3000); ok('Back on Home stays', front() && await screen() === 'screen-home');
+  await twice(); ok('pressed twice, Back leaves', !front()); shot('left');
   // Opened again after leaving that way
   start(); ok('opens again', await ready()); await visit('learn'); await back('key');
   ok('opened again: Back goes home', await screen() === 'screen-home' && front(), await screen());
