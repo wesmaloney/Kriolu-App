@@ -1,4 +1,4 @@
-// Presses the phone's own Back button in the real app on an Android emulator or a phone plugged in with USB debugging.
+// Presses the phone's own Back button, and has a passage read aloud, in the real app on an Android emulator or a phone plugged in with USB debugging.
 //   node scripts/back-test.js kriolu-test.apk [folder for screenshots]
 // Needs adb and Node 22. The debug build lets adb look inside the page, which is how this reads the open screen.
 const { execFileSync } = require('child_process');
@@ -84,6 +84,13 @@ const twice = async () => { sh('input keyevent 4; sleep 0.7; input keyevent 4');
   // Opened again after leaving that way
   start(); ok('opens again', await ready()); await visit('learn'); await back('key');
   ok('opened again: Back goes home', await screen() === 'screen-home' && front(), await screen());
+  // Reading a passage aloud. The voice is a stand-in (one of the app's own sounds), so this costs nothing
+  await page(`(async()=>{const b=await (await fetch('sounds/tap.mp3')).blob();const clip=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+    const real=window.fetch;window.__asked=[];window.fetch=(u,o)=>/api\\/tts/.test(String(u))?(window.__asked.push(String(u)),Promise.resolve(new Response(JSON.stringify({audio:clip})))):real(u,o);
+    showTab('reading');openPassage(READING_PASSAGES[0].id);document.getElementById('pz-readaloud-btn').click()})()`);
+  let read = false; for (let i = 0; i < 30 && !read; i++) { await wait(1000); read = await page(`!pzReading`); }
+  const got = await page(`[window.__asked.length,READING_PASSAGES[0].paras.length,document.querySelectorAll('.xp-toast').length]`);
+  ok('a passage is read aloud to its end', read && got[0] === got[1] && !got[2], got);
   console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
 })().catch(e => { shot('error'); console.log('FAIL  ' + e.stack); // why it stopped: a crash in the app, or Android or the emulator closing it
   console.log(sh('logcat -d -b main,system,crash,events | grep -E "AndroidRuntime|F DEBUG|Fatal signal|has died|am_kill|am_proc_died|Force stopping|Killing [0-9]+|WebViewUpdate|RenderProcessGone|lowmemory" | grep -iE "kriolu|webview|AndroidRuntime|DEBUG|libc|chrom" | cut -c1-240 | tail -45')); process.exit(1); });
