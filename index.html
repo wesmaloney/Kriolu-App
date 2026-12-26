@@ -18258,10 +18258,14 @@ function setupBrowserBack() {
     else history.replaceState({ krioluBack: 0 }, '');
   } catch (e) { return; }
   addEventListener('popstate', e => {
-    const was = backDepth, at = e.state && Number.isInteger(e.state.krioluBack) ? e.state.krioluBack : 0;
+    const was = backDepth, at = e.state ? e.state.krioluBack : null;
+    if (!Number.isInteger(at)) {     // not one of ours: the address changed (signing in by email link clears it), nobody pressed Back
+      try { history.replaceState({ krioluBack: was + 1 }, ''); backDepth = was + 1; } catch (err) {}
+      return;
+    }
     backDepth = at;
     if (backLeaving) { backLeaving = false; return; }     // our own jump to the first entry
-    if (at >= was) return;     // Forward, or a link inside the page
+    if (at >= was) return;     // Forward
     const did = appBack();
     if ((did === 'armed' || did === 'exit') && at > 0) { backLeaving = true; history.go(-at); }
     else if (at === 0 && did !== 'armed' && did !== 'exit') fillBackEntries();     // used them all up without a tap in between

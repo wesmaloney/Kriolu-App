@@ -48,6 +48,12 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
     // Forward does nothing odd
     await tab(p, 'talk'); await back(p); const s = await at(p); await p.evaluate(() => history.forward()); await p.waitForTimeout(400); ok(`${lang}: Forward stays put`, await at(p) === s, await at(p));
     await p.context().close();
+    // signing in by email link: the sign-in code clears the address while the page is in use, which is not a Back press
+    p = await fresh({ state: { lang } });
+    await tab(p, 'learn'); await tab(p, 'words'); await p.evaluate(() => { location.hash = 'x'; }); await p.waitForTimeout(300);
+    ok(`${lang}: a changed address is not Back`, await at(p) === 'phrasebook', await at(p));
+    for (const want of ['path', 'home']) { await back(p); ok(`${lang}: after it, back to ${want}`, await at(p) === want, await at(p)); }
+    await p.context().close();
     // something open on top closes first
     p = await fresh({ state: { lang } });
     await tab(p, 'learn'); await tab(p, 'words');
