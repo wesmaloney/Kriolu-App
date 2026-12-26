@@ -56,10 +56,12 @@ async function back(how) {
   const trouble = await page(`JSON.stringify(window.__bootErrors)`); ok('starting up skipped nothing', trouble === '[]', trouble);
   const threw = sh('logcat -d | grep "Capacitor/Console" | grep -i "uncaught"'); ok('no page errors', !threw, threw || undefined);
   if (process.env.WHY) {
-    console.log(sh(`logcat -d -v time | grep -E "Capacitor" | grep -vE "KrioluBars|Handling local" | cut -c1-230 | head -45`));
-    console.log('listener added now:', await page(`(()=>{window.__b=0;const id=Capacitor.Plugins.App.addListener('backButton',()=>{window.__b++});return JSON.stringify(id)+' '+typeof id})()`)); await wait(800);
-    sh('logcat -c'); await visit('learn'); await back('key'); console.log('Back heard', await page('window.__b'), 'times; on', await screen());
-    console.log(sh(`logcat -d -v time | grep -iE "capacitor|back" | grep -v KrioluBars | cut -c1-230 | tail -25`)); process.exit(0);
+    const log = () => sh(`logcat -d -v time -s Capacitor/AppPlugin:V Capacitor/Console:V Capacitor/Plugin:V`).split('\n').filter(l => !/KrioluBars/.test(l)).map(l => l.slice(0, 260)).slice(-14).join('\n');
+    sh('logcat -c'); await visit('learn'); await back('key'); console.log('1. as shipped: on', await screen()); console.log(log());
+    console.log('2. appBack() by hand:', await page(`(()=>{try{return appBack()}catch(e){return String(e.stack)}})()`), 'on', await screen());
+    await visit('learn'); console.log('3. history', await page(`JSON.stringify([navHistory,history.length])`));
+    await page(`Capacitor.Plugins.App.addListener('backButton',()=>{appBack()})&&1`); await wait(800); sh('logcat -c'); await back('key'); console.log('4. listener added after loading: on', await screen()); console.log(log());
+    process.exit(0);
   }
   findBarBack(); console.log('Back on the bottom bar at', barBack);
   shot('home');

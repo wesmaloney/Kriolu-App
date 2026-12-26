@@ -37,3 +37,4 @@ jobs:
           [ "$i" -lt 100 ]; sleep 15
       - name: Press Back
         run: WHY=1 node android-app/scripts/back-test.js kriolu-test.apk shots
+# 2
