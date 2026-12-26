@@ -37,3 +37,9 @@ and the technical details in Settings. The website and the test build keep them.
 ## Building locally
 `cd android-app && npm ci && npm run android:init`, then open `android-app/android` in Android Studio (JDK 21).
 The generated `android/` and `www/` folders are not committed.
+
+## Testing Android's Back button
+
+`node scripts/back-test.js kriolu-test.apk shots` installs the app on a running emulator (or a phone plugged in with USB
+debugging), presses Android's own Back button and checks where each press goes. It removes any installed Kriolu first, so
+don't run it on a phone whose progress you want to keep. Every Android build on GitHub runs it on Android 11, 14, 15 and 16.
