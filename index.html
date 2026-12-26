@@ -680,6 +680,7 @@
     /* Floating badge toast */
     .badge-toast{position:fixed;top:auto;bottom:96px;left:50%;transform:translate(-50%,14px);background:linear-gradient(135deg,var(--gold),var(--coral));color:#fff;border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:12px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,.3);opacity:0;transition:all .35s ease;max-width:90vw}
     .badge-toast.show{opacity:1;transform:translate(-50%,0)}
+    #onboard-overlay~.xp-toast{z-index:910}   /* over the first-run welcome (900) */
     .xp-toast{position:fixed;top:auto;bottom:96px;left:50%;transform:translate(-50%,10px);background:var(--grad-sun);color:#fff;font-weight:750;font-size:.92rem;line-height:1.35;text-align:center;border-radius:14px;padding:10px 18px;max-width:min(86vw,400px);z-index:550;box-shadow:0 8px 28px rgba(231,111,81,.34);opacity:0;transition:opacity .3s var(--ease),transform .3s var(--ease);pointer-events:none}
     .xp-toast.show{opacity:1;transform:translate(-50%,0)}
     /* A short message stays a pill; only wrapping ones become a card. */

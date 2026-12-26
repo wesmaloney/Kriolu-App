@@ -121,7 +121,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34, 36]
+        include:   # Android 11, 14, 15 and 16; the Google images of 15 and 16 crash on GitHub's machines, the plain ones do not
+          - { api: 30, kind: google_apis }
+          - { api: 34, kind: google_apis }
+          - { api: 35, kind: default }
+          - { api: 36, kind: default }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -134,7 +138,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          IMG="system-images;android-${{ matrix.api }};${{ matrix.kind }};x86_64"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMG" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_4
