@@ -6,6 +6,10 @@
   <title>Kriolu &amp; Português — Cape Verdean Creole and Portuguese</title>
   <link rel="manifest" href="manifest.json" />
   <script>
+    // Browsers from before 2021 lack this. The Android app runs in the phone's own web view, which can be that old
+    if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  </script>
+  <script>
     // The lessons for each course live in data/<course>.js (about 2.5 MB each). Only the
     // course the learner is on is fetched now, in parallel with the page; the other one
     // is fetched the first time they switch to it.
@@ -6037,8 +6041,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v225';
-const APP_VERSION = '0.17.2';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v226';
+const APP_VERSION = '0.17.3';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -6971,6 +6975,7 @@ let navSwipe = '';           // 'left' or 'right' while a sideways swipe is chan
 function activateScreen(id) {
   const current = document.querySelector('#main .screen.active')?.id?.replace(/^screen-/, '');
   if (current !== id && typeof wordByWordRun !== 'undefined') wordByWordRun++;   // leaving a screen stops word-by-word playback
+  if (current && current !== id && progressLoaded) stopReadingAloud();
   if (current && !PUSHED_SCREENS.includes(current) && PUSHED_SCREENS.includes(id)) {
     navReturn = { screen: current };
   }
@@ -13046,7 +13051,7 @@ function drillMissedWords() {
 let podcastActive = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function speakEnglish(text) {
-  if (!window.speechSynthesis) return;
+  if (!window.speechSynthesis) { saySiteEnglish(text); return; }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US'; u.rate = 0.95;
   window.speechSynthesis.speak(u);
@@ -16190,7 +16195,7 @@ function speakTranslation() {
 }
 
 function speakTextInLang(text, lang, btnEl) {
-  if (!window.speechSynthesis) return;
+  if (!window.speechSynthesis) { saySiteEnglish(text, btnEl); return; }
   window.speechSynthesis.cancel();
   const clean = cleanForSpeech(text);
   if (!clean) return;
@@ -16673,20 +16678,21 @@ async function togglePzReadAloud(id, btn) {
   if (pzReading) { stopPzReadAloud(); return; }
   const pz = READING_PASSAGES.find(x => x.id === id);
   if (!pz) return;
-  pzReading = { id, playing: true };
+  const me = pzReading = { id, playing: true };     // a second start must not run beside the first
+  userHasInteracted = true;
   btn.textContent = '⏸ Stop reading';
   for (let i = 0; i < pz.paras.length; i++) {
-    if (!pzReading || !pzReading.playing) return;
     document.querySelectorAll('.story-line').forEach(el => el.classList.remove('story-line-active'));
     document.getElementById('pz-line-' + i)?.classList.add('story-line-active');
-    await speakLineAwaitable(pz.paras[i].k, 1);
-    if (!pzReading || !pzReading.playing) return;
+    const how = await speakLineAwaitable(pz.paras[i].k, 1, pz.paras[i + 1]?.k);
+    if (pzReading !== me) return;
+    if (how !== 'ok') break;
   }
   stopPzReadAloud();
 }
 function stopPzReadAloud() {
   pzReading = null;
-  window.speechSynthesis?.cancel();
+  stopLine();
   document.querySelectorAll('.story-line').forEach(el => el.classList.remove('story-line-active'));
   const btn = document.getElementById('pz-readaloud-btn');
   if (btn) btn.textContent = '🔊 Read aloud to me';
@@ -16917,7 +16923,7 @@ function openLongform(id, from) {
   renderLongform();
 }
 function lfBack() {
-  lfPlayer.playing = false;
+  lfPlayer.playing = false; stopLine();
   const meta = LONGFORM_META[lfCurrent.id] || {};
   if (lfCurrent.view === 'reader' && meta.brief) { lfCurrent.view = 'brief'; renderLongform(); return; }
   document.getElementById(lfCurrent.detailId).style.display = 'none';
@@ -16925,7 +16931,7 @@ function lfBack() {
   if (lfCurrent.from === 'dlglib') renderDialogueLibrary(); else renderReadingList();
 }
 function lfSetView(view) {
-  lfPlayer.playing = false;
+  lfPlayer.playing = false; stopLine();
   lfCurrent.view = view;
   renderLongform();
 }
@@ -16942,15 +16948,15 @@ async function lfTogglePlay() {
   const id = lfCurrent.id;
   const st = lfState[id];
   const d = DIALOGUES.find(x => x.id === id);
-  if (lfPlayer.playing && lfPlayer.id === id) { lfPlayer.playing = false; renderLongform(); return; }
-  lfPlayer = { id, playing: true };
+  if (lfPlayer.playing && lfPlayer.id === id) { lfPlayer.playing = false; stopLine(); renderLongform(); return; }
+  const me = lfPlayer = { id, playing: true };
   userHasInteracted = true;
   for (let i = st.at; i < d.lines.length; i++) {
-    if (!lfPlayer.playing || lfPlayer.id !== id) return;
     st.at = i;
     renderLongform();
-    await speakLineAwaitable(d.lines[i].k, 0.8);
-    if (!lfPlayer.playing || lfPlayer.id !== id) return;
+    const how = await speakLineAwaitable(d.lines[i].k, 0.8, d.lines[i + 1]?.k);
+    if (lfPlayer !== me || !me.playing) return;
+    if (how !== 'ok') break;
   }
   lfPlayer.playing = false;
   renderLongform();
@@ -17081,7 +17087,7 @@ function openDialogue(id, from) {
   const det = document.getElementById(detailId);
   det.style.display = 'block';
   det.innerHTML = `
-    <button class="back-btn" aria-label="Back" onclick="dlgPlaying=false;rolePlay=null;${backCall}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="back-btn" aria-label="Back" onclick="dlgPlaying=false;rolePlay=null;stopLine();${backCall}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 style="margin:8px 0 2px">${art(d.icon)} ${d.title}</h2>
     <div style="color:var(--muted);font-size:.85rem;margin-bottom:12px">${d.titleE} — listen first, then take the quiz</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -17151,11 +17157,10 @@ async function dlgRunRolePlay(id, myRole) {
   const d = DIALOGUES.find(x => x.id === id);
   if (!d) return;
   userHasInteracted = true;
-  rolePlay = { id, active: true };
+  const me = rolePlay = { id, active: true };
   const box = document.getElementById('dlg-role-box');
   const rows = document.querySelectorAll('#screen-dialogues .dlg-row, #screen-reading .dlg-row');
   for (let i = 0; i < d.lines.length; i++) {
-    if (!rolePlay || !rolePlay.active) return;
     rows.forEach(el => el.classList.remove('dlg-role-active'));
     rows[i]?.classList.add('dlg-role-active');
     const L = d.lines[i];
@@ -17167,9 +17172,10 @@ async function dlgRunRolePlay(id, myRole) {
       await new Promise(res => { dlgRoleResolve = res; });
     } else {
       box.innerHTML = `<div style="text-align:center;padding:10px;font-size:.78rem;color:var(--muted)">🔊 ${escapeHTML(L.sp)} is speaking…</div>`;
-      await speakLineAwaitable(L.k, dlgRate);
+      const how = await speakLineAwaitable(L.k, dlgRate);
+      if (rolePlay === me && how === 'failed') await sleep(Math.min(6000, 900 + L.k.length * 60));     // no voice: time to read it
     }
-    if (!rolePlay || !rolePlay.active) return;
+    if (rolePlay !== me) return;
   }
   rows.forEach(el => el.classList.remove('dlg-role-active'));
   box.innerHTML = `<div style="text-align:center;padding:12px;font-weight:800;color:var(--accent-text)">🎉 Scene complete!</div>`;
@@ -17339,36 +17345,26 @@ function playListening(id) {
   const l = (LISTENING || []).find(x => x.id === id);
   if (!l) return;
   stopListeningExercise();
-  const status = document.getElementById('listening-status');
+  userHasInteracted = true;
+  const status = document.getElementById('listening-status'), run = listenRun;
   let i = 0;
   const next = () => {
-    if (!listeningState || listeningState.id !== id) return;
+    if (run !== listenRun || !listeningState || listeningState.id !== id) return;
     if (i >= l.script.length) { if (status) status.textContent = '✓ Finished — replay if you need to.'; return; }
     const line = l.script[i++];
     if (status) status.textContent = `🔊 Playing… (${i}/${l.script.length})`;
-    speakLine(line.k, next);
+    speakLineAwaitable(line.k, window.speechSynthesis ? 1.1 : 1, l.script[i]?.k).then(how => {
+      if (how === 'ok') next();
+      else if (run === listenRun && status) status.textContent = '';
+    });
   };
   next();
 }
 
-// Speak one line and call back when it ends, falling back to a timed estimate
-function speakLine(text, done) {
-  const clean = (typeof voiceForm === 'function') ? voiceForm(text) : text;
-  if (window.speechSynthesis) {
-    const u = new SpeechSynthesisUtterance(clean);
-    if (typeof bestVoice !== 'undefined' && bestVoice) u.voice = bestVoice;
-    u.lang = (typeof bestVoice !== 'undefined' && bestVoice?.lang) || 'pt-PT';
-    u.rate = 0.9;
-    u.onend = done; u.onerror = done;
-    window.speechSynthesis.speak(u);
-  } else {
-    if (typeof speakText === 'function') speakText(text, null);
-    setTimeout(done, Math.min(6000, 900 + clean.length * 60));
-  }
-}
-
+let listenRun = 0;     // a stopped or replayed exercise must not go on to its next line
 function stopListeningExercise() {
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  listenRun++;
+  stopLine();
   const status = document.getElementById('listening-status');
   if (status) status.textContent = '';
 }
@@ -17759,46 +17755,111 @@ function storySkip(delta) {
   if (!storyPlayer) return;
   storyPlayer.lineIdx = Math.max(0, Math.min(storyPlayer.lineCount - 1, storyPlayer.lineIdx + delta));
   updateStoryPlayerUI();
-  if (storyPlayer.playing) { window.speechSynthesis?.cancel(); runStoryPlayback(); }
+  if (storyPlayer.playing) { stopLine(); runStoryPlayback(); }
 }
 async function toggleStoryPlay() {
   if (!storyPlayer) return;
   if (storyPlayer.playing) { stopStoryPlayback(); return; }
   if (storyPlayer.lineIdx >= storyPlayer.lineCount - 1) storyPlayer.lineIdx = 0;
-  storyPlayer.playing = true;
+  storyPlayer.playing = true; userHasInteracted = true;
   updateStoryPlayerUI();
   runStoryPlayback();
 }
 function stopStoryPlayback() {
   if (storyPlayer) storyPlayer.playing = false;
-  window.speechSynthesis?.cancel();
+  stopLine();
   updateStoryPlayerUI();
 }
+let storyRun = 0;     // skipping a line starts a new run, and the old one must not go on beside it
 async function runStoryPlayback() {
+  const run = ++storyRun;
   const story = STORIES.find(s => s.id === storyPlayer?.id);
   if (!story) return;
   while (storyPlayer && storyPlayer.playing && storyPlayer.lineIdx < story.lines.length) {
     updateStoryPlayerUI();
-    await speakLineAwaitable(story.lines[storyPlayer.lineIdx].k, storyPlayer.rate);
-    if (!storyPlayer || !storyPlayer.playing) return;
+    const how = await speakLineAwaitable(story.lines[storyPlayer.lineIdx].k, storyPlayer.rate, story.lines[storyPlayer.lineIdx + 1]?.k);
+    if (run !== storyRun || !storyPlayer || !storyPlayer.playing) return;
+    if (how !== 'ok') break;
     storyPlayer.lineIdx++;
   }
   if (storyPlayer) { storyPlayer.playing = false; storyPlayer.lineIdx = Math.min(storyPlayer.lineIdx, story.lines.length - 1); updateStoryPlayerUI(); }
 }
-function speakLineAwaitable(text, rate) {
+// One line read to its end, for everything that reads line after line. Resolves to 'ok', 'stopped' (by stopLine, another
+// sound or the microphone) or 'failed' (the voice could not be reached). Browsers use their own free voice. The Android
+// app's web view has none, so there it is Sôr António's voice from the site, the same clip as the line's Listen button:
+// each line is fetched once and kept on the phone. next is the line after it, fetched meanwhile so there is no gap
+let endLine = null, lineOn = false;     // lineOn: a line is being read now
+async function speakLineAwaitable(text, rate, next) {
+  stopLine();
+  const mine = lineOn = {};
+  try { return await readLine(text, rate, next); } catch (e) { console.error(e); return 'failed'; } finally { if (lineOn === mine) lineOn = false; }
+}
+function readLine(text, rate, next) {
+  const clean = voiceForm(text);
+  if (!clean) return Promise.resolve('ok');
+  if (!window.speechSynthesis) return playSiteLine(clean, rate || 1, next ? voiceForm(next) : '');
   return new Promise(resolve => {
-    if (!window.speechSynthesis) { resolve(); return; }
-    window.speechSynthesis.cancel();
-    const clean = voiceForm(text);
-    if (!clean) { resolve(); return; }
     const utter = new SpeechSynthesisUtterance(clean);
     if (bestVoice) utter.voice = bestVoice;
     utter.lang = bestVoice?.lang || 'pt-PT';
     utter.rate = Math.max(0.4, (rate || 1) * 0.82);
-    utter.onend = resolve;
-    utter.onerror = resolve;
+    utter.onend = utter.onerror = () => resolve('ok');
     window.speechSynthesis.speak(utter);
   });
+}
+function stopLine() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (endLine) endLine('stopped');
+}
+let nextLine = { clean: '', audio: null };
+function playSiteLine(clean, rate, next) {
+  return new Promise(resolve => {
+    let clip = null, over = false;
+    const end = how => {
+      if (over) return; over = true;
+      if (endLine === end) endLine = null;
+      if (clip && !clip.ended) { try { clip.pause(); } catch (e) {} }
+      if (how === 'failed' && Date.now() - appNoteAt > 3000) { appNoteAt = Date.now(); showToast('The voice can\'t be reached right now. Try again in a while.'); }
+      resolve(how);
+    };
+    endLine = end;
+    antonioHush(); wordByWordRun++;
+    (nextLine.clean === clean && nextLine.audio || fetchTtsAudio(clean)).then(audio => {
+      if (over) return;
+      if (!audio) return end('failed');
+      if (next) nextLine = { clean: next, audio: fetchTtsAudio(next) };
+      if (ttsAudio) { try { ttsAudio.pause(); } catch (e) {} }
+      clip = ttsAudio = new Audio('data:audio/mpeg;base64,' + audio);
+      clip.playbackRate = rate;
+      try { clip.preservesPitch = true; } catch (e) {}
+      clip.onended = () => end('ok');
+      clip.onerror = () => end('failed');
+      clip.onpause = () => { if (!clip.ended) end('stopped'); };     // a Listen button, the microphone or a phone call took over
+      clip.play().catch(() => end('failed'));
+    }).catch(() => end('failed'));
+  });
+}
+// English in the Android app (no voices of its own): the same voice from the site
+async function saySiteEnglish(text, btnEl) {
+  const clean = cleanForSpeech(text);
+  if (!clean) return;
+  if (btnEl) btnEl.classList.add('speaking', 'tts-loading');
+  const audio = await fetchTtsAudio(clean);
+  if (btnEl) btnEl.classList.remove('tts-loading');
+  try { if (!audio) throw 0; await playTtsAudio(audio, btnEl); } catch (e) { if (btnEl) btnEl.classList.remove('speaking'); }
+}
+// Leaving a screen stops whatever it was reading
+function stopReadingAloud() {
+  if (pzReading) stopPzReadAloud();
+  if (storyPlayer && storyPlayer.playing) stopStoryPlayback();
+  lfPlayer.playing = false; dlgPlaying = false;
+  if (rolePlay) {
+    rolePlay = null; dlgRoleResolve = null;
+    document.querySelectorAll('.dlg-role-active').forEach(el => el.classList.remove('dlg-role-active'));
+    const box = document.getElementById('dlg-role-box'); if (box) box.innerHTML = '';
+  }
+  listenRun++;
+  if (lineOn) stopLine();     // nothing else that happens to be speaking is cut short
 }
 
 function toggleLineTrans(li) {
