@@ -22,6 +22,7 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
       localStorage.setItem('kriolu_state_v3', JSON.stringify({ onboarded: true, xp: 120, lang, soundOn: false }));
       window.said = [];
       if (!voices) {
+        delete Object.hasOwn;     // and an older web view, as on Android 11
         delete Window.prototype.speechSynthesis; delete window.speechSynthesis; delete window.SpeechSynthesisUtterance;
         localStorage.setItem('kriolu_tts_endpoint', '/api/tts');
       } else {     // the browser's voice: 60 ms a line, and cancel ends the line, as real ones do

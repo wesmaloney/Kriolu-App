@@ -6,6 +6,10 @@
   <title>Kriolu &amp; Português — Cape Verdean Creole and Portuguese</title>
   <link rel="manifest" href="manifest.json" />
   <script>
+    // Browsers from before 2021 lack this. The Android app runs in the phone's own web view, which can be that old
+    if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  </script>
+  <script>
     // The lessons for each course live in data/<course>.js (about 2.5 MB each). Only the
     // course the learner is on is fetched now, in parallel with the page; the other one
     // is fetched the first time they switch to it.
@@ -17788,7 +17792,7 @@ let endLine = null, lineOn = false;     // lineOn: a line is being read now
 async function speakLineAwaitable(text, rate, next) {
   stopLine();
   const mine = lineOn = {};
-  try { return await readLine(text, rate, next); } finally { if (lineOn === mine) lineOn = false; }
+  try { return await readLine(text, rate, next); } catch (e) { console.error(e); return 'failed'; } finally { if (lineOn === mine) lineOn = false; }
 }
 function readLine(text, rate, next) {
   const clean = voiceForm(text);
