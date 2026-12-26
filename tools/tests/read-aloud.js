@@ -34,6 +34,8 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
     }, [lang, voices]);
     await p.goto(url); await p.waitForFunction(() => typeof progressLoaded !== 'undefined' && progressLoaded && LESSONS.length > 0); await p.waitForTimeout(500);
     p.said = async () => voices ? p.evaluate(() => window.said) : p.asked;
+    // Nothing new starts after a stop (the line after the current one may already have been asked for)
+    p.quiet = async () => { const at = (await p.said()).length; await p.waitForTimeout(700); return (await p.said()).length <= at + 1; };
     p.clear = async () => { p.asked.length = 0; await p.evaluate(() => { window.said = []; }); };
     return p;
   };
@@ -57,11 +59,11 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
     }
     // stop, and leaving the screen
     await p.evaluate(() => openPassage(READING_PASSAGES[1].id)); await p.clear();
-    await p.locator('#pz-readaloud-btn').click(); await p.waitForTimeout(30); await p.locator('#pz-readaloud-btn').click(); await p.waitForTimeout(700);
-    ok(n + 'Stop stops it', (await p.said()).length <= 2 && /Read aloud/.test(await p.locator('#pz-readaloud-btn').innerText()), await p.said());
+    await p.locator('#pz-readaloud-btn').click(); await p.waitForTimeout(30); await p.locator('#pz-readaloud-btn').click();
+    ok(n + 'Stop stops it', await p.quiet() && /Read aloud/.test(await p.locator('#pz-readaloud-btn').innerText()), await p.said());
     await p.evaluate(() => openPassage(READING_PASSAGES[2].id)); await p.clear();
-    await p.locator('#pz-readaloud-btn').click(); await p.waitForTimeout(30); await p.evaluate(() => showTab('home')); await p.waitForTimeout(700);
-    ok(n + 'leaving the screen stops it', (await p.said()).length <= 2 && await p.evaluate(() => pzReading === null), await p.said());
+    await p.locator('#pz-readaloud-btn').click(); await p.waitForTimeout(30); await p.evaluate(() => showTab('home'));
+    ok(n + 'leaving the screen stops it', await p.quiet() && await p.evaluate(() => pzReading === null), await p.said());
 
     // a story, with a skip on the way: no second reading beside the first
     await p.evaluate(() => showTab('reading')); await p.clear();
@@ -93,8 +95,8 @@ const ok = (n, good, got) => { good ? pass++ : (fail++, console.log('FAIL', n, J
     want = await p.evaluate(() => { const l = LISTENING[0]; openListening(l.id); playListening(l.id); return l.script.map(x => voiceForm(x.k)); });
     await p.waitForFunction(() => /Finished/.test(document.getElementById('listening-status').textContent), null, { timeout: 15000 }).catch(() => {});
     ok(n + 'a listening exercise plays to the end', same([...new Set(await p.said())], [...new Set(want)]) && /Finished/.test(await p.locator('#listening-status').innerText()), [await p.said(), want]);
-    await p.evaluate(() => { openListening(LISTENING[1].id); }); await p.clear(); await p.evaluate(() => playListening(LISTENING[1].id)); await p.waitForTimeout(20); await p.evaluate(() => stopListeningExercise()); await p.waitForTimeout(500);
-    ok(n + 'and its Stop stops it', (await p.said()).length <= 2, await p.said());
+    await p.evaluate(() => { openListening(LISTENING[1].id); }); await p.clear(); await p.evaluate(() => playListening(LISTENING[1].id)); await p.waitForTimeout(20); await p.evaluate(() => stopListeningExercise());
+    ok(n + 'and its Stop stops it', await p.quiet(), await p.said());
 
     // English
     await p.clear(); await p.evaluate(() => speakTextInLang('Good morning, my friend', 'en-US')); await p.waitForTimeout(200);
