@@ -55,6 +55,12 @@ async function back(how) {
   sh('am force-stop ' + APP); sh('logcat -c'); start(); ok('it opens again, past the welcome', await ready());
   const trouble = await page(`JSON.stringify(window.__bootErrors)`); ok('starting up skipped nothing', trouble === '[]', trouble);
   const threw = sh('logcat -d | grep "Capacitor/Console" | grep -i "uncaught"'); ok('no page errors', !threw, threw || undefined);
+  if (process.env.WHY) {
+    console.log(sh(`logcat -d -v time | grep -E "Capacitor" | grep -vE "KrioluBars|Handling local" | cut -c1-230 | head -45`));
+    console.log('listener added now:', await page(`(()=>{window.__b=0;const id=Capacitor.Plugins.App.addListener('backButton',()=>{window.__b++});return JSON.stringify(id)+' '+typeof id})()`)); await wait(800);
+    sh('logcat -c'); await visit('learn'); await back('key'); console.log('Back heard', await page('window.__b'), 'times; on', await screen());
+    console.log(sh(`logcat -d -v time | grep -iE "capacitor|back" | grep -v KrioluBars | cut -c1-230 | tail -25`)); process.exit(0);
+  }
   findBarBack(); console.log('Back on the bottom bar at', barBack);
   shot('home');
   for (const how of barBack ? ['bar', 'key'] : ['key']) {
