@@ -38,7 +38,7 @@ let barBack = null;
 function findBarBack() {
   const xml = sh('uiautomator dump --windows /sdcard/w.xml >/dev/null 2>&1; cat /sdcard/w.xml');
   const m = xml.match(/resource-id="com\.android\.systemui:id\/back"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
-  barBack = m ? [(+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1] : null;
+  barBack = m && +m[3] ? [(+m[1] + +m[3]) >> 1, (+m[2] + +m[4]) >> 1] : null;
 }
 async function back(how) {
   if (how === 'bar') sh(`input tap ${barBack[0]} ${barBack[1]}`); else sh('input keyevent 4');
@@ -52,14 +52,9 @@ async function back(how) {
   console.log('install:', adb('install', apk).split('\n').pop(), sh(`dumpsys package ${APP} | grep -m1 versionName`));
   start(); ok('the app opens', await ready());
   await page(`localStorage.setItem('kriolu_state_v3',JSON.stringify({onboarded:true,xp:120,lang:'kriolu',soundOn:false}))`);
-  sh('am force-stop ' + APP); start(); ok('it opens again, past the welcome', await ready());
-  if (process.env.WHY) {
-    console.log(sh(`logcat -d | grep -E "addListener|backButton|Loading app|No listeners|registered|Unable|rror" | grep -iE "capacitor|chromium|kriolu" | cut -c1-260 | tail -40`));
-    console.log('IN_APP', await page(`[IN_APP, typeof Capacitor.Plugins.App, String(Capacitor.Plugins.App&&Capacitor.Plugins.App.addListener).slice(0,200), String(Capacitor.addListener).slice(0,120), Capacitor.isPluginAvailable('App'), typeof setupAppBackButton]`));
-    console.log('set up again', await page(`(()=>{try{setupAppBackButton();return 'done'}catch(e){return String(e.stack)}})()`)); await wait(500);
-    await visit('learn'); await back('key'); console.log('after setting up again, Back goes to', await screen());
-    console.log(sh(`logcat -d | grep -E "addListener|backButton" | cut -c1-260 | tail -12`)); process.exit(0);
-  }
+  sh('am force-stop ' + APP); sh('logcat -c'); start(); ok('it opens again, past the welcome', await ready());
+  const trouble = await page(`JSON.stringify(window.__bootErrors)`); ok('starting up skipped nothing', trouble === '[]', trouble);
+  const threw = sh('logcat -d | grep "Capacitor/Console" | grep -i "uncaught"'); ok('no page errors', !threw, threw || undefined);
   findBarBack(); console.log('Back on the bottom bar at', barBack);
   shot('home');
   for (const how of barBack ? ['bar', 'key'] : ['key']) {

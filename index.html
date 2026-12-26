@@ -6036,8 +6036,8 @@ function playTone(type) {
 // ═══════════════════════════════════════════
 // Which build is actually running. Without this there is no way to tell a
 // fix that did not work from a fix that never arrived.
-const APP_BUILD = 'v224';
-const APP_VERSION = '0.17.1';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
+const APP_BUILD = 'v225';
+const APP_VERSION = '0.17.2';   // MAJOR.MINOR.PATCH, also copied from sw.js by stamp-build.js (see VERSIONING.md)
 const appVersionLabel = (ver, build) => ver + ' (build ' + String(build).replace(/\D/g, '') + ')';
 // Inside the Android app (Capacitor) the page comes from the phone itself, not from the site, so the site's server
 // functions (tutor, listening, voice) must be called by their full address. In a browser nothing changes.
@@ -6956,6 +6956,7 @@ const SUB_PARENT = { review:'practice', strengthen:'practice', dialogues:'practi
 let navReturn = null;        // { screen } to restore when leaving a pushed screen
 let navHistory = [];         // screens visited before this one, most recent last: where the Android Back button goes
 let navGoingBack = false;    // true while Back is moving to an earlier screen (that move is not recorded)
+let backDepth = 0, backLeaving = false;   // website only: spare entries in the browser's Back list (setupBrowserBack)
 let mainTabSubScreen = {};   // remembers the last sub-screen visited per multi-screen tab
 
 function mainTabFor(screenId) {
@@ -13746,6 +13747,11 @@ document.addEventListener('click', () => { userHasInteracted=true; }, {once:true
 document.addEventListener('touchstart', () => { userHasInteracted=true; }, {once:true});
 
 function initVoice() {
+  if (!window.speechSynthesis) {     // the Android app's web view has no voices of its own, so there is none to choose
+    const row = document.getElementById('voice-select')?.closest('.autospeak-row');
+    if (row) row.style.display = 'none';
+    return;
+  }
   const tryLoad = () => {
     const voices = window.speechSynthesis.getVoices();
     if (!voices.length) return;
@@ -13767,11 +13773,11 @@ function initVoice() {
     }
   };
   tryLoad();
-  if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = tryLoad;
+  window.speechSynthesis.onvoiceschanged = tryLoad;
 }
 
 function setVoice(name) {
-  const voices = window.speechSynthesis.getVoices();
+  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
   bestVoice = voices.find(v=>v.name===name) || bestVoice;
   speakText(isPT() ? 'Bom dia! Como está?' : 'Bon dia! Kuma bu sta?', null);
 }
@@ -18197,6 +18203,84 @@ function levenshtein(a,b){const m=a.length,n=b.length,dp=Array.from({length:m+1}
 // ═══════════════════════════════════════════
 //  INIT
 // ═══════════════════════════════════════════
+// The Android Back button, one step at a time, like any Android app:
+//  1. close what is on top: a word pop-up, a sheet, a dialog (not the first-run welcome, which needs an answer)
+//  2. in an exercise: leave it (asks first once you have started answering; a lesson's finished stages stay saved)
+//  3. inside a screen's detail view (a story, a grammar topic, a dictionary word, a dialogue...): its own ← button
+//  4. otherwise the screen you were on before this one, all the way back
+//  5. on Home with nowhere left to go: "press Back again to leave", and a second press within 2.5 s leaves the app
+// Returns what it did ('exit' = leave the app).
+let backExitArmed = 0;
+function appBack() {
+  const pop = document.querySelector('.word-popup');
+  if (pop) { pop.remove(); return 'popup'; }
+  const ov = Array.from(document.body.children).reverse().find(el => el.id !== 'onboard-overlay' && (el.getAttribute('role') === 'dialog' || /-overlay$/.test(el.id || '')));
+  if (ov) { ov.remove(); return 'dialog'; }
+  if (document.getElementById('onboard-overlay')) return 'onboarding';
+  const current = (document.querySelector('#main .screen.active')?.id || 'screen-home').replace(/^screen-/, '');
+  if (current === 'exercise') {
+    if (state.session && state.qIndex > 0 && !confirm('Leave this lesson? You can start it again later.')) return 'stay';
+    exitExercise(); return 'exercise';
+  }
+  const inner = Array.from(document.querySelectorAll('#screen-' + current + ' .back-btn'))
+    .find(b => b.offsetParent !== null && !/showScreen\('home'\)/.test(b.getAttribute('onclick') || ''));
+  if (inner) { inner.click(); return 'inner'; }
+  const go = id => { navGoingBack = true; try { if (PUSHED_SCREENS.includes(current)) navReturn = null; showTab(id); } finally { navGoingBack = false; } };
+  while (navHistory.length) {
+    const prev = navHistory.pop();
+    // a lesson's own screens are never gone back into once it has been left (they belong to that run of the lesson)
+    if (prev !== current && !['exercise', 'results', 'sentencelab', 'study'].includes(prev) && document.getElementById('screen-' + prev)) { go(prev); return 'screen:' + prev; }
+  }
+  if (current !== 'home') { go('home'); return 'screen:home'; }
+  if (Date.now() - backExitArmed < 2500) return 'exit';
+  backExitArmed = Date.now();
+  showToast('Press Back again to leave Kriolu');
+  return 'armed';
+}
+// Back on the website, and in the app added to the home screen from it: the browser's Back only knows its own list of pages,
+// and Kriolu is one page, so Back used to leave from every screen. This keeps a few spare entries for the same page in that
+// list. Each Back uses one up and is turned into appBack(). On Home with nowhere left to go it returns to the first entry,
+// so the next Back really leaves. Entries are only added on a tap: Chrome skips ones a page adds by itself.
+function fillBackEntries() {
+  if (backLeaving) return;
+  // one for each screen to go back to, and three more: something open on top, a detail view inside a screen, and Home
+  const want = navHistory.length + 3;
+  try { while (backDepth < want) { history.pushState({ krioluBack: backDepth + 1 }, ''); backDepth++; } } catch (e) {}
+}
+function setupBrowserBack() {
+  try {
+    history.scrollRestoration = 'manual';     // each screen remembers its own scroll position
+    const at = history.state && history.state.krioluBack;
+    if (Number.isInteger(at)) backDepth = at;     // reloaded: the entries from before are still there
+    else history.replaceState({ krioluBack: 0 }, '');
+  } catch (e) { return; }
+  addEventListener('popstate', e => {
+    const was = backDepth, at = e.state && Number.isInteger(e.state.krioluBack) ? e.state.krioluBack : 0;
+    backDepth = at;
+    if (backLeaving) { backLeaving = false; return; }     // our own jump to the first entry
+    if (at >= was) return;     // Forward, or a link inside the page
+    const did = appBack();
+    if ((did === 'armed' || did === 'exit') && at > 0) { backLeaving = true; history.go(-at); }
+    else if (at === 0 && did !== 'armed' && did !== 'exit') fillBackEntries();     // used them all up without a tap in between
+  });
+  // After the tap has done its work, so the screen it opened is counted
+  document.addEventListener('click', () => setTimeout(fillBackEntries, 0), true);
+}
+function setupAppBackButton() {
+  if (!IN_APP) { setupBrowserBack(); return; }
+  // Back in the app: re-plan the reminders (a day may have passed since they were set)
+  document.addEventListener('visibilitychange', () => {
+    if (!progressLoaded) return;     // still starting: nothing to plan or save yet
+    if (document.visibilityState === 'visible' && state.notifEnabled) scheduleAppReminders();
+    if (document.visibilityState === 'hidden') writeAppBackup();     // going to the background (maybe about to be swiped away)
+  });
+  try {
+    const App = capPlugin('App');
+    if (!App || !App.addListener) return;
+    App.addListener('backButton', () => { if (appBack() === 'exit') App.exitApp(); });
+  } catch (e) {}
+}
+
 async function init() {
   // In the app: put back what the web view lost when the app was last swiped away, before anything reads it
   if (IN_APP && await restoreAppBackup()) {
@@ -18246,50 +18330,53 @@ async function init() {
   step('renderHomeGrid', renderHomeGrid);
   step('renderAllLessonsGrid', renderAllLessonsGrid);
   step('renderHomeBadges', renderHomeBadges);
-  initVoice();
-  checkAchievements();
+  step('initVoice', initVoice);
+  step('checkAchievements', checkAchievements);
   step('initAccountSync', initAccountSync);
   step('keepSupabaseAwake', keepSupabaseAwake);
 
   // Restore settings UI
-  document.getElementById('theme-select').value = themeMode();
-  const hapT = document.getElementById('haptics-toggle'); if (hapT) hapT.checked = state.haptics !== false;
-  const hapRow = document.getElementById('haptics-row'); if (hapRow && !IN_APP && !navigator.vibrate) hapRow.style.display = 'none';
-  setFontUI();
-  document.getElementById('sfx-toggle').checked = state.sfx !== false;
-  document.getElementById('weekly-goal-select').value = state.weeklyGoal || 100;
-  // Restore daily-reminder settings
-  const notifToggle = document.getElementById('notif-toggle');
-  if (notifToggle) {
-    const granted = ('Notification' in window) && Notification.permission === 'granted';
-    notifToggle.checked = !!state.notifEnabled && (IN_APP || granted);
-    if (IN_APP) restoreAppReminderSwitch(notifToggle);
-  }
-  const timeSel = document.getElementById('reminder-time-select');
-  if (timeSel && state.reminderHour != null) timeSel.value = String(state.reminderHour);
-  // If reminders were on and still permitted, resume watching
-  if (state.notifEnabled && ('Notification' in window) && Notification.permission === 'granted') {
-    startReminderWatcher();
-  }
-  // Restore dialect & goal selectors
-  autoSpeak = !!state.autoSpeak; showAutoSpeak();
-  syncAiDialectUI();
-  const gsel = document.getElementById('goal-select');
-  if (gsel && state.learnerGoal) gsel.value = state.learnerGoal;
+  step('settings', () => {
+    document.getElementById('theme-select').value = themeMode();
+    const hapT = document.getElementById('haptics-toggle'); if (hapT) hapT.checked = state.haptics !== false;
+    const hapRow = document.getElementById('haptics-row'); if (hapRow && !IN_APP && !navigator.vibrate) hapRow.style.display = 'none';
+    setFontUI();
+    document.getElementById('sfx-toggle').checked = state.sfx !== false;
+    document.getElementById('weekly-goal-select').value = state.weeklyGoal || 100;
+    // Restore daily-reminder settings
+    const notifToggle = document.getElementById('notif-toggle');
+    if (notifToggle) {
+      const granted = ('Notification' in window) && Notification.permission === 'granted';
+      notifToggle.checked = !!state.notifEnabled && (IN_APP || granted);
+      if (IN_APP) restoreAppReminderSwitch(notifToggle);
+    }
+    const timeSel = document.getElementById('reminder-time-select');
+    if (timeSel && state.reminderHour != null) timeSel.value = String(state.reminderHour);
+    // If reminders were on and still permitted, resume watching
+    if (state.notifEnabled && ('Notification' in window) && Notification.permission === 'granted') {
+      startReminderWatcher();
+    }
+    // Restore dialect & goal selectors
+    autoSpeak = !!state.autoSpeak; showAutoSpeak();
+    syncAiDialectUI();
+    const gsel = document.getElementById('goal-select');
+    if (gsel && state.learnerGoal) gsel.value = state.learnerGoal;
+  });
   // First-run onboarding (only for brand-new users with no progress)
   if (!state.onboarded) {
     if (state.xp > 50) { state.onboarded = true; saveState(); } // existing users skip
     else setTimeout(showOnboarding, 700);
   }
-  const ttsEp = getTtsEndpoint();
-  if (ttsEp) document.getElementById('tts-endpoint-input').value = ttsEp;
+  step('keys', () => {
+    const ttsEp = getTtsEndpoint();
+    if (ttsEp) document.getElementById('tts-endpoint-input').value = ttsEp;
 
-  const savedKey = getApiKey();
-  if (savedKey) document.getElementById('api-key-input').placeholder = '••••••••••••• (saved ✓)';
+    const savedKey = getApiKey();
+    if (savedKey) document.getElementById('api-key-input').placeholder = '••••••••••••• (saved ✓)';
+  });
 
   endSplash();
   document.body.classList.add('home-enter'); setTimeout(() => document.body.classList.remove('home-enter'), 1600);
-  setupAppBackButton();
   probeTutorServer();     // does the site provide the tutor itself?
   probeSttServer().then(() => { if (typeof renderListenCard === 'function') renderListenCard(); });   // and Kriolu listening?
 
@@ -18332,55 +18419,6 @@ async function init() {
   (vv || window).addEventListener('resize', () => soon(80));
   document.addEventListener('focusin', () => soon(400));   // the keyboard takes a moment to open
 })();
-  // Android's Back button inside the app: close what is open, step out of a lesson, go home, and only then leave the app
-  // (without this it would leave the app from every screen)
-// The Android Back button, one step at a time, like any Android app:
-//  1. close what is on top: a word pop-up, a sheet, a dialog (not the first-run welcome, which needs an answer)
-//  2. in an exercise: leave it (asks first once you have started answering; a lesson's finished stages stay saved)
-//  3. inside a screen's detail view (a story, a grammar topic, a dictionary word, a dialogue...): its own ← button
-//  4. otherwise the screen you were on before this one, all the way back
-//  5. on Home with nowhere left to go: "press Back again to leave", and a second press within 2.5 s leaves the app
-// Returns what it did ('exit' = leave the app).
-let backExitArmed = 0;
-function appBack() {
-  const pop = document.querySelector('.word-popup');
-  if (pop) { pop.remove(); return 'popup'; }
-  const ov = Array.from(document.body.children).reverse().find(el => el.id !== 'onboard-overlay' && (el.getAttribute('role') === 'dialog' || /-overlay$/.test(el.id || '')));
-  if (ov) { ov.remove(); return 'dialog'; }
-  if (document.getElementById('onboard-overlay')) return 'onboarding';
-  const current = (document.querySelector('#main .screen.active')?.id || 'screen-home').replace(/^screen-/, '');
-  if (current === 'exercise') {
-    if (state.session && state.qIndex > 0 && !confirm('Leave this lesson? You can start it again later.')) return 'stay';
-    exitExercise(); return 'exercise';
-  }
-  const inner = Array.from(document.querySelectorAll('#screen-' + current + ' .back-btn'))
-    .find(b => b.offsetParent !== null && !/showScreen\('home'\)/.test(b.getAttribute('onclick') || ''));
-  if (inner) { inner.click(); return 'inner'; }
-  const go = id => { navGoingBack = true; try { if (PUSHED_SCREENS.includes(current)) navReturn = null; showTab(id); } finally { navGoingBack = false; } };
-  while (navHistory.length) {
-    const prev = navHistory.pop();
-    // a lesson's own screens are never gone back into once it has been left (they belong to that run of the lesson)
-    if (prev !== current && !['exercise', 'results', 'sentencelab', 'study'].includes(prev) && document.getElementById('screen-' + prev)) { go(prev); return 'screen:' + prev; }
-  }
-  if (current !== 'home') { go('home'); return 'screen:home'; }
-  if (Date.now() - backExitArmed < 2500) return 'exit';
-  backExitArmed = Date.now();
-  showToast('Press Back again to leave Kriolu');
-  return 'armed';
-}
-function setupAppBackButton() {
-  if (!IN_APP) return;
-  // Back in the app: re-plan the reminders (a day may have passed since they were set)
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.notifEnabled) scheduleAppReminders();
-    if (document.visibilityState === 'hidden') writeAppBackup();     // going to the background (maybe about to be swiped away)
-  });
-  try {
-    const App = capPlugin('App');
-    if (!App || !App.addListener) return;
-    App.addListener('backButton', () => { if (appBack() === 'exit') App.exitApp(); });
-  } catch (e) {}
-}
   // Register PWA service worker for offline support + installability (the app has its files on the phone already)
   if ('serviceWorker' in navigator && !IN_APP) {
     // updateViaCache:'none' stops the browser reusing a cached copy of sw.js —
@@ -18435,6 +18473,7 @@ function bootFailed(e) {
   endSplash();
   main.innerHTML = emptyState('offline', "Couldn't load your course", 'Check your connection and try again. A course you have opened before works offline.', '<button class="due-btn" onclick="location.reload()">Try again</button>');
 }
+setupAppBackButton();     // first, and on its own: whatever goes wrong while starting, Back must work
 init().catch(e => { if (e && e.courseLoad) bootFailed(e); else throw e; });
 </script>
 </body>

@@ -108,3 +108,47 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Kriolu Android test build: version $VERSION (build $BUILD)" \
             --notes "Version $VERSION (build $BUILD) of the app for Android, made from commit ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}. Download kriolu-test.apk on the phone and open it to install."
+
+  # Presses Android's own Back button in the app just built, on emulated phones (android-app/scripts/back-test.js)
+  back:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd   # where avdmanager writes and the emulator looks
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: kriolu-android-debug
+      - name: Start the phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMG" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_4
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          for i in $(seq 1 100); do [ "$(timeout 10 "$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+          tail -20 emulator.log; "$ANDROID_HOME/platform-tools/adb" devices
+          [ "$i" -lt 100 ]; sleep 15
+      - name: Press Back
+        run: node android-app/scripts/back-test.js kriolu-test.apk shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: back-test-android-${{ matrix.api }}
+          path: |
+            shots
+            emulator.log
